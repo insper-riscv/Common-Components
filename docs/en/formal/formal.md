@@ -19,7 +19,7 @@ The properties of the `synchronizer` stages hold by induction, and each entity h
 
 ## 2. Mutants
 
-Each deliberate defect of the VHDL must make a proof fail. `formal/run.sh` applies each edit with `sed` to a copy of the file and requires the `fail` verdict.
+Each deliberate defect of the VHDL must make a proof fail. `formal/run.py` applies each edit as a text substitution to a copy of the file and requires the `fail` verdict.
 
 | Mutant | Defect | Property that catches it |
 | :--- | :--- | :--- |
@@ -54,7 +54,7 @@ make formal FORMAL_ENGINE=yices      # another engine
 
 ## 4. A warning is an error
 
-Any warning from GHDL, Yosys or SymbiYosys makes `formal/run.sh` fail, in the proofs and in the mutants. The script scans the output of each tool after it ends and, for every line with the word `warning` (case-insensitive, whole word or plural), prints `formal: WARNING treated as error: <file>:<line>:<text>`. Names such as `warning_count` and the Yosys summary `Warnings: 0` do not count.
+Any warning from GHDL, Yosys or SymbiYosys makes `formal/run.py` fail, in the proofs and in the mutants. The script scans the output of each tool after it ends and, for every line with the word `warning` (case-insensitive, whole word or plural), prints `formal: WARNING treated as error: <file>:<line>:<text>`. Names such as `warning_count` and the Yosys summary `Warnings: 0` do not count.
 
 A warning means code outside the norm or at its limit, so the fix is in the VHDL or in the properties, never in an option that hides the warning (`-Wno-*`). Besides the proofs, the synthesis of `mux_tree`, which has no proof, goes through the same scan.
 
