@@ -36,7 +36,7 @@ architecture rtl of generic_register is
 
 begin
 
-    p_register_proc : process (i_rst, i_clk) is
+    proc_register : process (i_rst, i_clk) is
     begin
 
         -- O sinal de reset assíncrono possui a maior prioridade.
@@ -51,6 +51,6 @@ begin
             end if;
         end if;
 
-    end process p_register_proc;
+    end process proc_register;
 
 end architecture rtl;

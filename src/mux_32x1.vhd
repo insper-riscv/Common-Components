@@ -127,7 +127,7 @@ begin
     s_array(30) <= i_d30;
     s_array(31) <= i_d31;
 
-    u_tree : entity work.mux_tree
+    inst_tree : entity work.mux_tree
         generic map (
             data_width     => data_width,
             selector_width => 5

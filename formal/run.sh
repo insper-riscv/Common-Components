@@ -209,7 +209,7 @@ expect "invalid: Sscofpmf without Zihpm is rejected by check_isa" FAIL "$(reject
 expect "invalid: access faults without Zicsr are rejected by check_isa" FAIL "$(reject af_no_zicsr "$(config_variant bad_af "s/HAS_ACCESS_FAULTS[[:space:]]*: boolean := false;/HAS_ACCESS_FAULTS : boolean := true;/")")"
 expect "invalid: a 40-bit address without IS_64 is rejected by check_isa" FAIL "$(reject addr40_rv32 "$(config_variant bad_addr40 "s/constant ADDR_BITS[[:space:]]*: natural := 32;/constant ADDR_BITS : natural := 40;/")")"
 expect "invalid: an 8-bit address is rejected by check_isa" FAIL "$(reject addr8 "$(config_variant bad_addr8 "s/constant ADDR_BITS[[:space:]]*: natural := 32;/constant ADDR_BITS : natural := 8;/")")"
-expect "invalid: a RAM that ends where it begins is rejected by check_isa" FAIL "$(reject ram_empty "$(config_variant bad_ram "s/RAM_END[[:space:]]*: map_addr_t := resize(unsigned'(x\"40000000\")/RAM_END : map_addr_t := resize(unsigned'(x\"00008000\")/")")"
+expect "invalid: a RAM that ends where it begins is rejected by check_isa" FAIL "$(reject ram_empty "$(config_variant bad_ram "s/RAM_END[[:space:]]*: map_addr_st := resize(unsigned'(x\"40000000\")/RAM_END : map_addr_st := resize(unsigned'(x\"00008000\")/")")"
 
 echo "counter64"
 cnt="$src/counter64.vhd"; cnt_props="$f/counter64_props.sv"

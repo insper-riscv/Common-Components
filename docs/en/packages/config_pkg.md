@@ -4,7 +4,7 @@
 
 ## 1. Purpose
 
-Package of elaboration constants that mirrors, in VHDL, the configuration chosen by `platform.yaml`: the ISA base, the physical address width, the extensions, the caches and the memory map in bytes. Every module reads the constants and uses `generate` on them, so a disabled extension generates no logic. The package types `word_t`, `reg_t`, `addr_t` and `map_addr_t` are the data, register index and address types of every module.
+Package of elaboration constants that mirrors, in VHDL, the configuration chosen by `platform.yaml`: the ISA base, the physical address width, the extensions, the caches and the memory map in bytes. Every module reads the constants and uses `generate` on them, so a disabled extension generates no logic. The package types `word_st`, `reg_st`, `addr_st` and `map_addr_st` are the data, register index and address types of every module.
 
 Common-Components ships the package with the default values (RV32I with Zicclsm, 32-bit address), which the module tests use. A platform top and the formal proofs swap this file, in the source list, for a generated version with the same unit name and the same constants. The package is not generic because Quartus Prime Lite rejects generic packages.
 
@@ -31,10 +31,10 @@ The core has no MMU or paging: the address of an access is a register plus an im
 
 | Subtype | Definition | Description |
 | :--- | :--- | :--- |
-| `word_t` | `std_logic_vector(XLEN-1 downto 0)` | Data word |
-| `reg_t` | `std_logic_vector(REG_BITS-1 downto 0)` | Register index |
-| `addr_t` | `std_logic_vector(ADDR_BITS-1 downto 0)` | Physical address |
-| `map_addr_t` | `unsigned(ADDR_BITS downto 0)` | Map address in bytes, with one extra bit to represent the exclusive end $2^{ADDR\_BITS}$ |
+| `word_st` | `std_logic_vector(XLEN-1 downto 0)` | Data word |
+| `reg_st` | `std_logic_vector(REG_BITS-1 downto 0)` | Register index |
+| `addr_st` | `std_logic_vector(ADDR_BITS-1 downto 0)` | Physical address |
+| `map_addr_st` | `unsigned(ADDR_BITS downto 0)` | Map address in bytes, with one extra bit to represent the exclusive end $2^{ADDR\_BITS}$ |
 
 ### 2.3. Extensions and core options
 
@@ -72,17 +72,17 @@ An access to a region follows the region itself: the `BOOT_MEMORY` is always dir
 
 ### 2.5. Memory map
 
-Addresses are `map_addr_t`, in bytes. The map is increasing and fits in the space of $2^{ADDR\_BITS}$ bytes.
+Addresses are `map_addr_st`, in bytes. The map is increasing and fits in the space of $2^{ADDR\_BITS}$ bytes.
 
 | Constant | Type | Default | Meaning |
 | :--- | :--- | :--- | :--- |
 | `BOOT_MEMORY_BITS` | `natural` | 12 | The `BOOT_MEMORY` occupies $[0, 2^{BOOT\_MEMORY\_BITS})$ |
-| `BOOT_MEMORY_BASE` | `map_addr_t` | `0` | Base of the `BOOT_MEMORY`, always address 0 |
-| `BOOT_MEMORY_END` | `map_addr_t` | `0x1000` | Exclusive end of the `BOOT_MEMORY`, $2^{BOOT\_MEMORY\_BITS}$ |
-| `FLASH_BASE` | `map_addr_t` | `0x1000` | Base of the FLASH, right after the `BOOT_MEMORY` |
-| `FLASH_END` | `map_addr_t` | `0x8000` | Exclusive end of the FLASH |
-| `RAM_BASE` | `map_addr_t` | `0x8000` | Base of the RAM |
-| `RAM_END` | `map_addr_t` | `0x40000000` | Exclusive end of the RAM |
+| `BOOT_MEMORY_BASE` | `map_addr_st` | `0` | Base of the `BOOT_MEMORY`, always address 0 |
+| `BOOT_MEMORY_END` | `map_addr_st` | `0x1000` | Exclusive end of the `BOOT_MEMORY`, $2^{BOOT\_MEMORY\_BITS}$ |
+| `FLASH_BASE` | `map_addr_st` | `0x1000` | Base of the FLASH, right after the `BOOT_MEMORY` |
+| `FLASH_END` | `map_addr_st` | `0x8000` | Exclusive end of the FLASH |
+| `RAM_BASE` | `map_addr_st` | `0x8000` | Base of the RAM |
+| `RAM_END` | `map_addr_st` | `0x40000000` | Exclusive end of the RAM |
 
 ### 2.6. Composite constants
 

@@ -28,14 +28,14 @@ Contador de até 64 bits guardado em duas metades, com vai-um registrado. A meta
 | :--- | :--- | :--- | :--- |
 | `i_we_lo` | in | `std_logic` | Escreve a metade baixa com `i_wdata` quando `'1'` |
 | `i_we_hi` | in | `std_logic` | Escreve a metade alta com `i_wdata` quando `'1'` |
-| `i_wdata` | in | `word_t` | Valor escrito na metade selecionada |
+| `i_wdata` | in | `word_st` | Valor escrito na metade selecionada |
 
 ### 3.3. Leitura
 
 | Porta | Sentido | Tipo | Descrição |
 | :--- | :--- | :--- | :--- |
-| `o_lo` | out | `word_t` | Metade baixa do contador |
-| `o_hi` | out | `word_t` | Metade alta, já com o vai-um pendente somado |
+| `o_lo` | out | `word_st` | Metade baixa do contador |
+| `o_hi` | out | `word_st` | Metade alta, já com o vai-um pendente somado |
 | `o_wrap` | out | `std_logic` | Pulso de um ciclo quando uma soma leva o contador inteiro de todos os bits em `'1'` a zero |
 
 ## 4. Comportamento

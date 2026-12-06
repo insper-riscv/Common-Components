@@ -28,14 +28,14 @@ Counter of up to 64 bits stored in two halves, with a registered carry. The low 
 | :--- | :--- | :--- | :--- |
 | `i_we_lo` | in | `std_logic` | Writes the low half with `i_wdata` when `'1'` |
 | `i_we_hi` | in | `std_logic` | Writes the high half with `i_wdata` when `'1'` |
-| `i_wdata` | in | `word_t` | Value written to the selected half |
+| `i_wdata` | in | `word_st` | Value written to the selected half |
 
 ### 3.3. Read
 
 | Port | Direction | Type | Description |
 | :--- | :--- | :--- | :--- |
-| `o_lo` | out | `word_t` | Low half of the counter |
-| `o_hi` | out | `word_t` | High half, with the pending carry already added |
+| `o_lo` | out | `word_st` | Low half of the counter |
+| `o_hi` | out | `word_st` | High half, with the pending carry already added |
 | `o_wrap` | out | `std_logic` | One-cycle pulse when an addition takes the whole counter from all ones to zero |
 
 ## 4. Behavior

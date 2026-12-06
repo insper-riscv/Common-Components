@@ -70,7 +70,7 @@ begin
         severity failure;
 
     -- Cada borda de i_clk empurra a cadeia um estágio adiante; o reset zera todos os estágios.
-    p_chain_proc : process (i_clk) is
+    proc_chain : process (i_clk) is
     begin
 
         if rising_edge(i_clk) then
@@ -88,7 +88,7 @@ begin
             end if;
         end if;
 
-    end process p_chain_proc;
+    end process proc_chain;
 
     o_d <= chain(stages - 1);
 

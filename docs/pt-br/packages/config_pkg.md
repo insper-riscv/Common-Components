@@ -4,7 +4,7 @@
 
 ## 1. Finalidade
 
-Pacote de constantes de elaboração que espelha, em VHDL, a configuração que o `platform.yaml` escolhe: a base da ISA, a largura do endereço físico, as extensões, as caches e o mapa de memória em bytes. Todo módulo lê as constantes e usa `generate` sobre elas, de modo que extensão desligada não gera lógica. Os tipos `word_t`, `reg_t`, `addr_t` e `map_addr_t` do pacote são os tipos de dado, de índice de registrador e de endereço de todos os módulos.
+Pacote de constantes de elaboração que espelha, em VHDL, a configuração que o `platform.yaml` escolhe: a base da ISA, a largura do endereço físico, as extensões, as caches e o mapa de memória em bytes. Todo módulo lê as constantes e usa `generate` sobre elas, de modo que extensão desligada não gera lógica. Os tipos `word_st`, `reg_st`, `addr_st` e `map_addr_st` do pacote são os tipos de dado, de índice de registrador e de endereço de todos os módulos.
 
 O Common-Components traz o pacote com os valores padrão (RV32I com Zicclsm, endereço de 32 bits), que os testes dos módulos usam. O topo de uma plataforma e as provas formais trocam este arquivo, na lista de fontes, por uma versão gerada com o mesmo nome de unidade e as mesmas constantes. O pacote não é genérico porque o Quartus Prime Lite recusa pacote genérico.
 
@@ -31,10 +31,10 @@ O núcleo não tem MMU nem paginação: o endereço de um acesso é a soma de um
 
 | Subtipo | Definição | Descrição |
 | :--- | :--- | :--- |
-| `word_t` | `std_logic_vector(XLEN-1 downto 0)` | Palavra de dados |
-| `reg_t` | `std_logic_vector(REG_BITS-1 downto 0)` | Índice de registrador |
-| `addr_t` | `std_logic_vector(ADDR_BITS-1 downto 0)` | Endereço físico |
-| `map_addr_t` | `unsigned(ADDR_BITS downto 0)` | Endereço de mapa em bytes, com um bit a mais para representar o fim exclusivo $2^{ADDR\_BITS}$ |
+| `word_st` | `std_logic_vector(XLEN-1 downto 0)` | Palavra de dados |
+| `reg_st` | `std_logic_vector(REG_BITS-1 downto 0)` | Índice de registrador |
+| `addr_st` | `std_logic_vector(ADDR_BITS-1 downto 0)` | Endereço físico |
+| `map_addr_st` | `unsigned(ADDR_BITS downto 0)` | Endereço de mapa em bytes, com um bit a mais para representar o fim exclusivo $2^{ADDR\_BITS}$ |
 
 ### 2.3. Extensões e opções do núcleo
 
@@ -72,17 +72,17 @@ O acesso a uma região segue a própria região: a `BOOT_MEMORY` é sempre diret
 
 ### 2.5. Mapa de memória
 
-Os endereços são `map_addr_t`, em bytes. O mapa é crescente e cabe no espaço de $2^{ADDR\_BITS}$ bytes.
+Os endereços são `map_addr_st`, em bytes. O mapa é crescente e cabe no espaço de $2^{ADDR\_BITS}$ bytes.
 
 | Constante | Tipo | Padrão | Significado |
 | :--- | :--- | :--- | :--- |
 | `BOOT_MEMORY_BITS` | `natural` | 12 | A `BOOT_MEMORY` ocupa $[0, 2^{BOOT\_MEMORY\_BITS})$ |
-| `BOOT_MEMORY_BASE` | `map_addr_t` | `0` | Base da `BOOT_MEMORY`, sempre o endereço 0 |
-| `BOOT_MEMORY_END` | `map_addr_t` | `0x1000` | Fim exclusivo da `BOOT_MEMORY`, $2^{BOOT\_MEMORY\_BITS}$ |
-| `FLASH_BASE` | `map_addr_t` | `0x1000` | Base da FLASH, logo depois da `BOOT_MEMORY` |
-| `FLASH_END` | `map_addr_t` | `0x8000` | Fim exclusivo da FLASH |
-| `RAM_BASE` | `map_addr_t` | `0x8000` | Base da RAM |
-| `RAM_END` | `map_addr_t` | `0x40000000` | Fim exclusivo da RAM |
+| `BOOT_MEMORY_BASE` | `map_addr_st` | `0` | Base da `BOOT_MEMORY`, sempre o endereço 0 |
+| `BOOT_MEMORY_END` | `map_addr_st` | `0x1000` | Fim exclusivo da `BOOT_MEMORY`, $2^{BOOT\_MEMORY\_BITS}$ |
+| `FLASH_BASE` | `map_addr_st` | `0x1000` | Base da FLASH, logo depois da `BOOT_MEMORY` |
+| `FLASH_END` | `map_addr_st` | `0x8000` | Fim exclusivo da FLASH |
+| `RAM_BASE` | `map_addr_st` | `0x8000` | Base da RAM |
+| `RAM_END` | `map_addr_st` | `0x40000000` | Fim exclusivo da RAM |
 
 ### 2.6. Constantes compostas
 

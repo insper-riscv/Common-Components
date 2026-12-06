@@ -59,7 +59,7 @@ def _set_constant(text: str, name: str, value: str) -> str:
     """Return text with the initial value of a constant replaced."""
     pattern = rf"(constant {name}\s*:\s*[^:]+?:= )([^;]*?)(;)"
     if name.endswith(("_END", "_BASE")) and name != "BOOT_MEMORY_BITS":
-        pattern = rf"(constant {name}\s*:\s*map_addr_t := )([^;]*?)(;)"
+        pattern = rf"(constant {name}\s*:\s*map_addr_st := )([^;]*?)(;)"
         value = f"resize(unsigned'({value}), ADDR_BITS + 1)"
     new, count = re.subn(pattern, rf"\g<1>{value}\g<3>", text, count=1)
     check_equal(count, 1, name)

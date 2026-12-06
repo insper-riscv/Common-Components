@@ -41,7 +41,7 @@ begin
         words(i) <= i_flat(((data_width * i) + data_width - 1) downto (data_width * i));
     end generate gen_words;
 
-    u_mux_tree : entity work.mux_tree
+    inst_mux_tree : entity work.mux_tree
         generic map (
             data_width     => data_width,
             selector_width => selector_width,
