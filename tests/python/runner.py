@@ -1,4 +1,7 @@
-"""Run the cocotb tests of tests.json, one simulation per entity."""
+"""Execute os testes cocotb do tests.json, uma simulação por entidade.
+
+Cada entrada do tests.json vira uma compilação e uma simulação.
+"""
 
 import argparse
 import json
@@ -9,8 +12,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-# cocotb 2.0 moved the Python test-runner API out of the main cocotb
-# package into cocotb-tools, imported as cocotb_tools.runner.
+# O cocotb 2.0 moveu a API do runner de testes Python do pacote
+# principal cocotb para o cocotb-tools, importado como
+# cocotb_tools.runner.
 from cocotb_tools.check_results import get_results
 from cocotb_tools.runner import get_runner
 
@@ -28,7 +32,7 @@ CONFIG_KEYS = (
 
 @dataclass
 class TestConfig:
-    """One entry of tests.json: what to build and which tests to run."""
+    """Represente uma entrada do tests.json, o que compilar e rodar."""
 
     __test__ = False
 
@@ -41,7 +45,7 @@ class TestConfig:
 
 
 def build_directory(config: TestConfig) -> Path:
-    """Return the build directory of a test, by its group."""
+    """Retorne o diretório de build de um teste, conforme o grupo."""
     module = config.test_module
     if ".instructions." in module:
         leaf = module.split(".")[-1]
@@ -51,12 +55,12 @@ def build_directory(config: TestConfig) -> Path:
 
 
 def resolve_parameter(value: bool | int | str) -> str:
-    """Turn a tests.json generic into a simulator string."""
+    """Converta um generic do tests.json em texto para o simulador."""
     if isinstance(value, bool):
         return "true" if value else "false"
     if isinstance(value, int):
         return str(value)
-    # A path relative to the current directory, or else to the repo.
+    # Um caminho relativo ao diretório atual ou, senão, ao repositório.
     for candidate in (Path(value), REPO_ROOT / value):
         if candidate.exists():
             return str(candidate.resolve())
@@ -64,7 +68,7 @@ def resolve_parameter(value: bool | int | str) -> str:
 
 
 def run_cocotb_test(config: TestConfig) -> None:
-    """Build and simulate one entity; raise if a cocotb test fails."""
+    """Compile e simule uma entidade, falhando se um teste falhar."""
     sys.path.append(str(REPO_ROOT))
     runner = get_runner(os.getenv("SIM", "ghdl"))
     build_dir = build_directory(config)
@@ -94,15 +98,15 @@ def run_cocotb_test(config: TestConfig) -> None:
     )
     print(f"Waves: {wave_file} (gerado)")
 
-    # runner.test() returns normally when a cocotb test fails; the
-    # failures are only in results.xml.
+    # O runner.test() retorna normalmente quando um teste cocotb
+    # falha; as falhas aparecem apenas no results.xml.
     total, failed = get_results(results_xml)
     if failed:
         raise RuntimeError(f"{failed} of {total} cocotb tests failed")
 
 
 def load_configs() -> dict[str, dict[str, Any]]:
-    """Read tests.json, exiting with a message if it is unusable."""
+    """Leia o tests.json, encerrando com mensagem se ele falhar."""
     json_path = TESTS_ROOT / "python/tests.json"
     try:
         with json_path.open() as handle:
@@ -115,12 +119,12 @@ def load_configs() -> dict[str, dict[str, Any]]:
 
 
 def to_config(entry: dict[str, Any]) -> TestConfig:
-    """Build a TestConfig from a tests.json entry, minus skip keys."""
+    """Monte um TestConfig de uma entrada, sem as chaves de skip."""
     return TestConfig(**{k: v for k, v in entry.items() if k in CONFIG_KEYS})
 
 
 def run_all(configs: dict[str, dict[str, Any]]) -> None:
-    """Run every non-skipped test and exit 1 if any of them failed."""
+    """Rode todo teste não pulado e saia com 1 se algum falhar."""
     print("Executando TODOS os testes definidos em tests.json...")
     failures: list[str] = []
     for name, entry in configs.items():
@@ -144,7 +148,7 @@ def run_all(configs: dict[str, dict[str, Any]]) -> None:
 
 
 def run_one(name: str, entry: dict[str, Any]) -> None:
-    """Run one test by name, even if tests.json marks it as skipped."""
+    """Rode um teste pelo nome, mesmo que o tests.json o marque skip."""
     print(f"Executando teste específico: {name}")
     if entry.get("skip"):
         reason = entry.get("skip_reason", "no reason given")
@@ -155,7 +159,7 @@ def run_one(name: str, entry: dict[str, Any]) -> None:
 
 
 def main() -> None:
-    """Parse the command line and run one test or all of them."""
+    """Interprete a linha de comando e rode um teste ou todos."""
     configs = load_configs()
     options = [*configs, "all"]
     parser = argparse.ArgumentParser(

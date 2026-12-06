@@ -1,4 +1,4 @@
-"""Test adder: o_d = (i_a + i_b) mod 2**32."""
+"""Teste do adder: o_d = (i_a + i_b) mod 2**32."""
 
 import cocotb
 from cocotb.triggers import Timer
@@ -17,7 +17,7 @@ CORNERS = [
 
 
 async def add(dut: Dut, a: int, b: int) -> int:
-    """Apply both operands and return the sum read from o_d."""
+    """Aplique os dois operandos e retorne a soma lida de o_d."""
     dut.i_a.value = a
     dut.i_b.value = b
     await Timer(1, unit="ns")
@@ -26,14 +26,14 @@ async def add(dut: Dut, a: int, b: int) -> int:
 
 @cocotb.test()
 async def test_sums_and_wraps_around(dut: Dut) -> None:
-    """Sum the corner operands, wrapping around at 32 bits."""
+    """Some os operandos de canto, com overflow circular em 32 bits."""
     for a, b in CORNERS:
         check_equal(await add(dut, a, b), (a + b) & MASK, (hex(a), hex(b)))
 
 
 @cocotb.test()
 async def test_random_operands(dut: Dut) -> None:
-    """Sum 200 seeded random operand pairs."""
+    """Some 200 pares de operandos aleatórios com semente fixa."""
     operands = pseudo_random(7, 400, 32)
     for a, b in zip(operands[::2], operands[1::2], strict=True):
         check_equal(await add(dut, a, b), (a + b) & MASK, (hex(a), hex(b)))

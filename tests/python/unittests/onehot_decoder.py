@@ -1,4 +1,4 @@
-"""Test onehot_decoder: input n raises only output bit n."""
+"""Teste do onehot_decoder: a entrada n ergue só o bit n da saída."""
 
 import cocotb
 from cocotb.triggers import Timer
@@ -9,7 +9,7 @@ from tests.python.unittests.dut import Dut
 
 @cocotb.test()
 async def test_raises_one_output_per_input(dut: Dut) -> None:
-    """Raise exactly one of the eight outputs per input."""
+    """Erga exatamente uma das oito saídas por entrada."""
     for n in range(8):
         dut.i_d.value = n
         await Timer(1, unit="ns")

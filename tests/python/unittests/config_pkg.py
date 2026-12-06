@@ -1,9 +1,9 @@
-"""Test config_pkg: widths, derived constants and check_isa.
+"""Teste do config_pkg: larguras, constantes derivadas e check_isa.
 
-The default configuration is read from the simulation of
-config_pkg_tb. The invalid configurations are copies of the package with
-one constant changed, elaborated with GHDL: check_isa must stop each of
-them with an assertion failure.
+A configuração padrão é lida da simulação do config_pkg_tb. As
+configurações inválidas são cópias do pacote com uma constante
+alterada, elaboradas com o GHDL; o check_isa deve interromper cada
+uma delas com uma falha de asserção.
 """
 
 import re
@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[3]
 SOURCES = ("src/utils_pkg.vhd", "src/config_pkg.vhd")
 TESTBENCH = "tests/vhdl/config_pkg_tb.vhd"
 
-# Expected widths of the default configuration (RV32I, 32-bit address).
+# Larguras esperadas da configuração padrão (RV32I, endereço de 32b).
 DEFAULT_WIDTHS = {
     "xlen": 32,
     "reg_bits": 5,
@@ -34,8 +34,8 @@ DEFAULT_WIDTHS = {
     "map_len": 33,
 }
 
-# One invalid configuration per assertion of check_isa: the constant,
-# its new value and the text the assertion must report.
+# Uma configuração inválida por asserção do check_isa, com a constante,
+# o novo valor e o texto que a asserção deve reportar.
 INVALID = (
     ("HAS_ZIHPM", "true", "Zicntr e Zihpm exigem Zicsr"),
     ("HAS_ZICNTR", "true", "Zicntr e Zihpm exigem Zicsr"),
@@ -56,7 +56,7 @@ INVALID = (
 
 
 def _set_constant(text: str, name: str, value: str) -> str:
-    """Return text with the initial value of a constant replaced."""
+    """Retorne o texto com o valor inicial de uma constante trocado."""
     pattern = rf"(constant {name}\s*:\s*[^:]+?:= )([^;]*?)(;)"
     if name.endswith(("_END", "_BASE")) and name != "BOOT_MEMORY_BITS":
         pattern = rf"(constant {name}\s*:\s*map_addr_t := )([^;]*?)(;)"
@@ -67,7 +67,7 @@ def _set_constant(text: str, name: str, value: str) -> str:
 
 
 def _elaborate(overrides: tuple[tuple[str, str], ...]) -> tuple[int, str]:
-    """Elaborate the testbench with the overrides, return the status."""
+    """Elabore o testbench com as trocas e retorne o status."""
     ghdl = shutil.which("ghdl")
     check_true(ghdl is not None, "ghdl not found")
     text = (ROOT / SOURCES[1]).read_text(encoding="utf-8")
@@ -83,7 +83,7 @@ def _elaborate(overrides: tuple[tuple[str, str], ...]) -> tuple[int, str]:
             [*base[:1], "-e", *base[1:], "config_pkg_tb"],
             [*base[:1], "-r", *base[1:], "config_pkg_tb", "--stop-time=1ns"],
         ):
-            done = subprocess.run(  # noqa: S603
+            done = subprocess.run(
                 command, capture_output=True, text=True, check=False
             )
             if done.returncode != 0:
@@ -93,7 +93,7 @@ def _elaborate(overrides: tuple[tuple[str, str], ...]) -> tuple[int, str]:
 
 @cocotb.test()
 async def test_default_widths(dut: Dut) -> None:
-    """Check XLEN, REG_BITS, NUM_REGS, ADDR_BITS and the subtypes."""
+    """Cheque XLEN, REG_BITS, NUM_REGS, ADDR_BITS e os subtipos."""
     await Timer(1, unit="ns")
     for name, expected in DEFAULT_WIDTHS.items():
         check_equal(int(getattr(dut, f"o_{name}").value), expected, name)
@@ -104,7 +104,7 @@ async def test_default_widths(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_default_relations(dut: Dut) -> None:
-    """Check XLEN, NUM_REGS and REG_BITS against IS_64 and IS_E."""
+    """Cheque XLEN, NUM_REGS e REG_BITS contra IS_64 e IS_E."""
     await Timer(1, unit="ns")
     xlen = int(dut.o_xlen.value)
     check_equal(xlen, 64 if int(dut.o_is_64.value) else 32)
@@ -117,7 +117,7 @@ async def test_default_relations(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_default_composites_and_map(dut: Dut) -> None:
-    """Check the composite constants and the default memory map."""
+    """Cheque as constantes compostas e o mapa de memória padrão."""
     await Timer(1, unit="ns")
     check_equal(int(dut.o_has_multiplication.value), 0)
     check_equal(int(dut.o_has_any_counter.value), 0)
@@ -135,7 +135,7 @@ async def test_default_composites_and_map(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_isa_string(dut: Dut) -> None:
-    """Check the name of the default ISA."""
+    """Cheque o nome da ISA padrão."""
     await Timer(1, unit="ns")
     raw = int(dut.o_isa.value).to_bytes(16, "big")
     check_equal(raw.decode("ascii").strip(), "rv32i_zicclsm")
@@ -143,7 +143,7 @@ async def test_isa_string(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_valid_variant_elaborates(dut: Dut) -> None:
-    """Check that a valid RV64 configuration passes check_isa."""
+    """Cheque que uma configuração RV64 válida passa no check_isa."""
     del dut
     status, output = _elaborate((("IS_64", "true"), ("ADDR_BITS", "40")))
     check_equal(status, 0, output)
@@ -151,7 +151,7 @@ async def test_valid_variant_elaborates(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_invalid_configurations_fail(dut: Dut) -> None:
-    """Check that check_isa stops each invalid configuration."""
+    """Cheque que o check_isa interrompe cada configuração inválida."""
     del dut
     for name, value, message in INVALID:
         status, output = _elaborate(((name, value),))
@@ -161,7 +161,7 @@ async def test_invalid_configurations_fail(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_cache_rules_accept_buses(dut: Dut) -> None:
-    """Check that each cache elaborates with its memory on the bus."""
+    """Cheque que cada cache elabora com sua memória no barramento."""
     del dut
     for overrides in (
         (("HAS_ICACHE", "true"), ("FLASH_ON_BUS", "true")),
