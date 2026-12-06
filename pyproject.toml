@@ -1,6 +1,6 @@
 [project]
 name = "riscv-common-components"
-version = "0.7.2"
+version = "0.7.5"
 description = "Generic VHDL blocks shared by the Core, Memory and Peripherals, with per-entity cocotb tests."
 license = "Apache-2.0"
 # Same Python as the ci-vhdl image of Infra, which also carries riscv-tools.
@@ -28,7 +28,7 @@ venv = ".venv"
 pythonVersion = "3.14"
 typeCheckingMode = "strict"
 reportMissingModuleSource = "none"
-include = ["tests"]
+include = ["tests", "formal"]
 exclude = ["Common-Components", "build", "sim_build", ".venv"]
 
 # Static analysis of the Python (runner and tests), as run by the python-static-analysis job of the CI.
@@ -81,6 +81,12 @@ extend-select = [
 ]
 
 
+[tool.ruff.lint.per-file-ignores]
+# O runner chama ghdl e sby, achados no PATH, com argumentos montados aqui.
+"formal/run.py" = ["S603"]
+# O teste elabora variantes do pacote chamando o GHDL com argumentos fixos.
+"tests/python/unittests/config_pkg.py" = ["S603"]
+
 [tool.ruff.lint.flake8-tidy-imports]
 ban-relative-imports = "all"
 
@@ -106,12 +112,12 @@ indent-style = "space"
 docstring-code-line-length = 72
 
 [tool.complexipy]
-paths = ["tests"]
+paths = ["tests", "formal"]
 max-complexity-allowed = 10
 
 [tool.pyrefly]
 preset = "strict"
-project-includes = ["tests"]
+project-includes = ["tests", "formal"]
 python-version = "3.14"
 search-path = ["."]
 

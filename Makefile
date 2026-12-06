@@ -31,7 +31,7 @@ paths:
 # The result of the run is build/formal/result-<engine>.tsv.
 FORMAL_ENGINE ?= bitwuzla
 formal:
-	FORMAL_ENGINE=$(FORMAL_ENGINE) bash formal/run.sh
+	FORMAL_ENGINE=$(FORMAL_ENGINE) uv run --script formal/run.py
 
 clean:
 	rm -rf build

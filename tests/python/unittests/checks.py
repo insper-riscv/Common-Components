@@ -1,25 +1,25 @@
-"""Shared helpers for the cocotb tests."""
+"""Funções auxiliares compartilhadas pelos testes cocotb."""
 
 
 def check_equal(
     actual: object, expected: object, message: object = ""
 ) -> None:
-    """Raise AssertionError when actual differs from expected."""
+    """Levante AssertionError quando actual difere de expected."""
     if actual != expected:
         raise AssertionError(f"{actual!r} != {expected!r}: {message}")
 
 
 def check_true(condition: object, message: object = "") -> None:
-    """Raise AssertionError when condition is false."""
+    """Levante AssertionError quando condition é falsa."""
     if not condition:
         raise AssertionError(message)
 
 
 def pseudo_random(seed: int, count: int, bits: int) -> list[int]:
-    """Return count deterministic integers of the given bit width.
+    """Retorne count inteiros determinísticos com a largura dada.
 
-    A xorshift64 generator, so the vectors are reproducible without
-    pulling in a cryptographically unsuitable `random` generator.
+    Usa um gerador xorshift64, para que os vetores sejam reproduzíveis
+    sem recorrer ao gerador `random`, inadequado para uso criptográfico.
     """
     state = seed or 1
     mask64 = (1 << 64) - 1
@@ -33,14 +33,14 @@ def pseudo_random(seed: int, count: int, bits: int) -> list[int]:
 
 
 class Prng:
-    """Deterministic xorshift64 generator for reproducible stimuli."""
+    """Gere estímulos reproduzíveis com um xorshift64 determinístico."""
 
     def __init__(self, seed: int) -> None:
-        """Start the sequence from a seed."""
+        """Inicie a sequência a partir de uma semente."""
         self.state = (seed & ((1 << 64) - 1)) or 1
 
     def getrandbits(self, bits: int) -> int:
-        """Return an integer of the given bit width."""
+        """Retorne um inteiro com a largura de bits dada."""
         mask64 = (1 << 64) - 1
         self.state ^= (self.state << 13) & mask64
         self.state ^= self.state >> 7
@@ -48,5 +48,5 @@ class Prng:
         return (self.state >> (64 - bits)) if bits else 0
 
     def choice(self, sequence: tuple[int, ...]) -> int:
-        """Return one element of the sequence."""
+        """Retorne um elemento da sequência."""
         return sequence[self.getrandbits(32) % len(sequence)]

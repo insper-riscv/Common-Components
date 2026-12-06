@@ -1,4 +1,4 @@
-"""Test flip_flop: enable-gated load, asynchronous reset."""
+"""Teste do flip_flop: carga com enable e reset assíncrono."""
 
 import cocotb
 from cocotb.triggers import RisingEdge, Timer
@@ -10,7 +10,7 @@ from tests.python.unittests.harness import start_register
 
 @cocotb.test()
 async def test_loads_only_when_enabled(dut: Dut) -> None:
-    """Load i_d on the edge only while i_enable is raised."""
+    """Carregue i_d na borda somente enquanto i_enable estiver alto."""
     await start_register(dut)
     dut.i_d.value = 1
     dut.i_enable.value = 0
@@ -30,7 +30,7 @@ async def test_loads_only_when_enabled(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_reset_is_asynchronous(dut: Dut) -> None:
-    """Clear the output without waiting for a clock edge."""
+    """Limpe a saída sem esperar por uma borda de clock."""
     await start_register(dut)
     dut.i_d.value = 1
     dut.i_enable.value = 1

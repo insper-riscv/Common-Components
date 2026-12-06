@@ -1,4 +1,4 @@
-"""Test counter64: two halves, registered carry, coherent read."""
+"""Teste do counter64: duas metades, carry registrado, leitura certa."""
 
 import cocotb
 from cocotb.clock import Clock
@@ -11,7 +11,7 @@ MASK32 = 0xFFFFFFFF
 
 
 async def start(dut: Dut) -> None:
-    """Start the clock and release the reset after two edges."""
+    """Inicie o clock e solte o reset depois de duas bordas."""
     cocotb.start_soon(Clock(dut.i_clk, 10, unit="ns").start())
     dut.i_inc.value = 0
     dut.i_we_lo.value = 0
@@ -25,7 +25,7 @@ async def start(dut: Dut) -> None:
 
 
 def value(dut: Dut) -> int:
-    """Return the 64-bit value shown by the two halves."""
+    """Retorne o valor de 64 bits mostrado pelas duas metades."""
     return (int(dut.o_hi.value) << 32) | int(dut.o_lo.value)
 
 
@@ -35,7 +35,7 @@ async def step(
     we_lo: int | None = None,
     we_hi: int | None = None,
 ) -> int:
-    """Apply one clock edge and return the 64-bit value after it."""
+    """Aplique uma borda de clock e retorne o valor de 64 bits."""
     dut.i_inc.value = inc
     dut.i_we_lo.value = int(we_lo is not None)
     dut.i_we_hi.value = int(we_hi is not None)
@@ -50,7 +50,7 @@ async def step(
 
 @cocotb.test()
 async def test_reset_and_hold(dut: Dut) -> None:
-    """Check the reset value and that the value holds without i_inc."""
+    """Cheque o valor de reset e que o valor se mantém sem i_inc."""
     await start(dut)
     check_equal(value(dut), 0)
     for _ in range(3):
@@ -59,7 +59,7 @@ async def test_reset_and_hold(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_counts_one_per_enabled_cycle(dut: Dut) -> None:
-    """Check that each enabled cycle adds one."""
+    """Cheque que cada ciclo habilitado soma um."""
     await start(dut)
     for n in range(1, 20):
         check_equal(await step(dut, inc=1), n)
@@ -67,7 +67,7 @@ async def test_counts_one_per_enabled_cycle(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_the_read_is_coherent_across_the_carry(dut: Dut) -> None:
-    """Check that the read is the ideal counter at every cycle."""
+    """Cheque que a leitura é o contador ideal em todo ciclo."""
     await start(dut)
     await step(dut, we_lo=0xFFFFFFFD)
     await step(dut, we_hi=0x00000007)
@@ -81,7 +81,7 @@ async def test_the_read_is_coherent_across_the_carry(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_the_carry_crosses_idle_cycles(dut: Dut) -> None:
-    """Check that a wrap followed by idle cycles sums the high half."""
+    """Cheque que um wrap e ciclos ociosos somam a metade alta."""
     await start(dut)
     await step(dut, we_lo=MASK32)
     check_equal(await step(dut, inc=1), 1 << 32)
@@ -91,7 +91,7 @@ async def test_the_carry_crosses_idle_cycles(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_a_write_wins_over_the_increment(dut: Dut) -> None:
-    """Check that a write wins over the increment of the same cycle."""
+    """Cheque que a escrita vence o incremento do mesmo ciclo."""
     await start(dut)
     check_equal(await step(dut, inc=1, we_lo=0x1234), 0x1234)
     check_equal(await step(dut, inc=1, we_hi=0x55) >> 32, 0x55)
@@ -102,7 +102,7 @@ async def test_a_write_wins_over_the_increment(dut: Dut) -> None:
 async def test_a_low_write_on_the_wrap_cycle_makes_no_carry(
     dut: Dut,
 ) -> None:
-    """Check that a low write on the wrap cycle leaves no carry."""
+    """Cheque que uma escrita baixa no wrap não deixa carry."""
     await start(dut)
     await step(dut, we_lo=MASK32)
     check_equal(await step(dut, inc=1, we_lo=0), 0)
@@ -111,10 +111,10 @@ async def test_a_low_write_on_the_wrap_cycle_makes_no_carry(
 
 @cocotb.test()
 async def test_a_high_write_drops_the_pending_carry(dut: Dut) -> None:
-    """Check that a high write discards the pending carry."""
+    """Cheque que uma escrita alta descarta o carry pendente."""
     await start(dut)
     await step(dut, we_lo=MASK32)
-    await step(dut, inc=1)  # Wraps: the carry is pending now.
+    await step(dut, inc=1)  # Dá a volta; o carry fica pendente.
     check_equal(value(dut), 1 << 32)
     check_equal(
         await step(dut, we_hi=0x20),
@@ -126,7 +126,7 @@ async def test_a_high_write_drops_the_pending_carry(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_reset_clears_both_halves_and_the_carry(dut: Dut) -> None:
-    """Check that the reset clears both halves and the carry."""
+    """Cheque que o reset limpa as duas metades e o carry."""
     await start(dut)
     await step(dut, we_lo=MASK32)
     await step(dut, inc=1)

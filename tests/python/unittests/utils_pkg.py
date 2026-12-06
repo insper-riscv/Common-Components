@@ -1,4 +1,4 @@
-"""Test the combinational functions of utils_pkg (via utils_pkg_tb)."""
+"""Teste das funções combinacionais do utils_pkg (via utils_pkg_tb)."""
 
 import cocotb
 from cocotb.triggers import Timer
@@ -8,14 +8,14 @@ from tests.python.unittests.dut import Dut
 
 
 async def apply(dut: Dut, a: int, b: int = 0) -> None:
-    """Apply both operands and wait for the outputs to settle."""
+    """Aplique os dois operandos e espere as saídas se estabilizarem."""
     dut.i_a.value = a
     dut.i_b.value = b
     await Timer(1, unit="ns")
 
 
 def reverse8(value: int) -> int:
-    """Return value with its 8 bits in reverse order."""
+    """Retorne value com seus 8 bits em ordem invertida."""
     return int(format(value, "08b")[::-1], 2)
 
 
@@ -24,7 +24,7 @@ ALL_ONES = 0xFF
 
 @cocotb.test()
 async def test_reverse_vector(dut: Dut) -> None:
-    """Reverse the bit order of an 8-bit vector."""
+    """Inverta a ordem dos bits de um vetor de 8 bits."""
     for a in (0x00, 0x01, 0x80, 0xA5, 0xFF, 0x12):
         await apply(dut, a)
         check_equal(int(dut.o_reverse.value), reverse8(a), hex(a))
@@ -32,7 +32,7 @@ async def test_reverse_vector(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_reductions(dut: Dut) -> None:
-    """Reduce an 8-bit vector with OR and with AND."""
+    """Reduza um vetor de 8 bits com OR e com AND."""
     for a in (0x00, 0x01, 0x80, 0xFF, 0x7F, 0xFE, 0x55):
         await apply(dut, a)
         check_equal(int(dut.o_reduce_or.value), int(a != 0), hex(a))
@@ -41,7 +41,7 @@ async def test_reductions(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_comparisons(dut: Dut) -> None:
-    """Compare pairs, then convert and pick on a == b."""
+    """Compare pares, depois converta e escolha conforme a == b."""
     operands = pseudo_random(3, 200, 8)
     pairs = [(0, 0), (0xFF, 0xFF), (0xFF, 0xFE), (0x80, 0x00), (1, 3)]
     pairs += list(zip(operands[::2], operands[1::2], strict=True))
@@ -58,7 +58,7 @@ async def test_comparisons(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_power_of_two(dut: Dut) -> None:
-    """Recognize the powers of two and take their exact logarithm."""
+    """Reconheça as potências de dois e tome o logaritmo exato."""
     for a in range(1, 256):
         await apply(dut, a)
         is_pow2 = a & (a - 1) == 0
@@ -69,6 +69,6 @@ async def test_power_of_two(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_zero_is_not_a_power_of_two(dut: Dut) -> None:
-    """Zero is not a power of two and has no logarithm."""
+    """Verifique que zero não é potência de dois nem tem logaritmo."""
     await apply(dut, 0)
     check_equal(int(dut.o_is_pow2.value), 0)

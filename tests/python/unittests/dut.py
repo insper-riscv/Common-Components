@@ -1,4 +1,4 @@
-"""Typed view of the design under test that cocotb gives each test."""
+"""Visão tipada do projeto sob teste que o cocotb dá a cada teste."""
 
 from typing import Protocol
 
@@ -6,26 +6,26 @@ from cocotb.handle import LogicObject
 
 
 class Dut(Protocol):
-    """Design under test: every port is typed as a logic signal handle.
+    """Descreva o projeto sob teste com cada porta como sinal lógico.
 
-    cocotb passes a plain HierarchyObject, whose attribute access is
-    typed as a generic handle with no `value` and that triggers such as
-    RisingEdge do not accept. Annotating the `dut` parameter of a test
-    with this protocol makes the ports read, write and trigger as the
-    signals they are.
+    O cocotb entrega um HierarchyObject simples, cujo acesso a atributos
+    é tipado como um handle genérico, sem `value`, e que gatilhos como
+    RisingEdge não aceitam. Anotar o parâmetro `dut` de um teste com
+    este protocolo faz as portas serem lidas, escritas e usadas como
+    gatilho do jeito que os sinais que elas são.
     """
 
     def __getattr__(self, name: str) -> LogicObject:
-        """Return the port called `name`.
+        """Retorne a porta chamada `name`.
 
         Parameters
         ----------
         name : str
-            Name of the port or internal signal.
+            Nome da porta ou do sinal interno.
 
         Returns
         -------
         LogicObject
-            The signal handle.
+            O handle do sinal.
         """
         ...

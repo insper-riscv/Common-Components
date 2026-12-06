@@ -1,4 +1,4 @@
-"""Test clearable_register with clear_value = '1' (fills with ones)."""
+"""Teste do clearable_register com clear_value = '1' (enche de uns)."""
 
 import cocotb
 from cocotb.clock import Clock
@@ -10,12 +10,12 @@ from tests.python.unittests.dut import Dut
 
 @cocotb.test()
 async def test_clear_fills_with_ones(dut: Dut) -> None:
-    """Fill the register with ones on clear, then write normally."""
+    """Encha o registrador de uns no clear e depois escreva normal."""
     cocotb.start_soon(Clock(dut.i_clk, 10, unit="ns").start())
     dut.i_enable.value = 1
     dut.i_d.value = 0x0000
     dut.i_clear.value = 1
-    # The first edge may precede the applied values.
+    # A primeira borda pode anteceder os valores aplicados.
     await RisingEdge(dut.i_clk)
     await RisingEdge(dut.i_clk)
     await Timer(1, unit="ns")
