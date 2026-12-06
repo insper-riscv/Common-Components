@@ -9,7 +9,7 @@ from tests.python.unittests.dut import Dut
 
 
 async def start(dut: Dut) -> None:
-    """Start the clock with the reset low and the input at zero."""
+    """Inicie o clock com o reset baixo e a entrada em zero."""
     cocotb.start_soon(Clock(dut.i_clk, 10, unit="ns").start())
     dut.i_rst.value = 0
     dut.i_d.value = 0

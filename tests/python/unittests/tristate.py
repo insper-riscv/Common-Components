@@ -1,4 +1,4 @@
-"""Test tristate_buffer_1bit: drive when enabled, else 'Z'."""
+"""Teste do tristate_buffer_1bit: dirige se habilitado, senão 'Z'."""
 
 import cocotb
 from cocotb.triggers import Timer
@@ -9,7 +9,7 @@ from tests.python.unittests.dut import Dut
 
 @cocotb.test()
 async def test_tristate_drives_or_releases(dut: Dut) -> None:
-    """Drive the data when enabled and release the line when not."""
+    """Dirija o dado se habilitado e solte a linha se não."""
     for data in (0, 1):
         dut.i_d.value = data
         dut.i_enable.value = 1

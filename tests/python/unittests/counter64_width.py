@@ -1,8 +1,8 @@
-"""Test counter64 with a width below 64 bits.
+"""Teste do counter64 com largura abaixo de 64 bits.
 
-The low half keeps min(width, 32) bits and the high half the rest. What
-is written is truncated to the width and the bits above it read zero.
-The width comes from the entry of tests.json.
+A metade baixa guarda min(width, 32) bits e a alta guarda o resto. O
+que se escreve é truncado à largura e os bits acima dela leem zero. A
+largura vem da entrada do tests.json.
 """
 
 import cocotb
@@ -13,7 +13,7 @@ from tests.python.unittests.dut import Dut
 
 
 def _masks(dut: Dut) -> tuple[int, int, int]:
-    """Return the width and the masks of the low and high halves."""
+    """Retorne a largura e as máscaras das metades baixa e alta."""
     width = int(dut.width.value)
     lo_mask = (1 << min(width, 32)) - 1
     hi_mask = (1 << max(width - 32, 0)) - 1
@@ -22,7 +22,7 @@ def _masks(dut: Dut) -> tuple[int, int, int]:
 
 @cocotb.test()
 async def test_the_value_wraps_at_the_width(dut: Dut) -> None:
-    """Check that the counter wraps to zero at its width."""
+    """Cheque que o contador volta a zero na sua largura."""
     await start(dut)
     width, lo_mask, hi_mask = _masks(dut)
     full = (1 << width) - 1
@@ -36,7 +36,7 @@ async def test_the_value_wraps_at_the_width(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_a_write_keeps_only_the_bits_that_fit(dut: Dut) -> None:
-    """Check that a write keeps only the bits that fit the width."""
+    """Cheque que a escrita mantém só os bits que cabem na largura."""
     await start(dut)
     _, lo_mask, hi_mask = _masks(dut)
     check_equal(await step(dut, we_lo=MASK32), lo_mask)
@@ -50,7 +50,7 @@ def _next_value(
     we_lo: int | None,
     we_hi: int | None,
 ) -> int:
-    """Return the ideal counter after one clock."""
+    """Retorne o contador ideal depois de um clock."""
     lo_mask, hi_mask = masks
     low, high = model & MASK32, model >> 32
     if we_hi is not None:
@@ -65,7 +65,7 @@ def _next_value(
 
 
 def _stimulus(prng: Prng, lo_mask: int) -> tuple[int, int | None, int | None]:
-    """Draw the inputs of one clock; a clock writes at most one half."""
+    """Sorteie as entradas de um clock, que escreve só uma metade."""
     inc = prng.getrandbits(1)
     we_lo = prng.getrandbits(32) if prng.getrandbits(3) == 0 else None
     if we_lo is not None and prng.getrandbits(1):
@@ -76,7 +76,7 @@ def _stimulus(prng: Prng, lo_mask: int) -> tuple[int, int | None, int | None]:
 
 @cocotb.test()
 async def test_random_traffic_matches_the_ideal_counter(dut: Dut) -> None:
-    """Check random traffic against the ideal counter of that width."""
+    """Cheque tráfego aleatório contra o contador ideal da largura."""
     await start(dut)
     width, lo_mask, hi_mask = _masks(dut)
     prng = Prng(width + 7)

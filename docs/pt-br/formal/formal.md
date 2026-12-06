@@ -19,7 +19,7 @@ As propriedades dos estágios do `synchronizer` valem por indução, e cada enti
 
 ## 2. Mutantes
 
-Cada defeito proposital do VHDL precisa fazer uma prova falhar. O `formal/run.sh` aplica cada edição com `sed` numa cópia do arquivo e exige o veredito `fail`.
+Cada defeito proposital do VHDL precisa fazer uma prova falhar. O `formal/run.py` aplica cada edição com uma substituição de texto numa cópia do arquivo e exige o veredito `fail`.
 
 | Mutante | Defeito | Propriedade que o pega |
 | :--- | :--- | :--- |
@@ -54,7 +54,7 @@ O `abc-bmc3` pula as provas de indução e os covers, que não faz, e responde s
 
 ## 4. Aviso é erro
 
-Qualquer aviso do GHDL, do Yosys ou do SymbiYosys faz o `formal/run.sh` falhar, nas provas e nos mutantes. O script varre a saída de cada ferramenta depois que ela termina e, para cada linha com a palavra `warning` (sem diferenciar maiúsculas, palavra inteira ou no plural), imprime `formal: WARNING treated as error: <arquivo>:<linha>:<texto>`. Nomes como `warning_count` e o resumo `Warnings: 0` do Yosys não contam.
+Qualquer aviso do GHDL, do Yosys ou do SymbiYosys faz o `formal/run.py` falhar, nas provas e nos mutantes. O script varre a saída de cada ferramenta depois que ela termina e, para cada linha com a palavra `warning` (sem diferenciar maiúsculas, palavra inteira ou no plural), imprime `formal: WARNING treated as error: <arquivo>:<linha>:<texto>`. Nomes como `warning_count` e o resumo `Warnings: 0` do Yosys não contam.
 
 Um aviso indica código fora da norma ou no limite, então a correção é no VHDL ou nas propriedades, nunca em uma opção que esconda o aviso (`-Wno-*`). Além das provas, a síntese do `mux_tree` sem prova passa pela mesma varredura.
 

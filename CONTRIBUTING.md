@@ -2,7 +2,7 @@
 
 🌐 [Português](CONTRIBUTING.md) · [English](CONTRIBUTING.en.md)
 
-Este documento define as regras obrigatórias de codificação (VHDL, C e Python), organização estrutural, documentação e verificação para qualquer contribuição ao repositório `Common-Components`.
+Este documento define as regras obrigatórias de codificação (VHDL, C, Python, Bash e Markdown), organização estrutural, documentação e verificação para qualquer contribuição ao repositório `Common-Components`.
 
 ## 1. Normas VHDL e Compatibilidade de Síntese
 
@@ -13,7 +13,7 @@ Todo código de hardware do projeto é escrito e validado sob a norma **IEEE 107
 | Norma da linguagem | VHDL-2008 (`--std=08`) em todos os arquivos `.vhd` |
 | Pacotes IEEE permitidos | Apenas `ieee.std_logic_1164.all` e `ieee.numeric_std.all` |
 | Pacotes proibidos | `std_logic_arith`, `std_logic_unsigned` e `std_logic_signed` nunca devem ser utilizados |
-| Instanciação de módulos | Instanciação direta de entidade (`inst_nome : entity work.nome_da_entidade`) para todo código do projeto, sem exceção e sem declaração `component`. A única exceção é a lista estreita de primitivas de fabricante sem entidade visível ao VHDL, definida em `vendor_primitives.yaml` do `riscv-tools`; `altsyncram` e `sld_virtual_jtag` (exigem `library altera_mf;`) e `sdram_platform_pll` (sem biblioteca) levam `component`, porque o Quartus Lite 25.1 recusa a instanciação direta delas (erro 10481). PLL gerado e documentado entra em `tree.vhdl_style.exclude` do `paths.yaml` |
+| Instanciação de módulos | Instanciação direta de entidade (`u_nome : entity work.nome_da_entidade`) para todo código do projeto, sem exceção e sem declaração `component`. A única exceção é a lista estreita de primitivas de fabricante sem entidade visível ao VHDL, definida em `vendor_primitives.yaml` do `riscv-tools`; `altsyncram` e `sld_virtual_jtag` (exigem `library altera_mf;`) e `sdram_platform_pll` (sem biblioteca) levam `component`, porque o Quartus Lite 25.1 recusa a instanciação direta delas (erro 10481). PLL gerado e documentado entra em `tree.vhdl_style.exclude` do `paths.yaml` |
 | Mapeamento de portas (`port map`) | Associar sempre por nome (`i_porta => sinal`) e utilizar sinais intermediários para expressões lógicas ou fatias dinâmicas, pois o GHDL exige expressões globalmente estáticas nos formais/atuais de porta |
 | Funções `minimum` e `maximum` | Proibidas, pois o Quartus Lite as recusa (erro 10482) e o GHDL as aceita; usar uma função local com `if`. O `make check` rejeita o uso |
 | Inferência de latches | Todo sinal atribuído em processo combinacional ou atribuição condicional deve receber valor padrão explícito em todos os ramos (`else` / `when others =>`) |
@@ -88,12 +88,11 @@ Todos os identificadores de código devem ser escritos em **inglês**, enquanto 
 | Portas de saída (`out`) | Prefixo obrigatório `o_` + `snake_case` | `o_d` |
 | Generics | `snake_case` descritivo | `data_width`, `selector_width`, `num_inputs`, `clear_value` |
 | Constantes (`constant`) | `UPPER_SNAKE_CASE` | `NO_RESET` |
-| Tipos (`type`) | `snake_case` com sufixo `_t` | `word_array_t` |
-| Subtipos (`subtype`) | `snake_case` com sufixo `_st` | `word_st`, `addr_st` |
+| Tipos e subtipos (`type`, `subtype`) | `snake_case` com sufixo `_t` | `word_array_t` |
 | Sinais e variáveis internas | `snake_case` | `load_enable`, `load_data`, `mux_levels` |
-| Rótulos de instância | Prefixo `inst_` + `snake_case` | `inst_register`, `inst_mux_tree`, `gen_decoder` |
+| Rótulos de instância | Prefixo `u_` + `snake_case` | `u_register`, `u_mux_tree`, `gen_decoder` |
 | Rótulos de generate | Prefixo `gen_` + `snake_case` | `gen_has_m`, `gen_lanes` |
-| Rótulos de processo | Prefixo `proc_` + `snake_case`, obrigatório em todo processo e repetido em `end process` | `proc_regs`, `proc_next_state`, `proc_sync_done` |
+| Rótulos de processo | Prefixo `p_` + `snake_case`, obrigatório em todo processo e repetido em `end process` | `p_regs`, `p_next_state`, `p_sync_done` |
 
 ## 4. Cabeçalhos (Headers) e Docstrings em VHDL
 
@@ -149,85 +148,21 @@ O projeto segue a prática de *Design for Reuse* descrita no *Reuse Methodology 
 | 6 | **Composição com blocos-folha já verificados:** reaproveitar primitivos existentes | Não reimplementar com processos ou operadores redundantes o que um primitivo ou um sinal já calculado fornece |
 | 7 | **Um bloco existe uma só vez:** Core, Memory e Peripherals importam estes blocos como submódulo (`Common-Components`) | Nenhum outro repositório define um bloco genérico com o mesmo papel |
 
-## 6. Normas Python
+## 6. Guias da Organização
 
-O código Python (runner e testes em `tests/python/`) segue o [PEP 8](https://peps.python.org/pep-0008) (estilo) e o [PEP 257](https://peps.python.org/pep-0257) (docstrings); o `ruff` verifica ambos (regras `E`, `W`, `N` e `D`).
+As regras de Python, Bash e Markdown são as dos guias da organização, mantidos em [`insper-riscv/.github`](https://github.com/insper-riscv/.github/tree/main/contributing). Este repositório acrescenta só o que está nas demais seções.
 
-### 6.1. Estilo de Código (PEP 8)
-
-> **Desvio do PEP 8:** O PEP 8 manda escrever comentários em inglês, e este projeto os escreve em **português**. Todas as demais recomendações do PEP 8 sobre comentários se mantêm, ou seja, frases completas, sempre atualizadas e sem repetir o que o código já diz. Identificadores continuam em inglês.
-
-| Regra | Especificação |
+| Linguagem | Guia |
 | :--- | :--- |
-| Indentação | 4 espaços por nível; tabulações proibidas |
-| Codificação | UTF-8, sem declaração de encoding no arquivo |
-| Largura de linha | Máximo de 79 caracteres para código; 72 para docstrings e comentários |
-| Nomenclatura | `snake_case` para funções, métodos, variáveis e módulos; `PascalCase` para classes; `UPPER_SNAKE_CASE` para constantes; prefixo `_` para nomes internos |
-| Imports | No topo do arquivo, um por linha, em três grupos separados por linha em branco (biblioteca padrão, terceiros, projeto), cada grupo em ordem alfabética; imports absolutos (relativos proibidos); `import *` proibido |
-| Linhas em branco | Duas entre definições de nível de módulo; uma entre métodos |
-| Espaços | Um espaço ao redor de operadores e após vírgulas; nenhum espaço antes de `(` de chamada, dentro de colchetes ou ao final da linha |
-| Comparações | `is` e `is not` para `None`; `if seq:` em vez de `if len(seq):`; nunca `== True` ou `== False` |
-| Exceções | `except` sempre com a exceção específica; `except:` sem tipo proibido |
-| Comentários | **Em português** (desvio do PEP 8); frases completas, com inicial maiúscula, em linha própria ou após dois espaços no fim do código, iniciados por `# `; explicam o porquê, não repetem o que o código faz |
-| Idioma | Identificadores em **inglês**; comentários em **português** |
+| Python (runner e testes em `tests/python/`) | [python.md](https://github.com/insper-riscv/.github/blob/main/contributing/pt-br/python.md) |
+| Bash (`formal/*.sh`) | [bash.md](https://github.com/insper-riscv/.github/blob/main/contributing/pt-br/bash.md) |
+| Markdown (`README`, `CONTRIBUTING`, `AUTHORS` e `docs/`) | [markdown.md](https://github.com/insper-riscv/.github/blob/main/contributing/pt-br/markdown.md) |
+| VHDL | [vhdl.md](https://github.com/insper-riscv/.github/blob/main/contributing/pt-br/vhdl.md), junto com as seções 1, 3, 4 e 5 deste documento |
+| C | [c.md](https://github.com/insper-riscv/.github/blob/main/contributing/pt-br/c.md), junto com a seção 2 deste documento |
 
-### 6.2. Docstrings (PEP 257)
+`README`, `CONTRIBUTING` e `AUTHORS` mantêm versões espelhadas em português (`*.md`) e em inglês (`*.en.md`), e a documentação em `docs/` mantém as pastas espelhadas `docs/pt-br/` e `docs/en/`.
 
-| Regra | Especificação |
-| :--- | :--- |
-| Escopo | Todo módulo, classe, função e método públicos tem docstring |
-| Delimitador | Aspas triplas duplas (`"""`), inclusive em docstrings de uma linha |
-| Resumo | Primeira linha na mesma linha das aspas de abertura, no modo imperativo, terminada em ponto |
-| Docstring de uma linha | Aspas de fechamento na mesma linha, sem linha em branco antes ou depois do texto |
-| Docstring de várias linhas | Resumo, linha em branco, descrição detalhada; aspas de fechamento sozinhas na última linha |
-| Classes | Docstring na classe, não no `__init__`; linha em branco após a docstring |
-| Seções | Estilo NumPy (`Parameters`, `Returns`, `Raises`, `Examples`), com o tipo repetindo a anotação |
-| Idioma | Português |
-
-```python
-def fetch_user(user_id: str, include_roles: bool = False) -> User:
-    """Busca um usuário pelo identificador.
-
-    Parameters
-    ----------
-    user_id : str
-        Identificador único do usuário.
-    include_roles : bool, optional
-        Inclui a lista de papéis na resposta, por padrão False.
-
-    Returns
-    -------
-    User
-        Dados do usuário.
-    """
-```
-
-### 6.3. Ferramentas e Processo
-
-| Regra | Especificação |
-| :--- | :--- |
-| Gerenciador | `uv` (`uv add`, `uv sync`, `uv run`); `pip`, `pip install` e `python -m pip` são proibidos |
-| Testes | `pytest`; todo comportamento novo acompanha um teste |
-| Tipagem | Anotações completas, verificadas pelo Pyright e pelo Pyrefly, ambos em modo `strict` |
-| Estilo e qualidade | `ruff` para lint e formatação; `pylint` com nota mínima 10; `deptry` para dependências declaradas e usadas |
-| Complexidade e duplicação | `complexipy` com máximo de 10 por função; `codeclone` para código duplicado |
-| Segurança | `semgrep` para análise estática; `uv audit` para vulnerabilidades nas dependências |
-
-## 7. Regras de Documentação Markdown
-
-`README`, `CONTRIBUTING` e `AUTHORS` mantêm versões espelhadas em português (`*.md`) e em inglês (`*.en.md`), e a documentação em `docs/` mantém as pastas espelhadas `docs/pt-br/` e `docs/en/`, obedecendo às seguintes regras:
-
-1. **Seletor de idioma e rodapé de licença:** todo `README.md` e `README.en.md` traz no topo o seletor `🌐 [Português](...) · [English](...)`, e todo arquivo `.md` encerra com o rodapé de copyright e link para `LICENSE`.
-2. **Seções numeradas e progressivas:** todas as seções a partir de `##` devem ser numeradas (`## 1.`, `### 1.1.`, `## 2.`) em ordem lógica de leitura.
-3. **Pontuação direta:**
-   - **Proibido o uso de travessão** em prosa ou tabelas; utilize vírgula, parênteses, ponto e vírgula ou dois-pontos conforme a relação sintática real.
-   - **Proibidos dois-pontos encadeados** (mais de um `:` na mesma frase ou célula de tabela).
-4. **Explicação de comportamento:** nunca cite o nome de um arquivo, módulo ou sinal interno como se o próprio nome explicasse o que o sistema faz; descreva sempre a operação realizada.
-5. **Tabelas e LaTeX sem redundância:** dados estruturados devem estar em tabelas Markdown e expressões matemáticas/lógicas em blocos LaTeX (`$$ ... $$` ou `$ ... $`), sem repetir em prosa o que a tabela ou equação já enuncia.
-6. **Sem histórico ou pendências na documentação técnica:** documentos de arquitetura e contratos descrevem exclusivamente o estado atual, sem changelogs internos nem listas de tarefas futuras.
-7. **Guias de uso apenas instruem:** instruções de instalação e execução dizem como fazer, sem justificar a escolha do método.
-
-## 8. Verificação Obrigatória Antes de Abrir Pull Request
+## 7. Verificação Obrigatória Antes de Abrir Pull Request
 
 Qualquer alteração em código, configuração ou documentação deve passar sem erros pelos comandos abaixo antes do envio:
 
@@ -236,13 +171,15 @@ make check     # Verifica a sintaxe VHDL-2008 de todos os fontes em ordem topol�
 make test      # Executa os testes por entidade (cocotb + GHDL)
 make paths     # Confere os caminhos de paths.yaml e a árvore do repositório (riscv-tools check-tree)
 make formal    # Executa as provas formais (SymbiYosys) com o engine de FORMAL_ENGINE (bitwuzla por padrão)
+shellcheck formal/*.sh                   # Bash: análise estática
+shfmt -i 2 -ci -bn -d formal/*.sh        # Bash: formatação
 ```
 
 O job `formal` do CI roda as provas uma vez por engine (`formal - yices`, `formal - bitwuzla` e `formal - abc-bmc3`) e o job agregador `formal` decide a partir dos resultados: cada prova precisa ter uma resposta e os engines que responderam precisam concordar entre si e com o esperado. O nome `formal` é o check que o ruleset da branch padrão exige, então não o renomeie; os jobs `formal - <engine>` não são exigidos.
 
 Warning no formal é erro. O fluxo de verificação formal varre a saída do GHDL e os logs do Yosys e do SymbiYosys depois de cada passo, inclusive nos mutantes, e falha apontando o arquivo e a linha do aviso. A correção é sempre no código ou nas propriedades, nunca em uma opção que esconda o aviso (`-Wno-*`). Os detalhes estão em [docs/pt-br/formal/formal.md](docs/pt-br/formal/formal.md).
 
-O job `python-static-analysis` do CI roda `ruff`, `pycodestyle`, `pydocstyle`, `pylint`, `pyright`, `pyrefly`, `deptry`, `complexipy`, `codeclone`, `semgrep` e `uv audit` sobre os arquivos Python, e o nome do job é o check que o ruleset da branch padrão exige, então não o renomeie.
+O job `python-static-analysis` do CI roda `ruff`, `pycodestyle`, `pydocstyle`, `pylint`, `pyright`, `pyrefly`, `deptry`, `complexipy`, `codeclone`, `semgrep` e `uv audit` sobre os arquivos Python, e o nome do job é o check que o ruleset da branch padrão exige, então não o renomeie. O `pydocstyle` roda com `--convention=numpy`, a mesma convenção de docstrings do `ruff`.
 
 Ao adicionar, renomear ou remover qualquer arquivo versionado, atualize imediatamente:
 - a lista de blocos do `README.md` e do `README.en.md`

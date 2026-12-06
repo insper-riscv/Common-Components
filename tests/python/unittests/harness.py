@@ -1,4 +1,4 @@
-"""Setup and check sequences shared by several entity tests."""
+"""Sequências de preparo e checagem comuns a vários testes."""
 
 import cocotb
 from cocotb.clock import Clock
@@ -9,7 +9,7 @@ from tests.python.unittests.dut import Dut
 
 
 async def start_register(dut: Dut) -> None:
-    """Start the clock and release the reset after a pulse."""
+    """Inicie o clock e solte o reset depois de um pulso."""
     cocotb.start_soon(Clock(dut.i_clk, 10, unit="ns").start())
     dut.i_rst.value = 1
     dut.i_enable.value = 0
@@ -19,7 +19,7 @@ async def start_register(dut: Dut) -> None:
 
 
 async def check_each_input_selected(dut: Dut, values: list[int]) -> None:
-    """Drive i_d0..i_dn with values and check i_sel = n passes i_dn."""
+    """Aplique values em i_d0..i_dn e cheque i_sel = n passando i_dn."""
     for i, v in enumerate(values):
         getattr(dut, f"i_d{i}").value = v
     for sel, expected in enumerate(values):
