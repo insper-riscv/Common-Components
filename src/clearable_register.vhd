@@ -49,7 +49,7 @@ begin
     load_enable <= i_clear or i_enable;
     load_data   <= (others => clear_value) when i_clear = '1' else i_d;
 
-    u_register : entity work.generic_register
+    inst_register : entity work.generic_register
         generic map (
             data_width => data_width
         )

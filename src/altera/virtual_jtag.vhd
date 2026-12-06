@@ -63,7 +63,7 @@ architecture rtl of virtual_jtag is
 
 begin
 
-    u_vjtag : component sld_virtual_jtag
+    inst_vjtag : component sld_virtual_jtag
         generic map (
             lpm_type                => "sld_virtual_jtag",
             lpm_hint                => "sld_instance_index=" & integer'image(instance_index),

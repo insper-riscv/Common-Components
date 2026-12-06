@@ -25,13 +25,13 @@ entity config_pkg_tb is
         o_num_regs        : out   std_logic_vector(7 downto 0);
         -- Valor de ADDR_BITS.
         o_addr_bits       : out   std_logic_vector(7 downto 0);
-        -- Comprimento de word_t.
+        -- Comprimento de word_st.
         o_word_len        : out   std_logic_vector(7 downto 0);
-        -- Comprimento de reg_t.
+        -- Comprimento de reg_st.
         o_reg_len         : out   std_logic_vector(7 downto 0);
-        -- Comprimento de addr_t.
+        -- Comprimento de addr_st.
         o_addr_len        : out   std_logic_vector(7 downto 0);
-        -- Comprimento de map_addr_t.
+        -- Comprimento de map_addr_st.
         o_map_len         : out   std_logic_vector(7 downto 0);
         -- Valor de IS_64.
         o_is_64           : out   std_logic;
@@ -111,10 +111,10 @@ begin
     o_reg_bits  <= std_logic_vector(to_unsigned(REG_BITS, 8));
     o_num_regs  <= std_logic_vector(to_unsigned(NUM_REGS, 8));
     o_addr_bits <= std_logic_vector(to_unsigned(ADDR_BITS, 8));
-    o_word_len  <= std_logic_vector(to_unsigned(word_t'length, 8));
-    o_reg_len   <= std_logic_vector(to_unsigned(reg_t'length, 8));
-    o_addr_len  <= std_logic_vector(to_unsigned(addr_t'length, 8));
-    o_map_len   <= std_logic_vector(to_unsigned(map_addr_t'length, 8));
+    o_word_len  <= std_logic_vector(to_unsigned(word_st'length, 8));
+    o_reg_len   <= std_logic_vector(to_unsigned(reg_st'length, 8));
+    o_addr_len  <= std_logic_vector(to_unsigned(addr_st'length, 8));
+    o_map_len   <= std_logic_vector(to_unsigned(map_addr_st'length, 8));
 
     o_is_64           <= to_sl(IS_64);
     o_is_e            <= to_sl(IS_E);

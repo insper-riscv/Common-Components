@@ -223,7 +223,7 @@ begin
     s_array(62) <= i_d62;
     s_array(63) <= i_d63;
 
-    u_tree : entity work.mux_tree
+    inst_tree : entity work.mux_tree
         generic map (
             data_width     => data_width,
             selector_width => 6

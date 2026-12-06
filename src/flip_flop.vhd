@@ -31,7 +31,7 @@ architecture rtl of flip_flop is
 
 begin
 
-    p_register_proc : process (i_rst, i_clk) is
+    proc_register : process (i_rst, i_clk) is
     begin
 
         if i_rst = '1' then
@@ -44,6 +44,6 @@ begin
             end if;
         end if;
 
-    end process p_register_proc;
+    end process proc_register;
 
 end architecture rtl;

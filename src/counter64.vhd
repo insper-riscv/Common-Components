@@ -3,7 +3,7 @@
 --
 -- Guarda um valor de width bits como metade baixa (o_lo, com os min(width, XLEN)
 -- bits baixos) e metade alta (o_hi, com os width - XLEN bits restantes, ausente
--- quando width não passa de XLEN). XLEN é a largura de word_t, do config_pkg: 32
+-- quando width não passa de XLEN). XLEN é a largura de word_st, do config_pkg: 32
 -- no RV32 e 64 no RV64. Os bits de cada saída acima da largura da
 -- metade leem zero, e uma escrita guarda só os bits que cabem na metade.
 -- A cada ciclo com i_inc = '1' a metade baixa soma 1; quando ela estava com
@@ -49,11 +49,11 @@ entity counter64 is
         -- Escrita da metade alta com i_wdata quando '1'.
         i_we_hi : in    std_logic;
         -- Valor escrito na metade selecionada.
-        i_wdata : in    word_t;
+        i_wdata : in    word_st;
         -- Metade baixa do contador.
-        o_lo    : out   word_t;
+        o_lo    : out   word_st;
         -- Metade alta do contador, já com o vai-um pendente somado.
-        o_hi    : out   word_t;
+        o_hi    : out   word_st;
         -- Pulso de estouro: o contador de width bits passou de todos os bits em '1' para zero por
         -- uma soma.
         o_wrap  : out   std_logic
@@ -67,8 +67,8 @@ architecture rtl of counter64 is
     function low_width return positive is
     begin
 
-        if width > word_t'length then
-            return word_t'length;
+        if width > word_st'length then
+            return word_st'length;
         end if;
 
         return width;
@@ -127,9 +127,9 @@ begin
     lo_nxt <= i_wdata(LO_WIDTH - 1 downto 0) when i_we_lo = '1' else lo_inc;
     lo_en  <= i_we_lo or i_inc;
 
-    o_lo <= std_logic_vector(resize(unsigned(lo), word_t'length));
+    o_lo <= std_logic_vector(resize(unsigned(lo), word_st'length));
 
-    u_lo : entity work.generic_register
+    inst_lo : entity work.generic_register
         generic map (
             data_width => LO_WIDTH
         )
@@ -155,7 +155,7 @@ begin
 
         lo_wrap_nxt <= '1' when (i_inc = '1' and i_we_lo = '0' and lo = LO_ALL_ONES) else '0';
 
-        u_wrap : entity work.flip_flop
+        inst_wrap : entity work.flip_flop
             port map (
                 i_d      => lo_wrap_nxt,
                 o_d      => o_wrap,
@@ -179,10 +179,10 @@ begin
         hi_all_ones <= '1' when hi = (hi'range => '1') else '0';
         o_wrap      <= carry and hi_all_ones;
 
-        o_hi <= std_logic_vector(resize(unsigned(hi_inc), word_t'length)) when carry = '1' else
-                std_logic_vector(resize(unsigned(hi), word_t'length));
+        o_hi <= std_logic_vector(resize(unsigned(hi_inc), word_st'length)) when carry = '1' else
+                std_logic_vector(resize(unsigned(hi), word_st'length));
 
-        u_hi : entity work.generic_register
+        inst_hi : entity work.generic_register
             generic map (
                 data_width => HI_WIDTH
             )
@@ -194,7 +194,7 @@ begin
                 o_d      => hi
             );
 
-        u_carry : entity work.flip_flop
+        inst_carry : entity work.flip_flop
             port map (
                 i_d      => carry_nxt,
                 o_d      => carry,
