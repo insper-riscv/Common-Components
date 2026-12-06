@@ -295,13 +295,9 @@ class Formal:
         substitui, e ``vhdl`` é analisado no lugar dele.
         ``variant.config`` troca o config_pkg.
         """
-        work = OUT / f"work_{name}"
-        log = OUT / f"{name}.ghdl.log"
-        work.mkdir(parents=True, exist_ok=True)
-        log.write_text("", encoding="utf-8")
+        work, log = self._workspace(name)
         variant = variant or Variant()
         replaces = variant.replaces or vhdl
-        ghdl = tool("ghdl")
         order = (variant.config or ANALYSIS_ORDER[1],)
         files = (ANALYSIS_ORDER[0], *order, *ANALYSIS_ORDER[2:])
         for original in files:
@@ -311,11 +307,35 @@ class Formal:
                 strip_quartus_attribute(source.read_text(encoding="utf-8")),
                 encoding="utf-8",
             )
-            command = [ghdl, "-a", "--std=08", f"--workdir={work}", str(copy)]
-            self._must(run_tool(command, log), log)
-        synth = [ghdl, "--synth", "--std=08", f"--workdir={work}"]
-        synth += ["--out=verilog", *generics, entity]
-        self._must(run_tool(synth, log, OUT / f"{name}.v"), log)
+            self._analyze(work, log, copy)
+        self._synthesize(work, log, name, entity, generics)
+
+    @staticmethod
+    def _workspace(name: str) -> tuple[Path, Path]:
+        """Cria a pasta de trabalho e o log vazio de uma síntese."""
+        work = OUT / f"work_{name}"
+        log = OUT / f"{name}.ghdl.log"
+        work.mkdir(parents=True, exist_ok=True)
+        log.write_text("", encoding="utf-8")
+        return work, log
+
+    def _analyze(self, work: Path, log: Path, file: Path) -> None:
+        """Analisa um arquivo VHDL no GHDL."""
+        command = [tool("ghdl"), "-a", "--std=08", f"--workdir={work}"]
+        self._must(run_tool([*command, str(file)], log), log)
+
+    def _synthesize(
+        self,
+        work: Path,
+        log: Path,
+        name: str,
+        entity: str,
+        generics: tuple[str, ...],
+    ) -> None:
+        """Sintetiza ``entity`` em Verilog e confere os avisos."""
+        command = [tool("ghdl"), "--synth", "--std=08"]
+        command += [f"--workdir={work}", "--out=verilog", *generics, entity]
+        self._must(run_tool(command, log, OUT / f"{name}.v"), log)
         self.scan_warnings(log)
 
     @staticmethod
@@ -451,18 +471,10 @@ class Formal:
         generics: tuple[str, ...],
     ) -> None:
         """Sintetiza uma unidade sem prova, que não pode dar aviso."""
-        work = OUT / f"work_{name}"
-        log = OUT / f"{name}.ghdl.log"
-        work.mkdir(parents=True, exist_ok=True)
-        log.write_text("", encoding="utf-8")
-        ghdl = tool("ghdl")
+        work, log = self._workspace(name)
         for file in files:
-            command = [ghdl, "-a", "--std=08", f"--workdir={work}", str(file)]
-            self._must(run_tool(command, log), log)
-        synth = [ghdl, "--synth", "--std=08", f"--workdir={work}"]
-        synth += ["--out=verilog", *generics, entity]
-        self._must(run_tool(synth, log, OUT / f"{name}.v"), log)
-        self.scan_warnings(log)
+            self._analyze(work, log, file)
+        self._synthesize(work, log, name, entity, generics)
         shown = f"{entity} {' '.join(generics)}"
         print(f"  ok    {shown:<{LABEL_WIDTH}} synthesized")
 
@@ -496,11 +508,15 @@ def const_edit(name: str, kind: str, old: str, new: str) -> Edit:
     return pattern, f"{name} : {kind} := {new};"
 
 
+def open_unit(name: str) -> tuple[Path, Path]:
+    """Anuncia a unidade e devolve o VHDL e as propriedades dela."""
+    print(name)
+    return SRC / f"{name}.vhd", PROPS / f"{name}_props.sv"
+
+
 def prove_synchronizer(formal: Formal) -> None:
     """Provas do synchronizer com duas e três etapas."""
-    sync = SRC / "synchronizer.vhd"
-    props = PROPS / "synchronizer_props.sv"
-    print("synchronizer")
+    sync, props = open_unit("synchronizer")
     formal.netlist(
         sync, "synchronizer", "sync2", ("-gstages=2", "-gdata_width=2")
     )
@@ -550,8 +566,7 @@ def prove_synchronizer(formal: Formal) -> None:
 
 def prove_flip_flop(formal: Formal) -> None:
     """Provas do flip_flop."""
-    props = PROPS / "flip_flop_props.sv"
-    print("flip_flop")
+    _, props = open_unit("flip_flop")
     formal.netlist(SRC / "flip_flop.vhd", "flip_flop", "ff")
     formal.check(
         "reset has priority, enable loads, no enable holds (induction)",
@@ -567,8 +582,7 @@ def prove_flip_flop(formal: Formal) -> None:
 
 def prove_generic_register(formal: Formal) -> None:
     """Provas do generic_register de 4 bits."""
-    props = PROPS / "generic_register_props.sv"
-    print("generic_register")
+    _, props = open_unit("generic_register")
     formal.netlist(
         SRC / "generic_register.vhd",
         "generic_register",
@@ -589,9 +603,7 @@ def prove_generic_register(formal: Formal) -> None:
 
 def prove_clearable_register(formal: Formal) -> None:
     """Provas do clearable_register, com clear em zeros e em uns."""
-    source = SRC / "clearable_register.vhd"
-    props = PROPS / "clearable_register_props.sv"
-    print("clearable_register")
+    source, props = open_unit("clearable_register")
     formal.netlist(
         source,
         "clearable_register",
@@ -703,9 +715,7 @@ def prove_config_pkg(formal: Formal) -> Path:
     Devolve a configuração RV64 com endereço de 40 bits, que o counter64
     reaproveita.
     """
-    props = PROPS / "config_pkg_props.sv"
-    source = SRC / "config_pkg.vhd"
-    print("config_pkg")
+    source, props = open_unit("config_pkg")
     formal.netlist(source, "config_pkg_tb", "cfg_default")
     formal.check(
         "default configuration (RV32I, 32-bit address): widths, subtypes,"
@@ -756,28 +766,39 @@ def prove_config_pkg(formal: Formal) -> Path:
     return cfg64
 
 
-def prove_counter64(formal: Formal, cfg64: Path) -> None:
-    """Provas do counter64 nas larguras de 32 e de 64 bits."""
-    cnt = SRC / "counter64.vhd"
-    props = PROPS / "counter64_props.sv"
-    print("counter64")
-    formal.netlist(cnt, "counter64", "cnt")
-    formal.check(
+COUNTER64_PROOFS = (
+    (
         "the value shown is the ideal 64-bit counter, carry and writes"
         " (induction)",
-        "PASS",
-        Proof("cnt.v", props, "prove", 4, "", "cnt_safety"),
-    )
-    formal.check(
+        "prove",
+        4,
+        "",
+        "cnt_safety",
+    ),
+    (
         "monotonic without a write (induction)",
-        "PASS",
-        Proof("cnt.v", props, "prove", 4, "-DMONOTONIC", "cnt_monotonic"),
-    )
-    formal.check(
+        "prove",
+        4,
+        "-DMONOTONIC",
+        "cnt_monotonic",
+    ),
+    (
         "cover: the carry between the halves is reachable",
-        "PASS",
-        Proof("cnt.v", props, "cover", 12, "-DCOVER", "cnt_cover"),
-    )
+        "cover",
+        12,
+        "-DCOVER",
+        "cnt_cover",
+    ),
+)
+
+
+def prove_counter64(formal: Formal, cfg64: Path) -> None:
+    """Provas do counter64 nas larguras de 32 e de 64 bits."""
+    cnt, props = open_unit("counter64")
+    formal.netlist(cnt, "counter64", "cnt")
+    for label, mode, depth, defines, tag in COUNTER64_PROOFS:
+        proof = Proof("cnt.v", props, mode, depth, defines, tag)
+        formal.check(label, "PASS", proof)
     for width in (1, 20, 32, 33, 63):
         formal.netlist(cnt, "counter64", f"cnt{width}", (f"-gwidth={width}",))
         formal.check(
