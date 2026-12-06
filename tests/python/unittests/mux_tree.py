@@ -1,6 +1,6 @@
-"""Test mux_tree (via mux_tree_tb) for any stage_bits.
+"""Teste do mux_tree (via mux_tree_tb) para qualquer stage_bits.
 
-The word selected by i_sel = n must be word n.
+A palavra selecionada por i_sel = n deve ser a palavra n.
 """
 
 import cocotb
@@ -11,11 +11,11 @@ from tests.python.unittests.dut import Dut
 
 
 def make_words(count: int, width: int) -> list[int]:
-    """Return count words of the given width, distinct when they fit.
+    """Retorne count palavras da largura dada, distintas se couberem.
 
-    The step 37 is odd, so i * 37 + 11 is a bijection modulo any
-    power of two. With 2**width >= count no two words are equal, and
-    a wrong path through the tree cannot go unnoticed.
+    O passo 37 é ímpar, então i * 37 + 11 é uma bijeção módulo
+    qualquer potência de dois. Com 2**width >= count nenhuma palavra
+    se repete, e um caminho errado pela árvore não passa despercebido.
     """
     mask = (1 << width) - 1
     return [(i * 37 + 11) & mask for i in range(count)]
@@ -23,7 +23,7 @@ def make_words(count: int, width: int) -> list[int]:
 
 @cocotb.test()
 async def test_selects_each_word(dut: Dut) -> None:
-    """Sweep the whole selector and pass every word in turn."""
+    """Varra todo o seletor e passe cada palavra em sequência."""
     width = len(dut.o_d)
     words = make_words(1 << len(dut.i_sel), width)
     dut.i_flat.value = sum(w << (width * i) for i, w in enumerate(words))
@@ -35,7 +35,7 @@ async def test_selects_each_word(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_follows_data_change(dut: Dut) -> None:
-    """Change the words under a fixed selector and follow the output."""
+    """Mude as palavras com seletor fixo e acompanhe a saída."""
     width = len(dut.o_d)
     count = 1 << len(dut.i_sel)
     mask = (1 << width) - 1

@@ -1,4 +1,4 @@
-"""Test generic_register: 8 bits, enable, asynchronous reset."""
+"""Teste do generic_register: 8 bits, enable, reset assíncrono."""
 
 import cocotb
 from cocotb.triggers import RisingEdge, Timer
@@ -9,7 +9,7 @@ from tests.python.unittests.harness import start_register
 
 
 async def clock_in(dut: Dut, value: int, enable: int) -> int:
-    """Apply the inputs for one edge and return o_d after it."""
+    """Aplique as entradas por uma borda e retorne o_d depois dela."""
     dut.i_d.value = value
     dut.i_enable.value = enable
     await RisingEdge(dut.i_clk)
@@ -19,7 +19,7 @@ async def clock_in(dut: Dut, value: int, enable: int) -> int:
 
 @cocotb.test()
 async def test_stores_the_word_when_enabled(dut: Dut) -> None:
-    """Store each word written with i_enable raised."""
+    """Armazene cada palavra escrita com i_enable alto."""
     await start_register(dut)
     for value in (0xA5, 0x00, 0xFF, 0x3C):
         check_equal(await clock_in(dut, value, 1), value)
@@ -27,7 +27,7 @@ async def test_stores_the_word_when_enabled(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_holds_the_word_when_disabled(dut: Dut) -> None:
-    """Hold the stored word while i_enable is low."""
+    """Mantenha a palavra armazenada enquanto i_enable estiver baixo."""
     await start_register(dut)
     await clock_in(dut, 0x5A, 1)
     check_equal(await clock_in(dut, 0xFF, 0), 0x5A)
@@ -35,7 +35,7 @@ async def test_holds_the_word_when_disabled(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_reset_is_asynchronous(dut: Dut) -> None:
-    """Clear the output without waiting for a clock edge."""
+    """Limpe a saída sem esperar por uma borda de clock."""
     await start_register(dut)
     await clock_in(dut, 0xFF, 1)
     dut.i_rst.value = 1

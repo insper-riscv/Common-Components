@@ -1,6 +1,6 @@
 [project]
 name = "riscv-common-components"
-version = "0.7.2"
+version = "0.7.3"
 description = "Generic VHDL blocks shared by the Core, Memory and Peripherals, with per-entity cocotb tests."
 license = "Apache-2.0"
 # Same Python as the ci-vhdl image of Infra, which also carries riscv-tools.
@@ -80,6 +80,10 @@ extend-select = [
     "D402",  # summary line must not repeat the signature
 ]
 
+
+[tool.ruff.lint.per-file-ignores]
+# O teste elabora variantes do pacote chamando o GHDL com argumentos fixos.
+"tests/python/unittests/config_pkg.py" = ["S603"]
 
 [tool.ruff.lint.flake8-tidy-imports]
 ban-relative-imports = "all"
