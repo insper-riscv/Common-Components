@@ -700,9 +700,9 @@ INVALID_CONFIGS: tuple[tuple[str, str, str, tuple[Edit, ...]], ...] = (
         "bad_ram",
         (
             (
-                r"RAM_END\s*: map_addr_t := "
+                r"RAM_END\s*: map_addr_st := "
                 r"resize\(unsigned'\(x\"40000000\"\)",
-                'RAM_END : map_addr_t := resize(unsigned\'(x"00008000")',
+                'RAM_END : map_addr_st := resize(unsigned\'(x"00008000")',
             ),
         ),
     ),
