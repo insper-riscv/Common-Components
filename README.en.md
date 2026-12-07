@@ -40,6 +40,7 @@ uv sync
 make check   # VHDL-2008 syntax check of every source, in dependency order (GHDL)
 make test    # Per-entity cocotb tests (make test TEST=Adder for one target)
 make paths   # Existence of every path listed in the configuration
+make formal  # Formal proofs (SymbiYosys) in formal/, with the engine of FORMAL_ENGINE
 ```
 
 Each block has an entity test in `tests/python/unittests/`, and the catalog that drives them is `tests/python/tests.json`. The test wrappers in `tests/vhdl/` flatten the types that cocotb cannot see (`mux_tree`, `utils_pkg`, `config_pkg`). The tools (GHDL and uv) come from the `ci-vhdl` image of the [Infra](https://github.com/insper-riscv/Infra) repository, where continuous integration runs.
