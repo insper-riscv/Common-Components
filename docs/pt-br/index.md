@@ -1,6 +1,6 @@
 # Documentação do Common-Components
 
-🌐 [Português](../pt-br/README.md) · [English](../en/README.md)
+🌐 [Português](../pt-br/index.md) · [English](../en/index.md)
 
 ## 1. Conteúdo
 
