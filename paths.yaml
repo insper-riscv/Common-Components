@@ -13,6 +13,7 @@ tree:
       clearable_register: []
       flip_flop: []
       generic_register: []
+      counter64: []
 
 provides:
   # Each component lists its sources in GHDL dependency order and the components it needs. A name in requires
