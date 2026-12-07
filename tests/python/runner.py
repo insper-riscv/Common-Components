@@ -64,7 +64,7 @@ def resolve_parameter(value: bool | int | str) -> str:
     for candidate in (Path(value), REPO_ROOT / value):
         if candidate.exists():
             return str(candidate.resolve())
-    return str(value)
+    return value
 
 
 def run_cocotb_test(config: TestConfig) -> None:

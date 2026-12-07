@@ -1,6 +1,6 @@
 [project]
 name = "riscv-common-components"
-version = "0.7.6"
+version = "0.7.7"
 description = "Generic VHDL blocks shared by the Core, Memory and Peripherals, with per-entity cocotb tests."
 license = "Apache-2.0"
 # Same Python as the ci-vhdl image of Infra, which also carries riscv-tools.
@@ -84,6 +84,8 @@ extend-select = [
 [tool.ruff.lint.per-file-ignores]
 # O runner chama ghdl e sby, achados no PATH, com argumentos montados aqui.
 "formal/run.py" = ["S603"]
+# O teste roda o agregador, um script do repositório, com o Python atual.
+"formal/check_aggregate.py" = ["S603"]
 # O teste elabora variantes do pacote chamando o GHDL com argumentos fixos.
 "tests/python/unittests/config_pkg.py" = ["S603"]
 

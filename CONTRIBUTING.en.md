@@ -2,7 +2,7 @@
 
 🌐 [Português](CONTRIBUTING.md) · [English](CONTRIBUTING.en.md)
 
-This document defines the mandatory coding (VHDL, C, Python, Bash, and Markdown), structural organization, documentation, and verification rules for any contribution to the `Common-Components` repository.
+This document defines the mandatory coding (VHDL, C, Python, and Markdown), structural organization, documentation, and verification rules for any contribution to the `Common-Components` repository.
 
 ## 1. VHDL-2008 Standard and Synthesis Compatibility
 
@@ -151,12 +151,11 @@ The project follows the *Design for Reuse* practice described in the *Reuse Meth
 
 ## 6. Organization Guides
 
-The Python, Bash, and Markdown rules are those of the organization guides, kept in [`insper-riscv/.github`](https://github.com/insper-riscv/.github/tree/main/contributing). This repository adds only what the other sections state.
+The Python and Markdown rules are those of the organization guides, kept in [`insper-riscv/.github`](https://github.com/insper-riscv/.github/tree/main/contributing). This repository adds only what the other sections state.
 
 | Language | Guide |
 | :--- | :--- |
-| Python (runner and tests in `tests/python/`) | [python.md](https://github.com/insper-riscv/.github/blob/main/contributing/en/python.md) |
-| Bash (`formal/*.sh`) | [bash.md](https://github.com/insper-riscv/.github/blob/main/contributing/en/bash.md) |
+| Python (runner and tests in `tests/python/` and scripts in `formal/`) | [python.md](https://github.com/insper-riscv/.github/blob/main/contributing/en/python.md) |
 | Markdown (`README`, `CONTRIBUTING`, `AUTHORS`, and `docs/`) | [markdown.md](https://github.com/insper-riscv/.github/blob/main/contributing/en/markdown.md) |
 | VHDL | [vhdl.md](https://github.com/insper-riscv/.github/blob/main/contributing/en/vhdl.md), together with sections 1, 3, 4, and 5 of this document |
 | C | [c.md](https://github.com/insper-riscv/.github/blob/main/contributing/en/c.md), together with section 2 of this document |
@@ -172,8 +171,7 @@ make check     # Check the VHDL-2008 syntax of all sources in topological order
 make test      # Run the per-entity tests (cocotb + GHDL)
 make paths     # Verify the paths of paths.yaml and the repository tree (riscv-tools check-tree)
 make formal    # Run the formal proofs (SymbiYosys) with the engine of FORMAL_ENGINE (bitwuzla by default)
-shellcheck formal/*.sh                   # Bash: static analysis
-shfmt -i 2 -ci -bn -d formal/*.sh        # Bash: formatting
+uv run --script formal/check_aggregate.py   # Test the aggregator of the formal proofs
 ```
 
 The `formal` CI job runs the proofs once per engine (`formal - yices`, `formal - bitwuzla`, and `formal - abc-bmc3`) and the aggregator job `formal` decides from the results: every proof must have an answer, and the engines that answered must agree with each other and with the expected result. The name `formal` is the check the default-branch ruleset requires, so do not rename it; the `formal - <engine>` jobs are not required.

@@ -20,7 +20,7 @@ cada prova.
 Além do relatório, a execução grava build/formal/result-<engine>.tsv,
 com uma linha por prova e as colunas id, esperado (pass ou fail),
 veredito (pass, fail, error ou skip), código de saída do sby,
-milissegundos e rótulo. O formal/aggregate.sh junta esses arquivos
+milissegundos e rótulo. O formal/aggregate.py junta esses arquivos
 entre os engines.
 
 Um aviso é um erro. Toda saída do ghdl e do sby ou yosys (provas e
