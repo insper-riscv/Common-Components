@@ -2,7 +2,7 @@
 
 🌐 [Português](../../pt-br/formal/formal.md) · [English](../../en/formal/formal.md)
 
-The formal proofs run in SymbiYosys on the Verilog netlist that GHDL synthesizes from each entity, with the properties written in SystemVerilog around it (`formal/<entity>_props.sv`). The method, the engines (`yices`, `bitwuzla` and `abc-bmc3`), the `build/formal/result-<engine>.tsv` file and the rule of the `formal/aggregate.py` aggregator are the Core's. This document describes what is proved on the primitives of this repository.
+The formal proofs run in SymbiYosys on the Verilog netlist that GHDL synthesizes from each entity, with the properties written in SystemVerilog around it (`formal/<entity>_props.sv`). The method, the engines, the result file and the rule of the aggregator are in section 5. This document describes what is proved on the primitives of this repository.
 
 ## 1. What is proved
 
@@ -12,7 +12,7 @@ The formal proofs run in SymbiYosys on the Verilog netlist that GHDL synthesizes
 | `flip_flop` | `flip_flop_props.sv` | single | The asynchronous reset clears the output in the same cycle and beats the enable; with enable the edge loads `i_d`; without enable the value is kept |
 | `generic_register` | `generic_register_props.sv` | 4 bits | The same properties as `flip_flop`, for the whole vector |
 | `clearable_register` | `clearable_register_props.sv` | `clear_value` at `'0'` and at `'1'` | The clear beats the enable and loads the clear value in every bit; with enable and without clear the edge loads `i_d`; with neither the value is kept |
-| `config_pkg` | `config_pkg_props.sv` | default (RV32IM, 32 bits), `IS_64` with `ADDR_BITS` 40 and the E base, swapping the `config_pkg.vhd` of the source list | The relations between `XLEN`, `NUM_REGS`, `REG_BITS` and `ADDR_BITS`, the length of the subtypes, the increasing map within $2^{ADDR\_BITS}$, the ISA name and the acceptance by `check_isa`; seven invalid configurations are rejected with `assertion failure` in the synthesis |
+| `config_pkg` | `config_pkg_props.sv` | default (RV32I with Zicclsm, 32 bits), `IS_64` with `ADDR_BITS` 40 and the E base, swapping the `config_pkg.vhd` of the source list | The relations between `XLEN`, `NUM_REGS`, `REG_BITS` and `ADDR_BITS`, the length of the subtypes, the increasing map within $2^{ADDR\_BITS}$, the ISA name and the acceptance by `check_isa`; seven invalid configurations are rejected with `assertion failure` in the synthesis |
 | `counter64` | `counter64_props.sv` | widths 1, 20, 32, 33, 63 and 64 with the 32-bit word, and 1, 33 and 64 with the 64-bit word | The pair of halves is always the ideal value, a write wins over the increment, the carry is never lost, `o_wrap` is the ideal overflow and the value does not decrease without a write |
 
 The properties of the `synchronizer` stages hold by induction, and each entity has a cover that shows the proved situation is reachable (a sample reaches the output, a reset empties the chain, a clear happens together with an enable).
@@ -61,6 +61,27 @@ A warning means code outside the norm or at its limit, so the fix is in the VHDL
 The `altera_attribute` of the `synchronizer` only annotates the signal for Quartus and GHDL does not know it, so the copy that enters the formal netlist is without it.
 
 The `abc-bmc3` engine has one exact exception, only for the three messages that ABC itself prints about the AIGER file it receives (the clock consumed by the `clk2ff` step, and the count of outputs read as constraints). They describe neither the design nor the properties, and any other warning of that engine still fails.
+
+## 5. Engines and aggregation
+
+Each proof runs in one of the three SymbiYosys modes: `prove` (induction), `bmc` (bounded model checking) and `cover` (reachability). The engines are:
+
+| Engine | What it is | Modes it answers |
+| :--- | :--- | :--- |
+| `yices` | SMT solver of the `smtbmc` engine | `prove`, `bmc` and `cover` |
+| `bitwuzla` (default) | SMT solver of the `smtbmc` engine | `prove`, `bmc` and `cover` |
+| `abc-bmc3` | bounded model checker of ABC | only `bmc` of a sequential design; in the other cases it answers `skip` |
+
+Each run writes `build/formal/result-<engine>.tsv`, with one line per proof and the columns id, expected verdict (`pass` or `fail`), engine verdict (`pass`, `fail`, `error` or `skip`), exit code of `sby`, milliseconds and label. `formal/aggregate.py` joins the files of every engine and decides each proof:
+
+| State of the proof | Result |
+| :--- | :--- |
+| No engine answered (only `error` or `skip`) | Fails |
+| One engine said `pass` and another `fail` | Fails |
+| The engines that answered agree and differ from the expected verdict | Fails |
+| The engines that answered agree with the expected verdict | Passes |
+
+An `error` (no verdict, from a timeout or a crash) and a `skip` (a proof the engine does not do) are not answers, so a broken engine does not fail a proof another engine decided. The aggregator prints the table of proofs by engines, appends it to `$GITHUB_STEP_SUMMARY` when the CI defines it, and exits with 0 when every proof passes and with 1 otherwise, also when there is no result file. `formal/check_aggregate.py` tests these rules with invented results.
 
 ---
 

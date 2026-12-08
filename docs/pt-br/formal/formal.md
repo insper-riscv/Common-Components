@@ -2,7 +2,7 @@
 
 🌐 [Português](../../pt-br/formal/formal.md) · [English](../../en/formal/formal.md)
 
-As provas formais rodam no SymbiYosys sobre a netlist Verilog que o GHDL sintetiza de cada entidade, com as propriedades escritas em SystemVerilog em volta dela (`formal/<entidade>_props.sv`). O método, os engines (`yices`, `bitwuzla` e `abc-bmc3`), o arquivo `build/formal/result-<engine>.tsv` e a regra do agregador `formal/aggregate.py` são os do Core. Este documento descreve o que se prova nos primitivos deste repositório.
+As provas formais rodam no SymbiYosys sobre a netlist Verilog que o GHDL sintetiza de cada entidade, com as propriedades escritas em SystemVerilog em volta dela (`formal/<entidade>_props.sv`). O método, os engines, o arquivo de resultado e a regra do agregador estão na seção 5. Este documento descreve o que se prova nos primitivos deste repositório.
 
 ## 1. O que se prova
 
@@ -12,7 +12,7 @@ As provas formais rodam no SymbiYosys sobre a netlist Verilog que o GHDL sinteti
 | `flip_flop` | `flip_flop_props.sv` | único | O reset assíncrono zera a saída no mesmo ciclo e vence o enable; com enable a borda carrega `i_d`; sem enable o valor se mantém |
 | `generic_register` | `generic_register_props.sv` | 4 bits | As mesmas propriedades do `flip_flop`, para o vetor inteiro |
 | `clearable_register` | `clearable_register_props.sv` | `clear_value` em `'0'` e em `'1'` | O clear vence o enable e carrega o valor de limpeza em todos os bits; com enable e sem clear a borda carrega `i_d`; sem os dois o valor se mantém |
-| `config_pkg` | `config_pkg_props.sv` | padrão (RV32IM, 32 bits), `IS_64` com `ADDR_BITS` 40 e base E, trocando o `config_pkg.vhd` da lista de fontes | As relações entre `XLEN`, `NUM_REGS`, `REG_BITS` e `ADDR_BITS`, o comprimento dos subtipos, o mapa crescente dentro de $2^{ADDR\_BITS}$, o nome da ISA e a aceitação do `check_isa`; sete configurações inválidas são rejeitadas com `assertion failure` na síntese |
+| `config_pkg` | `config_pkg_props.sv` | padrão (RV32I com Zicclsm, 32 bits), `IS_64` com `ADDR_BITS` 40 e base E, trocando o `config_pkg.vhd` da lista de fontes | As relações entre `XLEN`, `NUM_REGS`, `REG_BITS` e `ADDR_BITS`, o comprimento dos subtipos, o mapa crescente dentro de $2^{ADDR\_BITS}$, o nome da ISA e a aceitação do `check_isa`; sete configurações inválidas são rejeitadas com `assertion failure` na síntese |
 | `counter64` | `counter64_props.sv` | larguras 1, 20, 32, 33, 63 e 64 com a palavra de 32 bits, e 1, 33 e 64 com a palavra de 64 bits | O par de metades é sempre o valor ideal, a escrita vence o incremento, o vai-um nunca se perde, `o_wrap` é o estouro ideal e o valor não decresce sem escrita |
 
 As propriedades dos estágios do `synchronizer` valem por indução, e cada entidade tem um cover que mostra que a situação provada é alcançável (uma amostra chega à saída, um reset esvazia a cadeia, um clear acontece junto com um enable).
@@ -61,6 +61,27 @@ Um aviso indica código fora da norma ou no limite, então a correção é no VH
 O atributo `altera_attribute` do `synchronizer` só anota o sinal para o Quartus e o GHDL não o conhece, então a cópia que entra na netlist formal sai sem ele.
 
 O engine `abc-bmc3` tem uma exceção exata, só para as três mensagens que o próprio ABC imprime sobre o arquivo AIGER recebido (o clock consumido pelo passo `clk2ff`, e a contagem de saídas lidas como restrições). Elas não descrevem o projeto nem as propriedades, e qualquer outro aviso desse engine continua falhando.
+
+## 5. Engines e agregação
+
+Cada prova roda em um dos três modos do SymbiYosys: `prove` (indução), `bmc` (verificação limitada) e `cover` (alcançabilidade). Os engines são:
+
+| Engine | O que é | Modos que responde |
+| :--- | :--- | :--- |
+| `yices` | solver SMT do engine `smtbmc` | `prove`, `bmc` e `cover` |
+| `bitwuzla` (padrão) | solver SMT do engine `smtbmc` | `prove`, `bmc` e `cover` |
+| `abc-bmc3` | verificador de modelos limitado do ABC | só `bmc` de projeto sequencial; nos outros casos responde `skip` |
+
+Cada execução grava `build/formal/result-<engine>.tsv`, com uma linha por prova e as colunas id, veredito esperado (`pass` ou `fail`), veredito do engine (`pass`, `fail`, `error` ou `skip`), código de saída do `sby`, milissegundos e rótulo. O `formal/aggregate.py` junta os arquivos de todos os engines e decide cada prova:
+
+| Situação da prova | Resultado |
+| :--- | :--- |
+| Nenhum engine respondeu (só `error` ou `skip`) | Falha |
+| Um engine disse `pass` e outro `fail` | Falha |
+| Os engines que responderam concordam e diferem do esperado | Falha |
+| Os engines que responderam concordam com o esperado | Passa |
+
+Um `error` (sem veredito, por tempo esgotado ou queda) e um `skip` (prova que o engine não faz) não são respostas, então um engine quebrado não reprova uma prova que outro decidiu. O agregador imprime a tabela de provas por engines, a acrescenta a `$GITHUB_STEP_SUMMARY` quando o CI a define e sai com 0 quando toda prova passa e com 1 caso contrário, também quando não há arquivo de resultado. O `formal/check_aggregate.py` testa essas regras com resultados inventados.
 
 ---
 
