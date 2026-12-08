@@ -174,11 +174,11 @@ make formal    # Run the formal proofs (SymbiYosys) with the engine of FORMAL_EN
 uv run --script formal/check_aggregate.py   # Test the aggregator of the formal proofs
 ```
 
-The `formal` CI job runs the proofs once per engine (`formal - yices`, `formal - bitwuzla`, and `formal - abc-bmc3`) and the aggregator job `formal` decides from the results: every proof must have an answer, and the engines that answered must agree with each other and with the expected result. The name `formal` is the check the default-branch ruleset requires, so do not rename it; the `formal - <engine>` jobs are not required.
+The `VHDL: Formal (yices)`, `VHDL: Formal (bitwuzla)`, and `VHDL: Formal (abc-bmc3)` CI jobs run the proofs once per engine and the aggregator job `VHDL: Formal` decides from the results: every proof must have an answer, and the engines that answered must agree with each other and with the expected result. The name `VHDL: Formal` is the check the default-branch Only-PR ruleset requires, so renaming it means updating the ruleset too; the `VHDL: Formal (<engine>)` jobs are not required.
 
 A warning in the formal run is an error. The formal flow scans the GHDL output and the Yosys and SymbiYosys logs after every step, including on the mutants, and fails pointing at the file and line of the warning. The fix is always in the code or in the properties, never in an option that hides the warning (`-Wno-*`). The details are in [docs/en/formal/formal.md](docs/en/formal/formal.md).
 
-The `python-static-analysis` CI job runs `ruff`, `pycodestyle`, `pydocstyle`, `pylint`, `pyright`, `pyrefly`, `deptry`, `complexipy`, `codeclone`, `semgrep` and `uv audit` over the Python files, and the job name is the check the default-branch ruleset requires, so do not rename it. `pydocstyle` runs with `--convention=numpy`, the same docstring convention as `ruff`.
+The `Python: Lint` CI job runs `ruff`, `pycodestyle`, `pydocstyle`, `pylint`, `pyright`, `pyrefly`, `deptry`, `complexipy`, `codeclone`, `semgrep` and `uv audit` over the Python files, and the job name is the check the default-branch Only-PR ruleset requires, so renaming it means updating the ruleset too. `pydocstyle` runs with `--convention=numpy`, the same docstring convention as `ruff`.
 
 When adding, renaming, or removing any versioned file, immediately update:
 - the block list of `README.md` and `README.en.md`
