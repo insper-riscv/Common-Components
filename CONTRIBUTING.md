@@ -180,6 +180,8 @@ Warning no formal é erro. O fluxo de verificação formal varre a saída do GHD
 
 O job `Python: Lint` do CI roda `ruff`, `pycodestyle`, `pydocstyle`, `pylint`, `pyright`, `pyrefly`, `deptry`, `complexipy`, `codeclone`, `semgrep` e `uv audit` sobre os arquivos Python, e o nome do job é o check que o ruleset Only-PR da branch padrão exige, então renomeá-lo exige atualizar o ruleset junto. O `pydocstyle` roda com `--convention=numpy`, a mesma convenção de docstrings do `ruff`.
 
+Os jobs `Repository: Guides` e `Repository: Tree` rodam nos workflows `lint.yml` e `tree.yml`, sem passar pelo `CI: Reuse`, e o ruleset ainda não os exige. O `Repository: Guides` roda o `riscv-tools check-guides` sobre o Markdown, e o `Python: Lint` segue como o job do Python. O `Repository: Tree` roda o `riscv-tools check-tree --kind common-components`, que confere os arquivos padrão, o espelho entre `docs/pt-br` e `docs/en` e o `paths.yaml`. Antes do push, rode `riscv-tools --root . check-guides --lang markdown` e corrija o que aparecer, sem suprimir o aviso.
+
 Ao adicionar, renomear ou remover qualquer arquivo versionado, atualize imediatamente:
 - a lista de blocos do `README.md` e do `README.en.md`
 - `tests/python/tests.json`
