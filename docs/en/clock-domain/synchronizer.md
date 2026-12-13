@@ -36,8 +36,8 @@ In Quartus, the `altera_attribute` on the chain signal marks it as a synchronize
 
 | Repository | Files |
 | :--- | :--- |
-| Memory | `RAM/FPGA/debug/sdram/sdram_dbg_master.vhd`, `RAM/SoC/sdram/sdram_ctrl.vhd`, `RAM/SoC/sdram/sdram_cpu_bridge.vhd`, `ROM/SoC/nor_flash_ctrl.vhd` |
-| Peripherals | `display/soc/seg_display.vhd`, `GPIO/soc/gpio_cell.vhd`, which synchronizes the input pin with two stages |
+| Memory | `RAM/FPGA/debug/sdram/sdram_dbg_master.vhd`, `RAM/FPGA/debug/sdram/sdram_jtag_core.vhd`, `RAM/SoC/sdram/sdram_arbiter.vhd`, `RAM/SoC/sdram/sdram_ctrl.vhd`, `RAM/SoC/sdram/sdram_cpu_bridge.vhd`, `ROM/SoC/flash_jtag_core.vhd`, `ROM/SoC/flash_loader.vhd`, `ROM/SoC/nor_flash_ctrl.vhd` |
+| Peripherals | peripherals of the folders `ADC/`, `ADXL345/`, `ETH/`, `GPIO/`, `HDMI/`, `I2C/`, `IR/`, `LCD/`, `MIPI/`, `PS2/`, `SD/`, `SPI/`, `TV/`, `UART/`, `USB/`, `WIFI/`, `audio/`, `display/` and `video/`; `GPIO/soc/gpio_cell.vhd` synchronizes the input pin with two stages |
 
 ## 6. Placement in Common-Components
 

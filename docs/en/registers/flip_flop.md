@@ -30,7 +30,7 @@ $$o\_d^{+} = \begin{cases} 0 & i\_rst = 1 \\ i\_d & i\_rst = 0 \wedge \uparrow i
 
 | Repository | Files |
 | :--- | :--- |
-| Core | `Zicclsm/misaligned_unit.vhd`, `Zifencei/fencei_unit.vhd`, `core/core.vhd`, `Zicsr/csr_file.vhd`, `M/multdiv.vhd`, `M/muldiv_fusion.vhd` |
+| Core | `Zicclsm/misaligned_unit.vhd`, `Zifencei/fencei_unit.vhd`, `core/core.vhd`, `Zicsr/csr_file.vhd`, `Zihpm/hpm_counter_bank.vhd`, `M/multdiv.vhd`, `M/muldiv_fusion.vhd`, `M/dsp_multiplier_rv32.vhd` |
 | Peripherals | `TIMER/soc/clock_prescaler.vhd`, `TIMER/soc/timer.vhd`, `GPIO/soc/gpio_cell.vhd`, `CLINT/soc/clint.vhd` |
 | Common-Components | `counter64.vhd`, which instantiates it internally |
 

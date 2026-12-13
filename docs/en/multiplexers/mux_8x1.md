@@ -37,7 +37,7 @@ $$o\_d = i\_d_k, \quad k = \mathrm{unsigned}(i\_sel) \in \{0, 1, \dots, 7\}$$
 
 | Repository | Files |
 | :--- | :--- |
-| Peripherals | `TIMER/soc/timer.vhd`, `GPIO/soc/gpio.vhd` |
+| Peripherals | `TIMER/soc/timer.vhd`, `GPIO/soc/gpio_group.vhd`, `PS2/mouse/ps2_mouse.vhd` |
 
 ## 6. Placement in Common-Components
 

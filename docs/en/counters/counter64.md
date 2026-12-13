@@ -65,6 +65,7 @@ $$value = o\_hi \cdot 2^{XLEN} + o\_lo$$
 | Repository | Files |
 | :--- | :--- |
 | Core | `Zicsr/csr_file.vhd` (`mcycle`, `minstret`, `time`) and `Zihpm/hpm_counter_bank.vhd` (event counters) |
+| Peripherals | `CLINT/soc/clint.vhd` (`mtime`) |
 
 ---
 

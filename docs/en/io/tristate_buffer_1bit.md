@@ -28,11 +28,11 @@ The symbol Z denotes high impedance.
 
 | Repository | Files |
 | :--- | :--- |
-| Peripherals | `TIMER/soc/timer.vhd`, `GPIO/soc/gpio_cell.vhd` |
+| Peripherals | `TIMER/soc/timer.vhd`, `PS2/host/ps2_host.vhd` |
 
 ## 6. Placement in Common-Components
 
-The block is used only by the Peripherals, on bidirectional pins. Being the single high-impedance output primitive, it stays in Common-Components (rule 7 of section 5 of `CONTRIBUTING.md`). Every pin that needs a tri-state output uses this block, and `'Z'` is restricted to it.
+The block is used only by the Peripherals, on bidirectional pins. Being a generic high-impedance output primitive, it stays in Common-Components (rule 7 of section 5 of `CONTRIBUTING.md`).
 
 ---
 
