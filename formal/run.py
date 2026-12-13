@@ -662,29 +662,29 @@ INVALID_CONFIGS: tuple[tuple[str, str, str, tuple[Edit, ...]], ...] = (
         "zihpm_no_zicsr",
         "invalid: Zihpm without Zicsr is rejected by check_isa",
         "bad_zihpm",
-        (const_edit("HAS_ZIHPM", "boolean", "false", "true"),),
+        (const_edit("ISA_ZIHPM", "boolean", "false", "true"),),
     ),
     (
         "irq_no_zicsr",
         "invalid: interrupts without Zicsr are rejected by check_isa",
         "bad_irq",
-        (const_edit("HAS_INTERRUPTS", "boolean", "false", "true"),),
+        (const_edit("PRIV_M_INTERRUPTS", "boolean", "false", "true"),),
     ),
     (
         "sscof_no_zihpm",
         "invalid: Sscofpmf without Zihpm is rejected by check_isa",
         "bad_sscof",
-        (const_edit("HAS_SSCOFPMF", "boolean", "false", "true"),),
+        (const_edit("ISA_SSCOFPMF", "boolean", "false", "true"),),
     ),
     (
         "af_no_zicsr",
         "invalid: access faults without Zicsr are rejected by check_isa",
         "bad_af",
-        (const_edit("HAS_ACCESS_FAULTS", "boolean", "false", "true"),),
+        (const_edit("PRIV_ACCESS_FAULTS", "boolean", "false", "true"),),
     ),
     (
         "addr40_rv32",
-        "invalid: a 40-bit address without IS_64 is rejected by check_isa",
+        "invalid: a 40-bit address without RV64 is rejected by check_isa",
         "bad_addr40",
         (const_edit("constant ADDR_BITS", "natural", "32", "40"),),
     ),
@@ -726,7 +726,7 @@ def prove_config_pkg(formal: Formal) -> Path:
     cfg64 = formal.config_variant(
         "rv64_addr40",
         (
-            const_edit("constant IS_64", "boolean", "false", "true"),
+            const_edit("constant RV64", "boolean", "false", "true"),
             const_edit("constant ADDR_BITS", "natural", "32", "40"),
         ),
     )
@@ -734,7 +734,7 @@ def prove_config_pkg(formal: Formal) -> Path:
         source, "config_pkg_tb", "cfg_rv64", variant=Variant(config=cfg64)
     )
     formal.check(
-        "IS_64 = true, ADDR_BITS = 40 swapped into the source list: widths,"
+        "RV64 = true, ADDR_BITS = 40 swapped into the source list: widths,"
         " subtypes, map and ISA name (induction)",
         "PASS",
         Proof(
@@ -742,23 +742,21 @@ def prove_config_pkg(formal: Formal) -> Path:
             props,
             "prove",
             2,
-            "-DIS64=1 -DADDR=40",
+            "-DRV64=1 -DADDR=40",
             "cfg_rv64_safety",
         ),
     )
     cfge = formal.config_variant(
-        "rv32e", (const_edit("constant IS_E", "boolean", "false", "true"),)
+        "rv32e", (const_edit("constant RVE", "boolean", "false", "true"),)
     )
     formal.netlist(
         source, "config_pkg_tb", "cfg_rv32e", variant=Variant(config=cfge)
     )
     formal.check(
-        "IS_E = true swapped into the source list: 16 registers of 4 bits"
+        "RVE = true swapped into the source list: 16 registers of 4 bits"
         " (induction)",
         "PASS",
-        Proof(
-            "cfg_rv32e.v", props, "prove", 2, "-DBASEE=1", "cfg_rv32e_safety"
-        ),
+        Proof("cfg_rv32e.v", props, "prove", 2, "-DRVE=1", "cfg_rv32e_safety"),
     )
     for tag, label, variant, edits in INVALID_CONFIGS:
         config = formal.config_variant(variant, edits)
@@ -814,7 +812,7 @@ def prove_counter64(formal: Formal, cfg64: Path) -> None:
                 f"cnt{width}_safety",
             ),
         )
-    # A mesma unidade com a palavra de 64 bits da configuração IS_64
+    # A mesma unidade com a palavra de 64 bits da configuração RV64
     # trocada na lista de fontes: a metade baixa guarda até 64 bits.
     for width in (1, 33, 64):
         name = f"cnt64_{width}"
@@ -826,7 +824,7 @@ def prove_counter64(formal: Formal, cfg64: Path) -> None:
             variant=Variant(config=cfg64),
         )
         formal.check(
-            f"IS_64 word, width {width}: the value shown is the ideal"
+            f"RV64 word, width {width}: the value shown is the ideal"
             " counter of that width (induction)",
             "PASS",
             Proof(
@@ -842,7 +840,7 @@ def prove_counter64(formal: Formal, cfg64: Path) -> None:
         cnt, "counter64", "cnt64_cov", variant=Variant(config=cfg64)
     )
     formal.check(
-        "IS_64 word, cover: the wrap of the 64-bit counter is reachable",
+        "RV64 word, cover: the wrap of the 64-bit counter is reachable",
         "PASS",
         Proof(
             "cnt64_cov.v",

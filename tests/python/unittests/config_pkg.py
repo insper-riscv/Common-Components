@@ -37,11 +37,11 @@ DEFAULT_WIDTHS = {
 # Uma configuração inválida por asserção do check_isa, com a constante,
 # o novo valor e o texto que a asserção deve reportar.
 INVALID = (
-    ("HAS_ZIHPM", "true", "Zicntr e Zihpm exigem Zicsr"),
-    ("HAS_ZICNTR", "true", "Zicntr e Zihpm exigem Zicsr"),
-    ("HAS_INTERRUPTS", "true", "Interrupcoes exigem Zicsr"),
-    ("HAS_SSCOFPMF", "true", "Sscofpmf exige Zihpm e interrupcoes"),
-    ("HAS_ACCESS_FAULTS", "true", "Falhas de acesso exigem Zicsr"),
+    ("ISA_ZIHPM", "true", "Zicntr e Zihpm exigem Zicsr"),
+    ("ISA_ZICNTR", "true", "Zicntr e Zihpm exigem Zicsr"),
+    ("PRIV_M_INTERRUPTS", "true", "Interrupcoes exigem Zicsr"),
+    ("ISA_SSCOFPMF", "true", "Sscofpmf exige Zihpm e interrupcoes"),
+    ("PRIV_ACCESS_FAULTS", "true", "Falhas de acesso exigem Zicsr"),
     ("ADDR_BITS", "40", "ADDR_BITS maior que XLEN"),
     ("ADDR_BITS", "8", "ADDR_BITS fora de 16..64"),
     ("ADDR_BITS", "65", "ADDR_BITS fora de 16..64"),
@@ -50,8 +50,32 @@ INVALID = (
     ("FLASH_END", 'x"00001000"', "A FLASH deve ter tamanho positivo"),
     ("FLASH_END", 'x"00009000"', "deve terminar antes da RAM"),
     ("RAM_END", 'x"00008000"', "A RAM deve ter tamanho positivo"),
-    ("HAS_ICACHE", "true", "exige FLASH_ON_BUS"),
-    ("HAS_DCACHE", "true", "exige RAM_ON_BUS"),
+    ("MEM_L1I", "true", "exige FLASH_ON_BUS"),
+    ("MEM_L1D", "true", "exige RAM_ON_BUS"),
+)
+
+# Todas as chaves booleanas, ligadas juntas numa configuração válida.
+SWITCHES = (
+    "RV64",
+    "RVE",
+    "MEM_L1I",
+    "FLASH_ON_BUS",
+    "RAM_ON_BUS",
+    "MEM_L1D",
+    "ISA_ZICCLSM",
+    "ISA_ZIFENCEI",
+    "ISA_ZIMOP",
+    "ISA_ZICOND",
+    "ISA_ZMMUL",
+    "ISA_M",
+    "ISA_ZICSR",
+    "PRIV_M_INTERRUPTS",
+    "PRIV_ACCESS_FAULTS",
+    "ISA_ZICNTR",
+    "ISA_ZIHPM",
+    "ISA_SSCOFPMF",
+    "ISA_ZIHINTNTL",
+    "ISA_ZIHINTPAUSE",
 )
 
 
@@ -97,19 +121,19 @@ async def test_default_widths(dut: Dut) -> None:
     await Timer(1, unit="ns")
     for name, expected in DEFAULT_WIDTHS.items():
         check_equal(int(getattr(dut, f"o_{name}").value), expected, name)
-    check_equal(int(dut.o_is_64.value), 0)
-    check_equal(int(dut.o_is_e.value), 0)
+    check_equal(int(dut.o_rv64.value), 0)
+    check_equal(int(dut.o_rve.value), 0)
     check_equal(int(dut.o_isa_ok.value), 1)
 
 
 @cocotb.test()
 async def test_default_relations(dut: Dut) -> None:
-    """Cheque XLEN, NUM_REGS e REG_BITS contra IS_64 e IS_E."""
+    """Cheque XLEN, NUM_REGS e REG_BITS contra RV64 e RVE."""
     await Timer(1, unit="ns")
     xlen = int(dut.o_xlen.value)
-    check_equal(xlen, 64 if int(dut.o_is_64.value) else 32)
+    check_equal(xlen, 64 if int(dut.o_rv64.value) else 32)
     reg_bits = int(dut.o_reg_bits.value)
-    check_equal(reg_bits, 4 if int(dut.o_is_e.value) else 5)
+    check_equal(reg_bits, 4 if int(dut.o_rve.value) else 5)
     check_equal(int(dut.o_num_regs.value), 2**reg_bits)
     check_equal(int(dut.o_word_len.value), xlen)
     check_equal(int(dut.o_map_len.value), int(dut.o_addr_bits.value) + 1)
@@ -120,7 +144,7 @@ async def test_default_composites_and_map(dut: Dut) -> None:
     """Cheque as constantes compostas e o mapa de memória padrão."""
     await Timer(1, unit="ns")
     check_equal(int(dut.o_has_multiplication.value), 0)
-    check_equal(int(dut.o_has_any_counter.value), 0)
+    check_equal(int(dut.o_cap_counters.value), 0)
     check_equal(int(dut.o_has_sscof.value), 0)
     expected = {
         "boot_end": 0x1000,
@@ -145,7 +169,7 @@ async def test_isa_string(dut: Dut) -> None:
 async def test_valid_variant_elaborates(dut: Dut) -> None:
     """Cheque que uma configuração RV64 válida passa no check_isa."""
     del dut
-    status, output = _elaborate((("IS_64", "true"), ("ADDR_BITS", "40")))
+    status, output = _elaborate((("RV64", "true"), ("ADDR_BITS", "40")))
     check_equal(status, 0, output)
 
 
@@ -160,16 +184,24 @@ async def test_invalid_configurations_fail(dut: Dut) -> None:
 
 
 @cocotb.test()
+async def test_old_names_follow_every_switch(dut: Dut) -> None:
+    """Cheque os nomes anteriores com todas as chaves ligadas."""
+    del dut
+    status, output = _elaborate(tuple((name, "true") for name in SWITCHES))
+    check_equal(status, 0, output)
+
+
+@cocotb.test()
 async def test_cache_rules_accept_buses(dut: Dut) -> None:
     """Cheque que cada cache elabora com sua memória no barramento."""
     del dut
     for overrides in (
-        (("HAS_ICACHE", "true"), ("FLASH_ON_BUS", "true")),
-        (("HAS_DCACHE", "true"), ("RAM_ON_BUS", "true")),
+        (("MEM_L1I", "true"), ("FLASH_ON_BUS", "true")),
+        (("MEM_L1D", "true"), ("RAM_ON_BUS", "true")),
         (
-            ("HAS_ICACHE", "true"),
+            ("MEM_L1I", "true"),
             ("FLASH_ON_BUS", "true"),
-            ("HAS_DCACHE", "true"),
+            ("MEM_L1D", "true"),
             ("RAM_ON_BUS", "true"),
         ),
         (("FLASH_ON_BUS", "true"), ("RAM_ON_BUS", "true")),

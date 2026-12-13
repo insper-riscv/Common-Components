@@ -6,7 +6,9 @@
 -- que o cocotb e as provas formais as conferam: XLEN, REG_BITS, NUM_REGS,
 -- ADDR_BITS, o comprimento de cada subtipo, as constantes compostas, o mapa
 -- de memória e o nome da ISA. A chamada de check_isa fica no generate, de
--- modo que uma configuração inválida falha na elaboração.
+-- modo que uma configuração inválida falha na elaboração. Uma asserção
+-- confere que cada nome anterior (IS_64, IS_E e HAS_*) vale o mesmo que o
+-- atual.
 -- =============================================================================
 
 library ieee;
@@ -33,26 +35,26 @@ entity config_pkg_tb is
         o_addr_len        : out   std_logic_vector(7 downto 0);
         -- Comprimento de map_addr_st.
         o_map_len         : out   std_logic_vector(7 downto 0);
-        -- Valor de IS_64.
-        o_is_64           : out   std_logic;
-        -- Valor de IS_E.
-        o_is_e            : out   std_logic;
+        -- Valor de RV64.
+        o_rv64            : out   std_logic;
+        -- Valor de RVE.
+        o_rve             : out   std_logic;
         -- Valor de HAS_MULTIPLICATION.
         o_has_multiplication : out  std_logic;
-        -- Valor de HAS_ANY_COUNTER.
-        o_has_any_counter : out   std_logic;
+        -- Valor de CAP_COUNTERS.
+        o_cap_counters    : out   std_logic;
         -- Valor de HAS_SSCOF.
         o_has_sscof       : out   std_logic;
         -- Vale '1' quando check_isa aceitou a configuração.
         o_isa_ok          : out   std_logic;
         -- Vale '1' quando há cache de instruções.
-        o_has_icache      : out   std_logic;
+        o_mem_l1i         : out   std_logic;
         -- Vale '1' quando a FLASH é alcançada pelo barramento.
         o_flash_on_bus    : out   std_logic;
         -- Vale '1' quando a RAM é alcançada pelo barramento.
         o_ram_on_bus      : out   std_logic;
         -- Vale '1' quando há cache de dados.
-        o_has_dcache      : out   std_logic;
+        o_mem_l1d         : out   std_logic;
         -- Fim exclusivo da BOOT_MEMORY em bytes.
         o_boot_end        : out   std_logic_vector(ADDR_BITS downto 0);
         -- Base da FLASH em bytes.
@@ -116,16 +118,27 @@ begin
     o_addr_len  <= std_logic_vector(to_unsigned(addr_st'length, 8));
     o_map_len   <= std_logic_vector(to_unsigned(map_addr_st'length, 8));
 
-    o_is_64           <= to_sl(IS_64);
-    o_is_e            <= to_sl(IS_E);
+    o_rv64               <= to_sl(RV64);
+    o_rve                <= to_sl(RVE);
     o_has_multiplication <= to_sl(HAS_MULTIPLICATION);
-    o_has_any_counter <= to_sl(HAS_ANY_COUNTER);
-    o_has_sscof       <= to_sl(HAS_SSCOF);
+    o_cap_counters       <= to_sl(CAP_COUNTERS);
+    o_has_sscof          <= to_sl(HAS_SSCOF);
 
-    o_has_icache   <= to_sl(HAS_ICACHE);
+    o_mem_l1i      <= to_sl(MEM_L1I);
     o_flash_on_bus <= to_sl(FLASH_ON_BUS);
     o_ram_on_bus   <= to_sl(RAM_ON_BUS);
-    o_has_dcache   <= to_sl(HAS_DCACHE);
+    o_mem_l1d      <= to_sl(MEM_L1D);
+
+    assert IS_64 = RV64 and IS_E = RVE and HAS_ICACHE = MEM_L1I and HAS_DCACHE = MEM_L1D
+        and HAS_ZICCLSM = ISA_ZICCLSM and HAS_ZIFENCEI = ISA_ZIFENCEI and HAS_ZIMOP = ISA_ZIMOP
+        and HAS_ZICOND = ISA_ZICOND and HAS_ZMMUL = ISA_ZMMUL and HAS_M = ISA_M
+        and HAS_ZICSR = ISA_ZICSR and HAS_INTERRUPTS = PRIV_M_INTERRUPTS
+        and HAS_ACCESS_FAULTS = PRIV_ACCESS_FAULTS and HAS_ZICNTR = ISA_ZICNTR
+        and HAS_ZIHPM = ISA_ZIHPM and HAS_SSCOFPMF = ISA_SSCOFPMF
+        and HAS_ZIHINTNTL = ISA_ZIHINTNTL and HAS_ZIHINTPAUSE = ISA_ZIHINTPAUSE
+        and HAS_ANY_COUNTER = CAP_COUNTERS
+        report "Um nome anterior diverge do atual"
+        severity failure;
 
     o_boot_end   <= std_logic_vector(BOOT_MEMORY_END);
     o_flash_base <= std_logic_vector(FLASH_BASE);

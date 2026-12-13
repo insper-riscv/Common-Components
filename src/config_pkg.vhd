@@ -2,11 +2,14 @@
 -- Pacote de configuração da plataforma (constantes de elaboração)
 --
 -- Espelho único, em VHDL, do que o platform.yaml escolhe: a base da ISA
--- (IS_64, IS_E), a largura do endereço físico (ADDR_BITS), os tipos
--- derivados (word_st, reg_st, addr_st, map_addr_st), uma constante HAS_* por
--- extensão, cache e periférico que interage com o núcleo, e o mapa de
--- memória em bytes. Todo módulo lê estas constantes e usa generate sobre
+-- (RV64, RVE), a largura do endereço físico (ADDR_BITS), os tipos
+-- derivados (word_st, reg_st, addr_st, map_addr_st), uma constante por
+-- extensão (ISA_*), recurso privilegiado (PRIV_*) e cache (MEM_*), e o mapa
+-- de memória em bytes. Todo módulo lê estas constantes e usa generate sobre
 -- elas; extensão desligada não gera lógica.
+--
+-- Os nomes anteriores (IS_64, IS_E e HAS_*) continuam declarados como alias
+-- dos atuais, para os módulos que ainda os leem.
 --
 -- Este arquivo traz os valores padrão (RV32I_Zicclsm, endereço de 32 bits, sem
 -- periféricos), que os testes dos módulos usam. O topo de uma plataforma e
@@ -32,18 +35,18 @@ package config_pkg is
     -- Configuração base do processador
 
     -- Base de 64 bits (RV64) quando verdadeiro, de 32 bits (RV32) quando falso.
-    constant IS_64     : boolean := false;
+    constant RV64      : boolean := false;
     -- Base E (16 registradores) quando verdadeiro, base I (32) quando falso.
-    constant IS_E : boolean := false;
+    constant RVE : boolean := false;
     -- Largura do endereço físico em bits, de 16 a XLEN (o núcleo não tem MMU, então o endereço efetivo nunca passa de XLEN bits).
     constant ADDR_BITS : natural := 32;
 
     -- Constantes auxiliares derivadas da configuração base
 
     -- Largura em bits da palavra de dados, do PC lógico e dos registradores.
-    constant XLEN     : natural := pick(IS_64, 64, 32);
+    constant XLEN     : natural := pick(RV64, 64, 32);
     -- Largura em bits do índice de registrador: 4 na base E e 5 na base I.
-    constant REG_BITS : natural := pick(IS_E, 4, 5);
+    constant REG_BITS : natural := pick(RVE, 4, 5);
     -- Número de registradores de uso geral, 2 elevado a REG_BITS.
     constant NUM_REGS : natural := 2 ** REG_BITS;
 
@@ -63,66 +66,108 @@ package config_pkg is
 
     -- Ajuste do sistema de memória
 
-    -- Existe cache de instruções; exige FLASH_ON_BUS.
-    constant HAS_ICACHE   : boolean := false;
+    -- Existe cache de instruções (L1I); exige FLASH_ON_BUS.
+    constant MEM_L1I      : boolean := false;
     -- A FLASH é alcançada pelo barramento (verdadeiro) ou pela porta direta do núcleo (falso).
     constant FLASH_ON_BUS : boolean := false;
     -- A RAM é alcançada pelo barramento (verdadeiro) ou pela porta direta do núcleo (falso).
     constant RAM_ON_BUS   : boolean := false;
-    -- Existe cache de dados; exige RAM_ON_BUS.
-    constant HAS_DCACHE   : boolean := false;
+    -- Existe cache de dados (L1D); exige RAM_ON_BUS.
+    constant MEM_L1D      : boolean := false;
 
     -- Extensões de memória
 
     -- Acesso desalinhado à memória principal atendido em hardware (Zicclsm).
-    constant HAS_ZICCLSM  : boolean := true;
+    constant ISA_ZICCLSM  : boolean := true;
     -- Extensão Zifencei (fence.i) presente.
-    constant HAS_ZIFENCEI : boolean := false;
+    constant ISA_ZIFENCEI : boolean := false;
 
     -- Extensões do conjunto de instruções I
 
     -- Extensão Zimop (mop.r.n e mop.rr.n) presente.
-    constant HAS_ZIMOP         : boolean := false;
+    constant ISA_ZIMOP         : boolean := false;
     -- Extensão Zicond (czero.eqz e czero.nez) presente.
-    constant HAS_ZICOND        : boolean := false;
+    constant ISA_ZICOND        : boolean := false;
 
     -- Extensões MISA
 
     -- Extensão Zmmul (só multiplicação) presente.
-    constant HAS_ZMMUL         : boolean := false;
+    constant ISA_ZMMUL         : boolean := false;
     -- Extensão M (multiplicação e divisão) presente; se true, Zmmul é ignorada.
-    constant HAS_M             : boolean := false;
+    constant ISA_M             : boolean := false;
 
     -- Extensões de controle e status
 
     -- Extensão Zicsr e tratamento de exceções do modo máquina presentes.
-    constant HAS_ZICSR         : boolean := false;
-    -- Interrupções de máquina presentes (mip e mie); exige HAS_ZICSR.
-    constant HAS_INTERRUPTS    : boolean := false;
-    -- Falhas de acesso (causas 1, 5 e 7) geradas fora do mapa válido; exige HAS_ZICSR.
-    constant HAS_ACCESS_FAULTS : boolean := false;
-    -- Extensão Zicntr (mcycle, minstret, time) presente; exige HAS_ZICSR.
-    constant HAS_ZICNTR        : boolean := false;
-    -- Extensão Zihpm (contadores de eventos) presente; exige HAS_ZICSR.
-    constant HAS_ZIHPM         : boolean := false;
-    -- Extensão Sscofpmf (estouro de contador de eventos) presente; exige HAS_ZIHPM e HAS_INTERRUPTS.
-    constant HAS_SSCOFPMF      : boolean := false;
+    constant ISA_ZICSR          : boolean := false;
+    -- Interrupções de máquina presentes (mip e mie); exige ISA_ZICSR.
+    constant PRIV_M_INTERRUPTS  : boolean := false;
+    -- Falhas de acesso (causas 1, 5 e 7) geradas fora do mapa válido; exige ISA_ZICSR.
+    constant PRIV_ACCESS_FAULTS : boolean := false;
+    -- Extensão Zicntr (mcycle, minstret, time) presente; exige ISA_ZICSR.
+    constant ISA_ZICNTR         : boolean := false;
+    -- Extensão Zihpm (contadores de eventos) presente; exige ISA_ZICSR.
+    constant ISA_ZIHPM          : boolean := false;
+    -- Extensão Sscofpmf (estouro de contador de eventos) presente; exige ISA_ZIHPM e PRIV_M_INTERRUPTS.
+    constant ISA_SSCOFPMF       : boolean := false;
 
     -- Extensões Hint
 
     -- Extensão Zihintntl (dicas ntl.*) presente.
-    constant HAS_ZIHINTNTL     : boolean := false;
+    constant ISA_ZIHINTNTL     : boolean := false;
     -- Extensão Zihintpause (dica pause) presente.
-    constant HAS_ZIHINTPAUSE   : boolean := false;
+    constant ISA_ZIHINTPAUSE   : boolean := false;
 
     -- Constantes derivadas de dependências entre extensões
 
     -- Multiplicação presente, por M ou por Zmmul.
-    constant HAS_MULTIPLICATION : boolean := HAS_M or HAS_ZMMUL;
+    constant HAS_MULTIPLICATION : boolean := ISA_M or ISA_ZMMUL;
     -- Algum contador de hardware presente, Zicntr ou Zihpm.
-    constant HAS_ANY_COUNTER    : boolean := HAS_ZICNTR or HAS_ZIHPM;
+    constant CAP_COUNTERS       : boolean := ISA_ZICNTR or ISA_ZIHPM;
     -- Interrupção de estouro de contador (Sscofpmf) ativa, o que exige Zihpm e interrupções.
-    constant HAS_SSCOF          : boolean := HAS_SSCOFPMF and HAS_ZIHPM and HAS_INTERRUPTS;
+    constant HAS_SSCOF          : boolean := ISA_SSCOFPMF and ISA_ZIHPM and PRIV_M_INTERRUPTS;
+
+    -- Nomes anteriores. São alias, e não constantes, para que cada chave tenha um só valor: um script
+    -- que troque o valor pelo nome anterior falha em vez de deixar os dois nomes divergentes.
+
+    -- Nome anterior de RV64.
+    alias IS_64             : boolean is RV64;
+    -- Nome anterior de RVE.
+    alias IS_E              : boolean is RVE;
+    -- Nome anterior de MEM_L1I.
+    alias HAS_ICACHE        : boolean is MEM_L1I;
+    -- Nome anterior de MEM_L1D.
+    alias HAS_DCACHE        : boolean is MEM_L1D;
+    -- Nome anterior de ISA_ZICCLSM.
+    alias HAS_ZICCLSM       : boolean is ISA_ZICCLSM;
+    -- Nome anterior de ISA_ZIFENCEI.
+    alias HAS_ZIFENCEI      : boolean is ISA_ZIFENCEI;
+    -- Nome anterior de ISA_ZIMOP.
+    alias HAS_ZIMOP         : boolean is ISA_ZIMOP;
+    -- Nome anterior de ISA_ZICOND.
+    alias HAS_ZICOND        : boolean is ISA_ZICOND;
+    -- Nome anterior de ISA_ZMMUL.
+    alias HAS_ZMMUL         : boolean is ISA_ZMMUL;
+    -- Nome anterior de ISA_M.
+    alias HAS_M             : boolean is ISA_M;
+    -- Nome anterior de ISA_ZICSR.
+    alias HAS_ZICSR         : boolean is ISA_ZICSR;
+    -- Nome anterior de PRIV_M_INTERRUPTS.
+    alias HAS_INTERRUPTS    : boolean is PRIV_M_INTERRUPTS;
+    -- Nome anterior de PRIV_ACCESS_FAULTS.
+    alias HAS_ACCESS_FAULTS : boolean is PRIV_ACCESS_FAULTS;
+    -- Nome anterior de ISA_ZICNTR.
+    alias HAS_ZICNTR        : boolean is ISA_ZICNTR;
+    -- Nome anterior de ISA_ZIHPM.
+    alias HAS_ZIHPM         : boolean is ISA_ZIHPM;
+    -- Nome anterior de ISA_SSCOFPMF.
+    alias HAS_SSCOFPMF      : boolean is ISA_SSCOFPMF;
+    -- Nome anterior de ISA_ZIHINTNTL.
+    alias HAS_ZIHINTNTL     : boolean is ISA_ZIHINTNTL;
+    -- Nome anterior de ISA_ZIHINTPAUSE.
+    alias HAS_ZIHINTPAUSE   : boolean is ISA_ZIHINTPAUSE;
+    -- Nome anterior de CAP_COUNTERS.
+    alias HAS_ANY_COUNTER   : boolean is CAP_COUNTERS;
 
     -- Configurações das memórias principais (BOOT, $I, FLASH, $D e RAM).
 
@@ -204,22 +249,22 @@ package body config_pkg is
 
     begin
 
-        add_if(IS_64, "rv64");
-        add_if(not IS_64, "rv32");
-        add_if(IS_E, "e");
-        add_if(not IS_E, "i");
-        add_if(HAS_M, "m");
-        add_if(HAS_ZICCLSM, "_zicclsm");
-        add_if(HAS_ZICNTR, "_zicntr");
-        add_if(HAS_ZICOND, "_zicond");
-        add_if(HAS_ZICSR, "_zicsr");
-        add_if(HAS_ZIFENCEI, "_zifencei");
-        add_if(HAS_ZIHINTNTL, "_zihintntl");
-        add_if(HAS_ZIHINTPAUSE, "_zihintpause");
-        add_if(HAS_ZIHPM, "_zihpm");
-        add_if(HAS_ZIMOP, "_zimop");
-        add_if(HAS_ZMMUL and not HAS_M, "_zmmul");
-        add_if(HAS_SSCOFPMF, "_sscofpmf");
+        add_if(RV64, "rv64");
+        add_if(not RV64, "rv32");
+        add_if(RVE, "e");
+        add_if(not RVE, "i");
+        add_if(ISA_M, "m");
+        add_if(ISA_ZICCLSM, "_zicclsm");
+        add_if(ISA_ZICNTR, "_zicntr");
+        add_if(ISA_ZICOND, "_zicond");
+        add_if(ISA_ZICSR, "_zicsr");
+        add_if(ISA_ZIFENCEI, "_zifencei");
+        add_if(ISA_ZIHINTNTL, "_zihintntl");
+        add_if(ISA_ZIHINTPAUSE, "_zihintpause");
+        add_if(ISA_ZIHPM, "_zihpm");
+        add_if(ISA_ZIMOP, "_zimop");
+        add_if(ISA_ZMMUL and not ISA_M, "_zmmul");
+        add_if(ISA_SSCOFPMF, "_sscofpmf");
         return text(1 to count);
 
     end function isa_string;
@@ -233,16 +278,16 @@ package body config_pkg is
 
     begin
 
-        assert not (HAS_ZICNTR or HAS_ZIHPM) or HAS_ZICSR
+        assert not (ISA_ZICNTR or ISA_ZIHPM) or ISA_ZICSR
             report "Zicntr e Zihpm exigem Zicsr"
             severity failure;
-        assert not HAS_INTERRUPTS or HAS_ZICSR
+        assert not PRIV_M_INTERRUPTS or ISA_ZICSR
             report "Interrupcoes exigem Zicsr"
             severity failure;
-        assert not HAS_SSCOFPMF or (HAS_ZIHPM and HAS_INTERRUPTS)
+        assert not ISA_SSCOFPMF or (ISA_ZIHPM and PRIV_M_INTERRUPTS)
             report "Sscofpmf exige Zihpm e interrupcoes"
             severity failure;
-        assert not HAS_ACCESS_FAULTS or HAS_ZICSR
+        assert not PRIV_ACCESS_FAULTS or ISA_ZICSR
             report "Falhas de acesso exigem Zicsr"
             severity failure;
         assert ADDR_BITS >= 16 and ADDR_BITS <= 64
@@ -272,10 +317,10 @@ package body config_pkg is
         assert RAM_END <= SPACE_END
             report "A RAM deve caber no espaço de endereços fisico"
             severity failure;
-        assert not HAS_ICACHE or FLASH_ON_BUS
+        assert not MEM_L1I or FLASH_ON_BUS
             report "Cache de instruções exige FLASH_ON_BUS"
             severity failure;
-        assert not HAS_DCACHE or RAM_ON_BUS
+        assert not MEM_L1D or RAM_ON_BUS
             report "Cache de dados exige RAM_ON_BUS"
             severity failure;
         return true;

@@ -8,6 +8,16 @@ Pacote de constantes de elaboração que espelha, em VHDL, a configuração que 
 
 O Common-Components traz o pacote com os valores padrão (RV32I com Zicclsm, endereço de 32 bits), que os testes dos módulos usam. O topo de uma plataforma e as provas formais trocam este arquivo, na lista de fontes, por uma versão gerada com o mesmo nome de unidade e as mesmas constantes. O pacote não é genérico porque o Quartus Prime Lite recusa pacote genérico.
 
+O prefixo de cada constante diz o que ela liga.
+
+| Prefixo | O que liga |
+| :--- | :--- |
+| `RV` | Base da ISA |
+| `ISA_` | Extensão da ISA |
+| `PRIV_` | Recurso da arquitetura privilegiada |
+| `MEM_` | Sistema de memória |
+| `CAP_` | Valor derivado de outras constantes, que ninguém escolhe |
+
 ## 2. Parâmetros
 
 Cada parâmetro é uma constante do pacote. A coluna do valor traz o padrão deste repositório.
@@ -16,14 +26,14 @@ Cada parâmetro é uma constante do pacote. A coluna do valor traz o padrão des
 
 | Constante | Tipo | Padrão | Faixa | Significado |
 | :--- | :--- | :--- | :--- | :--- |
-| `IS_64` | `boolean` | `false` | | Base de 64 bits (RV64) quando verdadeiro, de 32 bits (RV32) quando falso |
-| `IS_E` | `boolean` | `false` | | Base E, com 16 registradores, quando verdadeiro; base I, com 32, quando falso |
+| `RV64` | `boolean` | `false` | | Base de 64 bits (RV64) quando verdadeiro, de 32 bits (RV32) quando falso |
+| `RVE` | `boolean` | `false` | | Base E, com 16 registradores, quando verdadeiro; base I, com 32, quando falso |
 | `ADDR_BITS` | `natural` | 32 | 16 a `XLEN` | Largura do endereço físico, em bits |
-| `XLEN` | `natural` | 32 | 32 ou 64 | Largura da palavra de dados, do PC lógico e dos registradores, derivada de `IS_64` |
-| `REG_BITS` | `natural` | 5 | 4 ou 5 | Largura do índice de registrador, derivada de `IS_E` |
+| `XLEN` | `natural` | 32 | 32 ou 64 | Largura da palavra de dados, do PC lógico e dos registradores, derivada de `RV64` |
+| `REG_BITS` | `natural` | 5 | 4 ou 5 | Largura do índice de registrador, derivada de `RVE` |
 | `NUM_REGS` | `natural` | 32 | 16 ou 32 | Número de registradores de uso geral, $2^{REG\_BITS}$ |
 
-$$XLEN = \begin{cases} 64 & IS\_64 \\ 32 & \text{caso contrário} \end{cases} \qquad REG\_BITS = \begin{cases} 4 & IS\_E \\ 5 & \text{caso contrário} \end{cases}$$
+$$XLEN = \begin{cases} 64 & RV64 \\ 32 & \text{caso contrário} \end{cases} \qquad REG\_BITS = \begin{cases} 4 & RVE \\ 5 & \text{caso contrário} \end{cases}$$
 
 O núcleo não tem MMU nem paginação: o endereço de um acesso é a soma de um registrador com um imediato, calculada em `XLEN` bits, então nunca passa de `XLEN` bits. Por isso `ADDR_BITS` vai até `XLEN`, e um endereço físico de 40 bits só existe na base de 64 bits. Na RV64 um `ADDR_BITS` menor que 64 é válido, e os bits altos do endereço efetivo são ignorados.
 
@@ -38,24 +48,24 @@ O núcleo não tem MMU nem paginação: o endereço de um acesso é a soma de um
 
 ### 2.3. Extensões e opções do núcleo
 
-Todas são `boolean`. O valor padrão é verdadeiro em `HAS_ZICCLSM` e falso nas demais.
+Todas são `boolean`. O valor padrão é verdadeiro em `ISA_ZICCLSM` e falso nas demais.
 
 | Constante | Significado | Exige |
 | :--- | :--- | :--- |
-| `HAS_M` | Multiplicação e divisão; com ela, `HAS_ZMMUL` é ignorada | |
-| `HAS_ZMMUL` | Só multiplicação | |
-| `HAS_ZICSR` | Zicsr e tratamento de exceções do modo máquina | |
-| `HAS_ZICNTR` | Contadores `mcycle`, `minstret` e `time` | `HAS_ZICSR` |
-| `HAS_ZIHPM` | Contadores de eventos | `HAS_ZICSR` |
-| `HAS_ZIMOP` | `mop.r.n` e `mop.rr.n` | |
-| `HAS_ZICOND` | `czero.eqz` e `czero.nez` | |
-| `HAS_ZIHINTNTL` | Dicas `ntl.*` | |
-| `HAS_ZIHINTPAUSE` | Dica `pause` | |
-| `HAS_ZIFENCEI` | `fence.i` | |
-| `HAS_ZICCLSM` | Acesso desalinhado à memória principal em hardware | |
-| `HAS_INTERRUPTS` | Interrupções de máquina (`mip` e `mie`) | `HAS_ZICSR` |
-| `HAS_SSCOFPMF` | Estouro de contador de eventos | `HAS_ZIHPM` e `HAS_INTERRUPTS` |
-| `HAS_ACCESS_FAULTS` | Falhas de acesso (causas 1, 5 e 7) fora do mapa válido | `HAS_ZICSR` |
+| `ISA_M` | Multiplicação e divisão; com ela, `ISA_ZMMUL` é ignorada | |
+| `ISA_ZMMUL` | Só multiplicação | |
+| `ISA_ZICSR` | Zicsr e tratamento de exceções do modo máquina | |
+| `ISA_ZICNTR` | Contadores `mcycle`, `minstret` e `time` | `ISA_ZICSR` |
+| `ISA_ZIHPM` | Contadores de eventos | `ISA_ZICSR` |
+| `ISA_ZIMOP` | `mop.r.n` e `mop.rr.n` | |
+| `ISA_ZICOND` | `czero.eqz` e `czero.nez` | |
+| `ISA_ZIHINTNTL` | Dicas `ntl.*` | |
+| `ISA_ZIHINTPAUSE` | Dica `pause` | |
+| `ISA_ZIFENCEI` | `fence.i` | |
+| `ISA_ZICCLSM` | Acesso desalinhado à memória principal em hardware | |
+| `ISA_SSCOFPMF` | Estouro de contador de eventos | `ISA_ZIHPM` e `PRIV_M_INTERRUPTS` |
+| `PRIV_M_INTERRUPTS` | Interrupções de máquina (`mip` e `mie`) | `ISA_ZICSR` |
+| `PRIV_ACCESS_FAULTS` | Falhas de acesso (causas 1, 5 e 7) fora do mapa válido | `ISA_ZICSR` |
 
 ### 2.4. Sistema de memória
 
@@ -65,8 +75,8 @@ O acesso a uma região segue a própria região: a `BOOT_MEMORY` é sempre diret
 | :--- | :--- | :--- | :--- | :--- |
 | `FLASH_ON_BUS` | `boolean` | `false` | A FLASH é alcançada pelo barramento (verdadeiro) ou pela porta direta do núcleo (falso) | |
 | `RAM_ON_BUS` | `boolean` | `false` | A RAM é alcançada pelo barramento (verdadeiro) ou pela porta direta do núcleo (falso) | |
-| `HAS_ICACHE` | `boolean` | `false` | Cache de instruções | `FLASH_ON_BUS` |
-| `HAS_DCACHE` | `boolean` | `false` | Cache de dados | `RAM_ON_BUS` |
+| `MEM_L1I` | `boolean` | `false` | Cache de instruções | `FLASH_ON_BUS` |
+| `MEM_L1D` | `boolean` | `false` | Cache de dados | `RAM_ON_BUS` |
 | `I_CACHE_WINDOW_BITS` | `natural` | 12 | Largura em bits da janela de endereços da cache de instruções (12 = 4 KiB) | |
 | `D_CACHE_WINDOW_BITS` | `natural` | 12 | Largura em bits da janela de endereços da cache de dados (12 = 4 KiB) | |
 
@@ -88,9 +98,35 @@ Os endereços são `map_addr_st`, em bytes. O mapa é crescente e cabe no espaç
 
 | Constante | Definição |
 | :--- | :--- |
-| `HAS_MULTIPLICATION` | `HAS_M` ou `HAS_ZMMUL` |
-| `HAS_ANY_COUNTER` | `HAS_ZICNTR` ou `HAS_ZIHPM` |
-| `HAS_SSCOF` | `HAS_SSCOFPMF`, `HAS_ZIHPM` e `HAS_INTERRUPTS` |
+| `HAS_MULTIPLICATION` | `ISA_M` ou `ISA_ZMMUL` |
+| `CAP_COUNTERS` | `ISA_ZICNTR` ou `ISA_ZIHPM` |
+| `HAS_SSCOF` | `ISA_SSCOFPMF`, `ISA_ZIHPM` e `PRIV_M_INTERRUPTS` |
+
+### 2.7. Alias
+
+O pacote declara um segundo nome para parte das constantes, como `alias` do VHDL. Os dois nomes designam o mesmo objeto, então não podem divergir. O valor é escrito na declaração da constante, e um script que procure a declaração pelo alias não a encontra e precisa falhar.
+
+| Alias | Constante |
+| :--- | :--- |
+| `IS_64` | `RV64` |
+| `IS_E` | `RVE` |
+| `HAS_M` | `ISA_M` |
+| `HAS_ZMMUL` | `ISA_ZMMUL` |
+| `HAS_ZICSR` | `ISA_ZICSR` |
+| `HAS_ZICNTR` | `ISA_ZICNTR` |
+| `HAS_ZIHPM` | `ISA_ZIHPM` |
+| `HAS_SSCOFPMF` | `ISA_SSCOFPMF` |
+| `HAS_ZIFENCEI` | `ISA_ZIFENCEI` |
+| `HAS_ZICCLSM` | `ISA_ZICCLSM` |
+| `HAS_ZICOND` | `ISA_ZICOND` |
+| `HAS_ZIMOP` | `ISA_ZIMOP` |
+| `HAS_ZIHINTNTL` | `ISA_ZIHINTNTL` |
+| `HAS_ZIHINTPAUSE` | `ISA_ZIHINTPAUSE` |
+| `HAS_INTERRUPTS` | `PRIV_M_INTERRUPTS` |
+| `HAS_ACCESS_FAULTS` | `PRIV_ACCESS_FAULTS` |
+| `HAS_ICACHE` | `MEM_L1I` |
+| `HAS_DCACHE` | `MEM_L1D` |
+| `HAS_ANY_COUNTER` | `CAP_COUNTERS` |
 
 ## 3. Funções
 
@@ -105,10 +141,10 @@ Condições que `check_isa` exige.
 
 | Condição | Mensagem de falha |
 | :--- | :--- |
-| `HAS_ZICNTR` ou `HAS_ZIHPM` implicam `HAS_ZICSR` | `Zicntr e Zihpm exigem Zicsr` |
-| `HAS_INTERRUPTS` implica `HAS_ZICSR` | `Interrupcoes exigem Zicsr` |
-| `HAS_SSCOFPMF` implica `HAS_ZIHPM` e `HAS_INTERRUPTS` | `Sscofpmf exige Zihpm e interrupcoes` |
-| `HAS_ACCESS_FAULTS` implica `HAS_ZICSR` | `Falhas de acesso exigem Zicsr` |
+| `ISA_ZICNTR` ou `ISA_ZIHPM` implicam `ISA_ZICSR` | `Zicntr e Zihpm exigem Zicsr` |
+| `PRIV_M_INTERRUPTS` implica `ISA_ZICSR` | `Interrupcoes exigem Zicsr` |
+| `ISA_SSCOFPMF` implica `ISA_ZIHPM` e `PRIV_M_INTERRUPTS` | `Sscofpmf exige Zihpm e interrupcoes` |
+| `PRIV_ACCESS_FAULTS` implica `ISA_ZICSR` | `Falhas de acesso exigem Zicsr` |
 | $16 \le ADDR\_BITS \le 64$ | `ADDR_BITS fora de 16..64` |
 | $ADDR\_BITS \le XLEN$ | `ADDR_BITS maior que XLEN` |
 | $BOOT\_MEMORY\_BITS < ADDR\_BITS$ | `BOOT_MEMORY_BITS deve ser menor que ADDR_BITS` |
@@ -118,12 +154,12 @@ Condições que `check_isa` exige.
 | $FLASH\_END \le RAM\_BASE$ | `A memoria de instruções deve terminar antes da RAM` |
 | $RAM\_BASE < RAM\_END$ | `A RAM deve ter tamanho positivo` |
 | $RAM\_END \le 2^{ADDR\_BITS}$ | `A RAM deve caber no espaço de endereços fisico` |
-| `HAS_ICACHE` implica `FLASH_ON_BUS` | `Cache de instruções exige FLASH_ON_BUS` |
-| `HAS_DCACHE` implica `RAM_ON_BUS` | `Cache de dados exige RAM_ON_BUS` |
+| `MEM_L1I` implica `FLASH_ON_BUS` | `Cache de instruções exige FLASH_ON_BUS` |
+| `MEM_L1D` implica `RAM_ON_BUS` | `Cache de dados exige RAM_ON_BUS` |
 
 ## 4. Verificação
 
-O `config_pkg_tb` expõe as constantes como portas. O teste de entidade confere a configuração padrão e, com cópias do pacote de uma constante alterada, confere que cada condição de `check_isa` interrompe a elaboração. A prova formal troca o arquivo na lista de fontes por variantes (`IS_64` verdadeiro com `ADDR_BITS` 40, e base E) e prova as relações de largura e de mapa em cada uma.
+O `config_pkg_tb` expõe as constantes como portas e confere, com uma asserção, que cada alias vale o mesmo que a constante. O teste de entidade confere a configuração padrão, uma cópia do pacote com todas as chaves ligadas e, com cópias de uma constante alterada, que cada condição de `check_isa` interrompe a elaboração. A prova formal troca o arquivo na lista de fontes por variantes (`RV64` verdadeiro com `ADDR_BITS` 40, e base E), prova as relações de largura e de mapa em cada uma e confere que as configurações inválidas são recusadas.
 
 ## 5. Onde é usado
 
