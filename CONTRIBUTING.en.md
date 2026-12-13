@@ -13,7 +13,7 @@ All hardware code in the project is written and validated under the **IEEE 1076-
 | Language standard | VHDL-2008 (`--std=08`) across all `.vhd` files |
 | Permitted IEEE packages | Only `ieee.std_logic_1164.all` and `ieee.numeric_std.all` |
 | Prohibited packages | `std_logic_arith`, `std_logic_unsigned`, and `std_logic_signed` must never be used |
-| Module instantiation | Direct entity instantiation (`inst_name : entity work.entity_name`) for all project code, without exception and without a `component` declaration. The only exception is the narrow list of vendor primitives with no entity visible to VHDL, defined in `vendor_primitives.yaml` of `riscv-tools`; `altsyncram` and `sld_virtual_jtag` (they require `library altera_mf;`) and `sdram_platform_pll` (no library) use `component`, because Quartus Lite 25.1 rejects direct instantiation of them (error 10481). A generated and documented PLL goes in `tree.vhdl_style.exclude` of `paths.yaml` |
+| Module instantiation | Direct entity instantiation (`inst_name : entity work.entity_name`) for all project code, without exception and without a `component` declaration. The only exception is the narrow list of vendor primitives with no entity visible to VHDL, defined in `vendor_primitives.yaml` of `riscv-tools`; `altsyncram` and `sld_virtual_jtag` (they require `library altera_mf;`) and `sdram_platform_pll` (no library) use `component`, because Quartus Lite 25.1 rejects direct instantiation of them (error 10481); the macros of the ASIC target (`rom_1r`, `sram_1rw`, `sram_2rw`, and `io_pad_bidir`) also use `component`, because they have no architecture. A generated and documented PLL goes in `tree.vhdl_style.exclude` of `paths.yaml` |
 | Port mapping (`port map`) | Always associate by name (`i_port => signal`) and use intermediate signals for logical expressions or dynamic slices, because GHDL requires globally static expressions in port map actuals |
 | `minimum` and `maximum` functions | Forbidden, because Quartus Lite refuses them (error 10482) and GHDL accepts them; use a local function with `if`. `make check` rejects their use |
 | Latch prevention | Every signal assigned in a combinational process or conditional assignment must receive an explicit default value across all branches (`else` / `when others =>`) |
@@ -167,6 +167,7 @@ The Python and Markdown rules are those of the organization guides, kept in [`in
 Any change to code, configuration, or documentation must pass the commands below without errors before submission:
 
 ```bash
+riscv-tools --root . check-vhdl-style   # VHDL style (header, ports, docstrings, and naming)
 make check     # Check the VHDL-2008 syntax of all sources in topological order
 make test      # Run the per-entity tests (cocotb + GHDL)
 make paths     # Verify the paths of paths.yaml and the repository tree (riscv-tools check-tree)
@@ -182,13 +183,15 @@ The `Python: Lint` CI job runs `ruff`, `pycodestyle`, `pydocstyle`, `pylint`, `p
 
 The `Repository: Guides` and `Repository: Tree` jobs run in the `lint.yml` and `tree.yml` workflows, without going through `CI: Reuse`, and the ruleset does not require them yet. `Repository: Guides` runs `riscv-tools check-guides` over the Markdown, and `Python: Lint` stays the Python job. `Repository: Tree` runs `riscv-tools check-tree --kind common-components`, which checks the standard files, the mirror between `docs/pt-br` and `docs/en` and `paths.yaml`. Before the push, run `riscv-tools --root . check-guides --lang markdown` and fix whatever shows up, without suppressing the warning.
 
+A pull request that changes code or configuration raises the version of `pyproject.toml`, and the same one in `uv.lock`, above the version on `main`; the `Repository: Version-Bump` job checks it. One that changes only documentation, `LICENSE`, `AUTHORS`, `CITATION.cff`, `codeclone.baseline.json`, `.github/`, or submodule pointers is exempt.
+
 When adding, renaming, or removing any versioned file, immediately update:
 - the block list of `README.md` and `README.en.md`
 - `tests/python/tests.json`
 - `paths.yaml`
 - the source manifests of the repositories that import the block
 
-The CI runs these checks on every push. On a pull request from someone outside the project, it starts only after a member who can merge approves the run in the pull request page.
+The CI runs these checks on every pull request and on every push to `main`. On a pull request from someone outside the project, it starts only after a member who can merge approves the run in the pull request page.
 
 ---
 

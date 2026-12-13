@@ -2,12 +2,12 @@
 
 🌐 [Português](README.md) · [English](README.en.md)
 
-Blocos genéricos de VHDL que o [Core](https://github.com/insper-riscv/Core), a [Memory](https://github.com/insper-riscv/Memory) e os [Peripherals](https://github.com/insper-riscv/Peripherals) compartilham. Cada bloco existe aqui uma só vez, e os demais repositórios o importam como submódulo (`Common-Components`).
+Blocos genéricos de VHDL que o [Core](https://github.com/insper-riscv/Core), a [Memory](https://github.com/insper-riscv/Memory), os [Peripherals](https://github.com/insper-riscv/Peripherals) e o [Insper-RISC-V](https://github.com/insper-riscv/Insper-RISC-V) compartilham. Cada bloco existe aqui uma só vez, e os demais repositórios o importam como submódulo (`src/common` no Core, na Memory e nos Peripherals, e `Common-Components` no Insper-RISC-V).
 
 ## 1. Documentação
 
 - [docs/pt-br](docs/pt-br/README.md): uma página por entidade e pacote de `src/`, com finalidade, genéricos, portas, comportamento e pontos de uso; o espelho em inglês fica em `docs/en`.
-- [AUTHORS.md](AUTHORS.md): autores com commits no repositório, com nome e conta do GitHub.
+- [AUTHORS.md](AUTHORS.md): autores dos blocos, com nome e conta do GitHub.
 - [CONTRIBUTING.md](CONTRIBUTING.md): regras obrigatórias de contribuição, norma VHDL-2008, nomenclatura, cabeçalhos, docstrings e verificação antes de abrir Pull Request.
 - [CITATION.cff](CITATION.cff): metadados para citação do software.
 
@@ -33,17 +33,17 @@ Os fontes ficam em `src/`.
 ## 3. Verificação
 
 ```bash
-git clone --recurse-submodules https://github.com/insper-riscv/Common-Components.git
+git clone https://github.com/insper-riscv/Common-Components.git
 cd Common-Components
 uv sync
 
 make check   # verificação de sintaxe VHDL-2008 de todos os fontes, em ordem de dependência (GHDL)
 make test    # testes por entidade em cocotb (make test TEST=Adder para um alvo)
-make paths   # existência de todos os caminhos listados na configuração
+make paths   # caminhos do paths.yaml e árvore do repositório (riscv-tools)
 make formal  # provas formais (SymbiYosys) em formal/, com o engine de FORMAL_ENGINE
 ```
 
-Cada bloco tem um teste de entidade em `tests/python/unittests/`, e o catálogo que os conduz é o `tests/python/tests.json`. Os invólucros de teste em `tests/vhdl/` achatam os tipos que o cocotb não enxerga (`mux_tree`, `utils_pkg`, `config_pkg`). As ferramentas (GHDL e uv) vêm da imagem `ci-vhdl` do repositório [Infra](https://github.com/insper-riscv/Infra), onde a integração contínua executa.
+Cada bloco tem um teste de entidade em `tests/python/unittests/`, e o catálogo que os conduz é o `tests/python/tests.json`. Os invólucros de teste em `tests/vhdl/` achatam os tipos que o cocotb não enxerga (`mux_tree`, `utils_pkg`, `config_pkg`). As ferramentas (GHDL, Yosys, SymbiYosys, uv e `riscv-tools`) vêm da imagem `ci-vhdl` do repositório [Infra](https://github.com/insper-riscv/Infra), onde a integração contínua executa.
 
 ---
 

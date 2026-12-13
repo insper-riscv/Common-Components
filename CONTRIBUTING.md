@@ -13,7 +13,7 @@ Todo código de hardware do projeto é escrito e validado sob a norma **IEEE 107
 | Norma da linguagem | VHDL-2008 (`--std=08`) em todos os arquivos `.vhd` |
 | Pacotes IEEE permitidos | Apenas `ieee.std_logic_1164.all` e `ieee.numeric_std.all` |
 | Pacotes proibidos | `std_logic_arith`, `std_logic_unsigned` e `std_logic_signed` nunca devem ser utilizados |
-| Instanciação de módulos | Instanciação direta de entidade (`inst_nome : entity work.nome_da_entidade`) para todo código do projeto, sem exceção e sem declaração `component`. A única exceção é a lista estreita de primitivas de fabricante sem entidade visível ao VHDL, definida em `vendor_primitives.yaml` do `riscv-tools`; `altsyncram` e `sld_virtual_jtag` (exigem `library altera_mf;`) e `sdram_platform_pll` (sem biblioteca) levam `component`, porque o Quartus Lite 25.1 recusa a instanciação direta delas (erro 10481). PLL gerado e documentado entra em `tree.vhdl_style.exclude` do `paths.yaml` |
+| Instanciação de módulos | Instanciação direta de entidade (`inst_nome : entity work.nome_da_entidade`) para todo código do projeto, sem exceção e sem declaração `component`. A única exceção é a lista estreita de primitivas de fabricante sem entidade visível ao VHDL, definida em `vendor_primitives.yaml` do `riscv-tools`; `altsyncram` e `sld_virtual_jtag` (exigem `library altera_mf;`) e `sdram_platform_pll` (sem biblioteca) levam `component`, porque o Quartus Lite 25.1 recusa a instanciação direta delas (erro 10481); as macros do alvo ASIC (`rom_1r`, `sram_1rw`, `sram_2rw` e `io_pad_bidir`) também levam `component`, porque não têm arquitetura. PLL gerado e documentado entra em `tree.vhdl_style.exclude` do `paths.yaml` |
 | Mapeamento de portas (`port map`) | Associar sempre por nome (`i_porta => sinal`) e utilizar sinais intermediários para expressões lógicas ou fatias dinâmicas, pois o GHDL exige expressões globalmente estáticas nos formais/atuais de porta |
 | Funções `minimum` e `maximum` | Proibidas, pois o Quartus Lite as recusa (erro 10482) e o GHDL as aceita; usar uma função local com `if`. O `make check` rejeita o uso |
 | Inferência de latches | Todo sinal atribuído em processo combinacional ou atribuição condicional deve receber valor padrão explícito em todos os ramos (`else` / `when others =>`) |
@@ -167,6 +167,7 @@ As regras de Python e Markdown são as dos guias da organização, mantidos em [
 Qualquer alteração em código, configuração ou documentação deve passar sem erros pelos comandos abaixo antes do envio:
 
 ```bash
+riscv-tools --root . check-vhdl-style   # Estilo VHDL (cabeçalho, portas, docstrings e nomes)
 make check     # Verifica a sintaxe VHDL-2008 de todos os fontes em ordem topológica
 make test      # Executa os testes por entidade (cocotb + GHDL)
 make paths     # Confere os caminhos de paths.yaml e a árvore do repositório (riscv-tools check-tree)
@@ -182,13 +183,15 @@ O job `Python: Lint` do CI roda `ruff`, `pycodestyle`, `pydocstyle`, `pylint`, `
 
 Os jobs `Repository: Guides` e `Repository: Tree` rodam nos workflows `lint.yml` e `tree.yml`, sem passar pelo `CI: Reuse`, e o ruleset ainda não os exige. O `Repository: Guides` roda o `riscv-tools check-guides` sobre o Markdown, e o `Python: Lint` segue como o job do Python. O `Repository: Tree` roda o `riscv-tools check-tree --kind common-components`, que confere os arquivos padrão, o espelho entre `docs/pt-br` e `docs/en` e o `paths.yaml`. Antes do push, rode `riscv-tools --root . check-guides --lang markdown` e corrija o que aparecer, sem suprimir o aviso.
 
+Um pull request que muda código ou configuração sobe a versão do `pyproject.toml`, e a mesma no `uv.lock`, acima da versão da `main`; o job `Repository: Version-Bump` confere. Fica isento o que muda só documentação, `LICENSE`, `AUTHORS`, `CITATION.cff`, `codeclone.baseline.json`, `.github/` ou ponteiros de submódulo.
+
 Ao adicionar, renomear ou remover qualquer arquivo versionado, atualize imediatamente:
 - a lista de blocos do `README.md` e do `README.en.md`
 - `tests/python/tests.json`
 - `paths.yaml`
 - os manifestos de fontes dos repositórios que importam o bloco
 
-O CI roda essas verificações a cada push. Num pull request de alguém de fora do projeto, ele só começa depois que um membro que pode fazer o merge aprova a execução na página do pull request.
+O CI roda essas verificações em cada pull request e em cada push na `main`. Num pull request de alguém de fora do projeto, ele só começa depois que um membro que pode fazer o merge aprova a execução na página do pull request.
 
 ---
 
