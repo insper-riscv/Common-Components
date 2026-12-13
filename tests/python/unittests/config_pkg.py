@@ -37,6 +37,7 @@ DEFAULT_WIDTHS = {
 # Uma configuração inválida por asserção do check_isa, com a constante,
 # o novo valor e o texto que a asserção deve reportar.
 INVALID = (
+    ("ISA_M", "true", "M exige Zmmul"),
     ("ISA_ZIHPM", "true", "Zicntr e Zihpm exigem Zicsr"),
     ("ISA_ZICNTR", "true", "Zicntr e Zihpm exigem Zicsr"),
     ("PRIV_M_INTERRUPTS", "true", "Interrupcoes exigem Zicsr"),
@@ -181,6 +182,18 @@ async def test_invalid_configurations_fail(dut: Dut) -> None:
         status, output = _elaborate(((name, value),))
         check_true(status != 0, f"{name}={value} was accepted")
         check_true(message in output, f"{name}={value}: {output}")
+
+
+@cocotb.test()
+async def test_m_with_zmmul_elaborates(dut: Dut) -> None:
+    """Cheque que Zmmul elabora sozinha e junto com M."""
+    del dut
+    for overrides in (
+        (("ISA_ZMMUL", "true"),),
+        (("ISA_M", "true"), ("ISA_ZMMUL", "true")),
+    ):
+        status, output = _elaborate(overrides)
+        check_equal(status, 0, output)
 
 
 @cocotb.test()

@@ -91,9 +91,9 @@ package config_pkg is
 
     -- Extensões MISA
 
-    -- Extensão Zmmul (só multiplicação) presente.
+    -- Extensão Zmmul (multiplicação) presente; obrigatória quando há M, que a contém.
     constant ISA_ZMMUL         : boolean := false;
-    -- Extensão M (multiplicação e divisão) presente; se true, Zmmul é ignorada.
+    -- Extensão M (multiplicação e divisão) presente; exige ISA_ZMMUL.
     constant ISA_M             : boolean := false;
 
     -- Extensões de controle e status
@@ -278,6 +278,9 @@ package body config_pkg is
 
     begin
 
+        assert not ISA_M or ISA_ZMMUL
+            report "M exige Zmmul"
+            severity failure;
         assert not (ISA_ZICNTR or ISA_ZIHPM) or ISA_ZICSR
             report "Zicntr e Zihpm exigem Zicsr"
             severity failure;

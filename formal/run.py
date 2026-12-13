@@ -659,6 +659,12 @@ def prove_clearable_register(formal: Formal) -> None:
 
 INVALID_CONFIGS: tuple[tuple[str, str, str, tuple[Edit, ...]], ...] = (
     (
+        "m_no_zmmul",
+        "invalid: M without Zmmul is rejected by check_isa",
+        "bad_m",
+        (const_edit("ISA_M", "boolean", "false", "true"),),
+    ),
+    (
         "zihpm_no_zicsr",
         "invalid: Zihpm without Zicsr is rejected by check_isa",
         "bad_zihpm",

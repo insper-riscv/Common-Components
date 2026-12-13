@@ -52,8 +52,8 @@ Todas são `boolean`. O valor padrão é verdadeiro em `ISA_ZICCLSM` e falso nas
 
 | Constante | Significado | Exige |
 | :--- | :--- | :--- |
-| `ISA_M` | Multiplicação e divisão; com ela, `ISA_ZMMUL` é ignorada | |
-| `ISA_ZMMUL` | Só multiplicação | |
+| `ISA_M` | Multiplicação e divisão | `ISA_ZMMUL` |
+| `ISA_ZMMUL` | Multiplicação, contida em M | |
 | `ISA_ZICSR` | Zicsr e tratamento de exceções do modo máquina | |
 | `ISA_ZICNTR` | Contadores `mcycle`, `minstret` e `time` | `ISA_ZICSR` |
 | `ISA_ZIHPM` | Contadores de eventos | `ISA_ZICSR` |
@@ -66,6 +66,8 @@ Todas são `boolean`. O valor padrão é verdadeiro em `ISA_ZICCLSM` e falso nas
 | `ISA_SSCOFPMF` | Estouro de contador de eventos | `ISA_ZIHPM` e `PRIV_M_INTERRUPTS` |
 | `PRIV_M_INTERRUPTS` | Interrupções de máquina (`mip` e `mie`) | `ISA_ZICSR` |
 | `PRIV_ACCESS_FAULTS` | Falhas de acesso (causas 1, 5 e 7) fora do mapa válido | `ISA_ZICSR` |
+
+O pacote não liga a extensão exigida sozinho. Quem o escreve liga as duas, e `check_isa` falha na elaboração quando falta uma.
 
 ### 2.4. Sistema de memória
 
@@ -141,6 +143,7 @@ Condições que `check_isa` exige.
 
 | Condição | Mensagem de falha |
 | :--- | :--- |
+| `ISA_M` implica `ISA_ZMMUL` | `M exige Zmmul` |
 | `ISA_ZICNTR` ou `ISA_ZIHPM` implicam `ISA_ZICSR` | `Zicntr e Zihpm exigem Zicsr` |
 | `PRIV_M_INTERRUPTS` implica `ISA_ZICSR` | `Interrupcoes exigem Zicsr` |
 | `ISA_SSCOFPMF` implica `ISA_ZIHPM` e `PRIV_M_INTERRUPTS` | `Sscofpmf exige Zihpm e interrupcoes` |
