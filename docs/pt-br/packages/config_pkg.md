@@ -8,7 +8,7 @@ Pacote de constantes de elaboração que espelha, em VHDL, a configuração que 
 
 O Common-Components traz o pacote com os valores padrão (RV32I com Zicclsm, endereço de 32 bits), que os testes dos módulos usam. O topo de uma plataforma e as provas formais trocam este arquivo, na lista de fontes, por uma versão gerada com o mesmo nome de unidade e as mesmas constantes. O pacote não é genérico porque o Quartus Prime Lite recusa pacote genérico.
 
-O prefixo de cada constante diz o que ela liga.
+Os prefixos a seguir marcam o que uma constante liga.
 
 | Prefixo | O que liga |
 | :--- | :--- |
@@ -17,6 +17,8 @@ O prefixo de cada constante diz o que ela liga.
 | `PRIV_` | Recurso da arquitetura privilegiada |
 | `MEM_` | Sistema de memória |
 | `CAP_` | Valor derivado de outras constantes, que ninguém escolhe |
+
+Ficam sem esses prefixos as larguras (`ADDR_BITS`, `XLEN`, `REG_BITS` e `NUM_REGS`), `FLASH_ON_BUS`, `RAM_ON_BUS`, o mapa de memória e as constantes compostas `HAS_MULTIPLICATION` e `HAS_SSCOF`.
 
 ## 2. Parâmetros
 
@@ -162,12 +164,16 @@ Condições que `check_isa` exige.
 
 ## 4. Verificação
 
-O `config_pkg_tb` expõe as constantes como portas e confere, com uma asserção, que cada alias vale o mesmo que a constante. O teste de entidade confere a configuração padrão, uma cópia do pacote com todas as chaves ligadas e, com cópias de uma constante alterada, que cada condição de `check_isa` interrompe a elaboração. A prova formal troca o arquivo na lista de fontes por variantes (`RV64` verdadeiro com `ADDR_BITS` 40, e base E), prova as relações de largura e de mapa em cada uma e confere que as configurações inválidas são recusadas.
+O `config_pkg_tb` expõe as constantes como portas e confere, com uma asserção, que cada alias vale o mesmo que a constante. O teste de entidade confere a configuração padrão, uma cópia do pacote com todas as chaves ligadas e, com cópias de uma constante alterada, que as condições de `check_isa` sobre dependências entre extensões, largura do endereço, ordem do mapa e caches interrompem a elaboração. A prova formal troca o arquivo na lista de fontes por variantes (`RV64` verdadeiro com `ADDR_BITS` 40, e base E), prova as relações de largura e de mapa em cada uma e confere que as configurações inválidas são recusadas.
 
 ## 5. Onde é usado
 
 | Repositório | Arquivos |
 | :--- | :--- |
+| Core | módulos de `core/`, `shared/`, `trace/`, `I-E/` e `M/` e das pastas de extensão `Zicclsm/`, `Zicond/`, `Zicsr/`, `Zifencei/`, `Zihintntl/`, `Zihintpause/`, `Zihpm/` e `Zimop/` |
+| Memory | módulos de `RAM/SoC/`, `ROM/SoC/`, `cache/SoC/` e `barramento/SoC/` |
+| Peripherals | periféricos de `src/` e testbenches de `tests/vhdl/` |
+| Insper-RISC-V | pacotes de mapa (`*_map_pkg.vhd`), topos de `src/` e testbenches de `tests/vhdl/`; cada plataforma traz o seu próprio `config_pkg.vhd` |
 | Common-Components | `counter64.vhd` e `tests/vhdl/config_pkg_tb.vhd` |
 
 ---

@@ -32,7 +32,7 @@ $$o\_d^{+} = \begin{cases} 0 & i\_rst = 1 \\ i\_d & i\_rst = 0 \wedge \uparrow i
 
 | Repositório | Arquivos |
 | :--- | :--- |
-| Core | `shared/reg_file.vhd`, `shared/pc_fetch.vhd`, `Zicclsm/misaligned_unit.vhd`, `core/core.vhd`, `M/muldiv_fusion.vhd`, `M/multdiv.vhd`, `Zicsr/csr_file.vhd`, `Zihpm/hpm_counter_bank.vhd` |
+| Core | `shared/reg_file.vhd`, `shared/pc_fetch.vhd`, `Zicclsm/misaligned_unit.vhd`, `core/core.vhd`, `M/muldiv_fusion.vhd`, `M/multdiv.vhd`, `M/dsp_multiplier_rv32.vhd`, `Zicsr/csr_file.vhd`, `Zihpm/hpm_counter_bank.vhd` |
 | Peripherals | `CLINT/soc/clint.vhd` |
 | Common-Components | `clearable_register.vhd` e `counter64.vhd`, que a instanciam internamente |
 

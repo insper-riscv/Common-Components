@@ -35,10 +35,11 @@ $$o\_d = L_S[0] = i\_array[\mathrm{unsigned}(i\_sel)]$$
 | Repositório | Arquivos |
 | :--- | :--- |
 | Core | `shared/reg_file.vhd`, nas duas portas de leitura do banco de registradores, e `Zihpm/hpm_counter_bank.vhd`, na seleção do evento e das metades do contador lido |
+| Common-Components | `mux_16x1.vhd`, `mux_32x1.vhd` e `mux_64x1.vhd`, que a instanciam internamente |
 
 ## 6. Permanência no Common-Components
 
-O bloco é usado apenas pelo Core. Por ser um multiplexador genérico, sem dependência de ISA nem de periférico, ele permanece no Common-Components (regra 7 da seção 5 do `CONTRIBUTING.md`). Outro repositório que precise de uma seleção de $N$ entradas importa este bloco pelo submódulo `src/common` e não escreve uma árvore própria.
+Fora deste repositório, o bloco é usado apenas pelo Core. Por ser um multiplexador genérico, sem dependência de ISA nem de periférico, ele permanece no Common-Components (regra 7 da seção 5 do `CONTRIBUTING.md`). Outro repositório que precise de uma seleção de $N$ entradas importa este bloco pelo submódulo `src/common` e não escreve uma árvore própria.
 
 ---
 

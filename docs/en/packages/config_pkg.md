@@ -8,7 +8,7 @@ Package of elaboration constants that mirrors, in VHDL, the configuration chosen
 
 Common-Components ships the package with the default values (RV32I with Zicclsm, 32-bit address), which the module tests use. A platform top and the formal proofs swap this file, in the source list, for a generated version with the same unit name and the same constants. The package is not generic because Quartus Prime Lite rejects generic packages.
 
-The prefix of each constant says what it switches on.
+The following prefixes mark what a constant switches on.
 
 | Prefix | What it switches on |
 | :--- | :--- |
@@ -17,6 +17,8 @@ The prefix of each constant says what it switches on.
 | `PRIV_` | Feature of the privileged architecture |
 | `MEM_` | Memory system |
 | `CAP_` | Value derived from other constants, which nobody chooses |
+
+The widths (`ADDR_BITS`, `XLEN`, `REG_BITS` and `NUM_REGS`), `FLASH_ON_BUS`, `RAM_ON_BUS`, the memory map and the composite constants `HAS_MULTIPLICATION` and `HAS_SSCOF` carry none of these prefixes.
 
 ## 2. Parameters
 
@@ -162,12 +164,16 @@ Conditions that `check_isa` requires.
 
 ## 4. Verification
 
-`config_pkg_tb` exposes the constants as ports and checks, with an assertion, that each alias is worth the same as its constant. The entity test checks the default configuration, a copy of the package with every switch on and, with copies that change one constant, that each condition of `check_isa` stops the elaboration. The formal proof swaps the file in the source list for variants (`RV64` true with `ADDR_BITS` 40, and the E base), proves the width and map relations in each and checks that the invalid configurations are rejected.
+`config_pkg_tb` exposes the constants as ports and checks, with an assertion, that each alias is worth the same as its constant. The entity test checks the default configuration, a copy of the package with every switch on and, with copies that change one constant, that the `check_isa` conditions on extension dependencies, address width, map order and caches stop the elaboration. The formal proof swaps the file in the source list for variants (`RV64` true with `ADDR_BITS` 40, and the E base), proves the width and map relations in each and checks that the invalid configurations are rejected.
 
 ## 5. Where it is used
 
 | Repository | Files |
 | :--- | :--- |
+| Core | modules of `core/`, `shared/`, `trace/`, `I-E/` and `M/` and of the extension folders `Zicclsm/`, `Zicond/`, `Zicsr/`, `Zifencei/`, `Zihintntl/`, `Zihintpause/`, `Zihpm/` and `Zimop/` |
+| Memory | modules of `RAM/SoC/`, `ROM/SoC/`, `cache/SoC/` and `barramento/SoC/` |
+| Peripherals | peripherals of `src/` and testbenches of `tests/vhdl/` |
+| Insper-RISC-V | map packages (`*_map_pkg.vhd`), tops of `src/` and testbenches of `tests/vhdl/`; each platform brings its own `config_pkg.vhd` |
 | Common-Components | `counter64.vhd` and `tests/vhdl/config_pkg_tb.vhd` |
 
 ---

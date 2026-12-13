@@ -4,8 +4,10 @@ type: software
 title: "Common-Components: blocos genéricos de VHDL-2008 do SoC RISC-V RV32"
 abstract: >-
   Blocos genéricos de VHDL-2008 (somador, flip-flop, registradores,
-  multiplexadores, decodificador one-hot e buffer de três estados) que o
-  Core, a Memory e os Peripherals do SoC RISC-V RV32 compartilham.
+  contador, multiplexadores, decodificador one-hot, buffer de três estados,
+  sincronizador, Virtual JTAG e os pacotes de configuração e de funções
+  auxiliares) que o Core, a Memory, os Peripherals e o topo do SoC RISC-V
+  RV32 compartilham.
   Desenvolvido no Capstone do Insper, financiado pelo CTI Renato Archer.
 authors:
   - family-names: Hix

@@ -36,8 +36,8 @@ No Quartus, o atributo `altera_attribute` do sinal da cadeia marca-a como sincro
 
 | Repositório | Arquivos |
 | :--- | :--- |
-| Memory | `RAM/FPGA/debug/sdram/sdram_dbg_master.vhd`, `RAM/SoC/sdram/sdram_ctrl.vhd`, `RAM/SoC/sdram/sdram_cpu_bridge.vhd`, `ROM/SoC/nor_flash_ctrl.vhd` |
-| Peripherals | `display/soc/seg_display.vhd`, `GPIO/soc/gpio_cell.vhd`, que sincroniza o pino de entrada com dois estágios |
+| Memory | `RAM/FPGA/debug/sdram/sdram_dbg_master.vhd`, `RAM/FPGA/debug/sdram/sdram_jtag_core.vhd`, `RAM/SoC/sdram/sdram_arbiter.vhd`, `RAM/SoC/sdram/sdram_ctrl.vhd`, `RAM/SoC/sdram/sdram_cpu_bridge.vhd`, `ROM/SoC/flash_jtag_core.vhd`, `ROM/SoC/flash_loader.vhd`, `ROM/SoC/nor_flash_ctrl.vhd` |
+| Peripherals | periféricos das pastas `ADC/`, `ADXL345/`, `ETH/`, `GPIO/`, `HDMI/`, `I2C/`, `IR/`, `LCD/`, `MIPI/`, `PS2/`, `SD/`, `SPI/`, `TV/`, `UART/`, `USB/`, `WIFI/`, `audio/`, `display/` e `video/`; o `GPIO/soc/gpio_cell.vhd` sincroniza o pino de entrada com dois estágios |
 
 ## 6. Permanência no Common-Components
 
