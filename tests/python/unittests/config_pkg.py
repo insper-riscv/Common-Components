@@ -231,8 +231,8 @@ async def test_cache_rules_accept_buses(dut: Dut) -> None:
         check_equal(status, 0, output)
 
 
-# Trocas que declaram um perfil RISC-V que a configuração não cumpre, com
-# o texto que a asserção deve reportar.
+# Trocas que declaram um perfil RISC-V que a configuração não cumpre,
+# com o texto que a asserção deve reportar.
 INVALID_PROFILES = (
     (("ISA_PROFILE", '"RVI20U32"'), ("RVE", "true"), "exige a base I"),
     (("ISA_PROFILE", '"RVI20U32"'), ("RV64", "true"), "exige XLEN 32"),
