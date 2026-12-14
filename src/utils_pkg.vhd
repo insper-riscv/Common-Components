@@ -9,11 +9,12 @@
 -- de dois (is_power_of_two) e o logaritmo exato (log2_exact) que as memórias e
 -- as caches usam para tornar o tamanho um genérico em potência de dois, mais a
 -- conversão de condição booleana em bit (to_sl) e a escolha entre dois valores
--- por condição (pick).
+-- por condição (pick) e o ajuste de largura que não corta um valor (resize_exact).
 -- =============================================================================
 
 library ieee;
 use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
 
 package utils_pkg is
 
@@ -69,6 +70,11 @@ package utils_pkg is
     -- Escolhe entre dois valores booleanos: devolve a quando cond é verdadeira e b caso contrário.
 
     function pick (cond : in boolean; a : in boolean; b : in boolean) return boolean;
+
+    -- Ajusta value para width bits, como o resize da numeric_std, mas falha quando um bit '1' ficaria de fora, para
+    -- que um endereço maior que o espaço configurado não vire outro em silêncio.
+
+    function resize_exact (value : in unsigned; width : in positive) return unsigned;
 
 end package utils_pkg;
 
@@ -263,5 +269,24 @@ package body utils_pkg is
         end if;
 
     end function pick;
+
+    function resize_exact (value : in unsigned; width : in positive) return unsigned is
+
+        -- Visão de value com o índice descendente a partir de zero.
+        alias bits : unsigned(value'length - 1 downto 0) is value;
+
+    begin
+
+        for i in bits'range loop
+
+            assert i < width or bits(i) /= '1'
+                report "resize_exact: o valor nao cabe em " & integer'image(width) & " bits"
+                severity failure;
+
+        end loop;
+
+        return resize(bits, width);
+
+    end function resize_exact;
 
 end package body utils_pkg;

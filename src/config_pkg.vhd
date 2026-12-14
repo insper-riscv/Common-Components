@@ -39,7 +39,7 @@ package config_pkg is
     constant RV64      : boolean := false;
     -- Base E (16 registradores) quando verdadeiro, base I (32) quando falso.
     constant RVE : boolean := false;
-    -- Largura do endereço físico em bits, de 16 a XLEN (o núcleo não tem MMU, então o endereço efetivo nunca passa de XLEN bits).
+    -- Largura do endereço físico em bits, até XLEN (o núcleo não tem MMU). Não há mínimo fixo: basta o mapa de memória caber.
     constant ADDR_BITS : natural := 32;
     -- Perfil RISC-V que a configuração cumpre, como RVI20U32; vazio quando nenhum é declarado.
     constant ISA_PROFILE : string := "";
@@ -198,18 +198,18 @@ package config_pkg is
     -- Largura em bits da janela de endereços da cache de instruções, se cache estiver habilitada (12 = 4 KiB).
     constant I_CACHE_WINDOW_BITS : natural    := 12;
     -- Base da memória de instruções em bytes, logo depois da BOOT_MEMORY.
-    constant INSTR_BASE          : map_addr_st := resize(unsigned'(x"00001000"), ADDR_BITS + 1);
+    constant INSTR_BASE          : map_addr_st := resize_exact(unsigned'(x"00001000"), ADDR_BITS + 1);
     -- Fim exclusivo da memória de instruções em bytes.
-    constant INSTR_END           : map_addr_st := resize(unsigned'(x"00008000"), ADDR_BITS + 1);
+    constant INSTR_END           : map_addr_st := resize_exact(unsigned'(x"00008000"), ADDR_BITS + 1);
 
     -- Configurações da memória de dados
 
     -- Largura em bits da janela de endereços da cache de dados, se cache estiver habilitada (12 = 4 KiB).
     constant D_CACHE_WINDOW_BITS : natural    := 12;
     -- Base da memória de dados em bytes.
-    constant DATA_BASE           : map_addr_st := resize(unsigned'(x"00008000"), ADDR_BITS + 1);
+    constant DATA_BASE           : map_addr_st := resize_exact(unsigned'(x"00008000"), ADDR_BITS + 1);
     -- Fim exclusivo da memória de dados em bytes.
-    constant DATA_END            : map_addr_st := resize(unsigned'(x"40000000"), ADDR_BITS + 1);
+    constant DATA_END            : map_addr_st := resize_exact(unsigned'(x"40000000"), ADDR_BITS + 1);
 
     -- Nomes anteriores das regiões de instruções e de dados, alias como os demais.
 
@@ -336,9 +336,6 @@ package body config_pkg is
             report "RVI20U32 exige a base I"
             severity failure;
         -- extensions:end profiles
-        assert ADDR_BITS >= 16 and ADDR_BITS <= 64
-            report "ADDR_BITS fora de 16..64"
-            severity failure;
         assert ADDR_BITS <= XLEN
             report "ADDR_BITS maior que XLEN"
             severity failure;

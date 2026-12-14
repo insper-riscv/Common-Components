@@ -44,8 +44,9 @@ INVALID = (
     ("ISA_SSCOFPMF", "true", "Sscofpmf exige Zihpm e interrupcoes"),
     ("PRIV_ACCESS_FAULTS", "true", "Falhas de acesso exigem Zicsr"),
     ("ADDR_BITS", "40", "ADDR_BITS maior que XLEN"),
-    ("ADDR_BITS", "8", "ADDR_BITS fora de 16..64"),
-    ("ADDR_BITS", "65", "ADDR_BITS fora de 16..64"),
+    ("ADDR_BITS", "8", "resize_exact: o valor nao cabe em 9 bits"),
+    ("ADDR_BITS", "24", "resize_exact: o valor nao cabe em 25 bits"),
+    ("ADDR_BITS", "65", "ADDR_BITS maior que XLEN"),
     ("BOOT_MEMORY_BITS", "32", "BOOT_MEMORY_BITS deve ser menor"),
     ("INSTR_BASE", 'x"00000800"', "deve comecar depois da BOOT_MEMORY"),
     (
@@ -93,7 +94,7 @@ def _set_constant(text: str, name: str, value: str) -> str:
     pattern = rf"(constant {name}\s*:\s*[^:]+?:= )([^;]*?)(;)"
     if name.endswith(("_END", "_BASE")) and name != "BOOT_MEMORY_BITS":
         pattern = rf"(constant {name}\s*:\s*map_addr_st := )([^;]*?)(;)"
-        value = f"resize(unsigned'({value}), ADDR_BITS + 1)"
+        value = f"resize_exact(unsigned'({value}), ADDR_BITS + 1)"
     new, count = re.subn(pattern, rf"\g<1>{value}\g<3>", text, count=1)
     check_equal(count, 1, name)
     return new
@@ -182,6 +183,28 @@ async def test_valid_variant_elaborates(dut: Dut) -> None:
     check_equal(status, 0, output)
 
 
+# Mapa compacto, que cabe em um espaço de endereços de 14 bits.
+COMPACT = (
+    ("ADDR_BITS", "14"),
+    ("BOOT_MEMORY_BITS", "10"),
+    ("INSTR_BASE", 'x"0400"'),
+    ("INSTR_END", 'x"1000"'),
+    ("DATA_BASE", 'x"1000"'),
+    ("DATA_END", 'x"4000"'),
+)
+
+
+@cocotb.test()
+async def test_compact_map_below_16_bits(dut: Dut) -> None:
+    """Cheque que um mapa compacto elabora com menos de 16 bits."""
+    del dut
+    status, output = _elaborate(COMPACT)
+    check_equal(status, 0, output)
+    status, output = _elaborate((*COMPACT, ("ADDR_BITS", "13")))
+    check_true(status != 0, "a map above ADDR_BITS was accepted")
+    check_true("resize_exact" in output, output)
+
+
 @cocotb.test()
 async def test_invalid_configurations_fail(dut: Dut) -> None:
     """Cheque que o check_isa interrompe cada configuração inválida."""
@@ -231,8 +254,8 @@ async def test_cache_rules_accept_buses(dut: Dut) -> None:
         check_equal(status, 0, output)
 
 
-# Trocas que declaram um perfil RISC-V que a configuração não cumpre, com
-# o texto que a asserção deve reportar.
+# Trocas que declaram um perfil RISC-V que a configuração não cumpre,
+# com o texto que a asserção deve reportar.
 INVALID_PROFILES = (
     (("ISA_PROFILE", '"RVI20U32"'), ("RVE", "true"), "exige a base I"),
     (("ISA_PROFILE", '"RVI20U32"'), ("RV64", "true"), "exige XLEN 32"),
