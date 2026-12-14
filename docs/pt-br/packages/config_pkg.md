@@ -39,6 +39,8 @@ $$XLEN = \begin{cases} 64 & RV64 \\ 32 & \text{caso contrário} \end{cases} \qqu
 
 O núcleo não tem MMU nem paginação: o endereço de um acesso é a soma de um registrador com um imediato, calculada em `XLEN` bits, então nunca passa de `XLEN` bits. Por isso `ADDR_BITS` vai até `XLEN`, e um endereço físico de 40 bits só existe na base de 64 bits. Na RV64 um `ADDR_BITS` menor que 64 é válido, e os bits altos do endereço efetivo são ignorados.
 
+`ISA_PROFILE` recebe o nome de um perfil RISC-V, hoje `RVI20U32` (RV32 com a base I). Com o nome declarado, `check_isa` falha na elaboração quando falta um item do perfil, com o nome do item, e também quando o nome é desconhecido. Vazio, o padrão, não confere perfil.
+
 ### 2.2. Subtipos
 
 | Subtipo | Definição | Descrição |

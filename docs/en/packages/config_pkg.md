@@ -39,6 +39,8 @@ $$XLEN = \begin{cases} 64 & RV64 \\ 32 & \text{otherwise} \end{cases} \qquad REG
 
 The core has no MMU or paging: the address of an access is a register plus an immediate, computed in `XLEN` bits, so it never exceeds `XLEN` bits. That is why `ADDR_BITS` goes up to `XLEN`, and a 40-bit physical address only exists on the 64-bit base. On RV64 an `ADDR_BITS` below 64 is valid, and the high bits of the effective address are ignored.
 
+`ISA_PROFILE` takes the name of a RISC-V profile, today `RVI20U32` (RV32 with the I base). With a name declared, `check_isa` fails the elaboration when an item of the profile is missing, with the name of the item, and also when the name is unknown. Empty, the default, checks no profile.
+
 ### 2.2. Subtypes
 
 | Subtype | Definition | Description |
