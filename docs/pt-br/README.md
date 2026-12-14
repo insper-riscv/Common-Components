@@ -4,7 +4,7 @@
 
 ## 1. Conteúdo
 
-Cada documento descreve uma entidade ou pacote de `src/`, com finalidade, genéricos, portas, comportamento e pontos de uso.
+As páginas de blocos e pacotes trazem finalidade, genéricos, portas, comportamento e pontos de uso. As demais tratam da verificação.
 
 | Assunto | Documento | Bloco |
 | :--- | :--- | :--- |
@@ -27,6 +27,7 @@ Cada documento descreve uma entidade ou pacote de `src/`, com finalidade, genér
 | Pacotes | [utils_pkg](packages/utils_pkg.md) | `src/utils_pkg.vhd` |
 | Pacotes | [config_pkg](packages/config_pkg.md) | `src/config_pkg.vhd` |
 | Verificação formal | [formal](formal/formal.md) | `formal/` |
+| Testes | [tests](tests/tests.md) | `tests/` |
 
 ---
 

@@ -2,48 +2,94 @@
 
 🌐 [Português](README.md) · [English](README.en.md)
 
-Generic VHDL blocks that [Core](https://github.com/insper-riscv/Core), [Memory](https://github.com/insper-riscv/Memory), [Peripherals](https://github.com/insper-riscv/Peripherals), and [Insper-RISC-V](https://github.com/insper-riscv/Insper-RISC-V) share. Each block exists here exactly once, and the other repositories import it as a submodule (`src/common` in Core, Memory, and Peripherals, and `Common-Components` in Insper-RISC-V).
+Common-Components is the library of generic VHDL blocks for the organization's RISC-V processors.
 
-## 1. Documentation
+[Core](https://github.com/insper-riscv/Core), [Memory](https://github.com/insper-riscv/Memory), [Peripherals](https://github.com/insper-riscv/Peripherals), and [Insper-RISC-V](https://github.com/insper-riscv/Insper-RISC-V) import these blocks as a Git submodule. Each block therefore exists only once.
 
-- [docs/en](docs/en/README.md): one page per entity and package in `src/`, with purpose, generics, ports, behavior and points of use; the Portuguese mirror is in `docs/pt-br`.
-- [AUTHORS.en.md](AUTHORS.en.md): authors of the blocks, with name and GitHub account.
-- [CONTRIBUTING.en.md](CONTRIBUTING.en.md): mandatory contribution rules, VHDL-2008 standard, naming, headers, docstrings, and verification before opening a Pull Request.
-- [CITATION.cff](CITATION.cff): metadata for citing the software.
+## 1. What is here
 
-## 2. Contents
+The blocks are in `src/`.
 
-The sources are in `src/`.
+### 1.1. Registers and arithmetic
 
-| File | Block |
+| Block | Function |
 | :--- | :--- |
-| `adder.vhd` | Parameterizable adder |
-| `flip_flop.vhd` | 1-bit flip-flop with enable and asynchronous reset |
-| `generic_register.vhd` | Parameterizable register with enable and asynchronous reset |
-| `clearable_register.vhd` | Parallel register with synchronous clear and enable, built on `generic_register` |
-| `mux_2x1.vhd`, `mux_4x1.vhd`, `mux_8x1.vhd`, `mux_16x1.vhd`, `mux_32x1.vhd`, `mux_64x1.vhd`, `mux_tree.vhd` | 2-, 4-, 8-, 16-, 32-, 64-, and N-input multiplexers |
-| `onehot_decoder.vhd` | One-hot decoder |
-| `tristate_buffer_1bit.vhd` | 1-bit tri-state buffer |
-| `synchronizer.vhd` | Clock-domain-crossing synchronizer, with `stages` flip-flops in series and `data_width` independent bits |
-| `altera/virtual_jtag.vhd` | Intel Virtual JTAG (`sld_virtual_jtag`) with the instance index and IR width as generics, FPGA only (needs the `altera_mf` library) |
-| `config_pkg.vhd` | Package of elaboration constants that mirrors `platform.yaml`: ISA base (`RV64`, `RVE`), address width (`ADDR_BITS`), the subtypes `word_st`, `reg_st`, `addr_st` and `map_addr_st`, one `ISA_*`, `PRIV_*` or `MEM_*` constant per extension, privileged feature and cache, the memory map in bytes and the functions `isa_string` and `check_isa`. The previous names (`IS_64`, `IS_E` and `HAS_*`) remain as aliases. A platform top swaps the file for a generated version with the same name |
-| `counter64.vhd` | Counter of up to 64 bits in two halves, with registered carry, per-half write and an overflow pulse; the word width comes from `config_pkg` |
-| `utils_pkg.vhd` | Helper types and functions: vector comparison (`equals`, `not_equals`, `is_equal_dynamic`), bit reversal (`reverse_vector`), tree OR and AND reduction (`reduce_or`, `reduce_and`), and `log2_ceil` |
+| `adder` | Unsigned adder of configurable width. |
+| `counter64` | Counter of up to 64 bits, read and written in two halves. |
+| `flip_flop` | 1-bit flip-flop with enable and asynchronous reset. |
+| `generic_register` | Register of configurable width with enable and asynchronous reset. |
+| `clearable_register` | Register with enable and synchronous clear. |
 
-## 3. Verification
+### 1.2. Selection and decoding
+
+| Block | Function |
+| :--- | :--- |
+| `mux_2x1`, `mux_4x1`, `mux_8x1` | 2-, 4-, and 8-input multiplexers. |
+| `mux_16x1`, `mux_32x1`, `mux_64x1` | 16-, 32-, and 64-input multiplexers. |
+| `mux_tree` | Tree multiplexer with a configurable number of inputs. |
+| `onehot_decoder` | Decoder from a binary index to one-hot. |
+
+### 1.3. Signals and board
+
+| Block | Function |
+| :--- | :--- |
+| `synchronizer` | Carries a signal from one clock domain to another. |
+| `tristate_buffer_1bit` | 1-bit tri-state buffer. |
+| `altera/virtual_jtag` | Intel Virtual JTAG, FPGA only (needs the `altera_mf` library). |
+
+### 1.4. Packages
+
+| Package | Function |
+| :--- | :--- |
+| `config_pkg` | Processor configuration: ISA base, extensions, caches, and memory map. |
+| `utils_pkg` | Helper types and functions, such as comparison, bit reduction, and `log2_ceil`. |
+
+In `config_pkg`, the prefixes `ISA_`, `PRIV_`, and `MEM_` mark an extension, a privileged feature, and the memory system. The file here holds the default values, and each platform swaps it for its own version.
+
+## 2. How to use and test
+
+### 2.1. Use in a project
+
+Add the repository as a submodule.
 
 ```bash
-git clone https://github.com/insper-riscv/Common-Components.git
-cd Common-Components
-uv sync
-
-make check   # VHDL-2008 syntax check of every source, in dependency order (GHDL)
-make test    # Per-entity cocotb tests (make test TEST=Adder for one target)
-make paths   # Paths of paths.yaml and the repository tree (riscv-tools)
-make formal  # Formal proofs (SymbiYosys) in formal/, with the engine of FORMAL_ENGINE
+git submodule add https://github.com/insper-riscv/Common-Components.git src/common
 ```
 
-Each block has an entity test in `tests/python/unittests/`, and the catalog that drives them is `tests/python/tests.json`. The test wrappers in `tests/vhdl/` flatten the types that cocotb cannot see (`mux_tree`, `utils_pkg`, `config_pkg`). The tools (GHDL, Yosys, SymbiYosys, uv and `riscv-tools`) come from the `ci-vhdl` image of the [Infra](https://github.com/insper-riscv/Infra) repository, where continuous integration runs.
+The `provides` key of [paths.yaml](paths.yaml) lists, for each component, the sources in compilation order and the components it depends on.
+
+### 2.2. Test
+
+The required tools come in the `ci-vhdl` image of [Infra](https://github.com/insper-riscv/Infra). At the root of the cloned repository, open a shell in it.
+
+```bash
+docker run --rm -it --user "$(id -u):$(id -g)" -e HOME=/tmp \
+  -v "$PWD":/work -w /work ghcr.io/insper-riscv/ci-vhdl:latest bash
+```
+
+Inside it, run the checks.
+
+```bash
+uv sync      # Python dependencies
+make check   # VHDL-2008 syntax
+make test    # tests of every block (a single one: make test TEST=Adder)
+make paths   # paths of paths.yaml and the repository tree
+make formal  # formal proofs
+```
+
+## 3. Where to start
+
+| I want to | Read |
+| :--- | :--- |
+| See the ports and behavior of a block | [Documentation index](docs/en/README.md) |
+| Choose extensions and the memory map | [config_pkg](docs/en/packages/config_pkg.md) |
+| Understand the tests | [Block tests](docs/en/tests/tests.md) |
+| Understand the formal proofs | [Formal verification](docs/en/formal/formal.md) |
+| Contribute | [Contribution guide](CONTRIBUTING.en.md) |
+
+## 4. Authors and license
+
+The authors are in [AUTHORS.en.md](AUTHORS.en.md) and the citation data in [CITATION.cff](CITATION.cff).
 
 ---
 
