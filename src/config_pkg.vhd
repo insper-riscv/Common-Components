@@ -41,6 +41,8 @@ package config_pkg is
     constant RVE : boolean := false;
     -- Largura do endereço físico em bits, de 16 a XLEN (o núcleo não tem MMU, então o endereço efetivo nunca passa de XLEN bits).
     constant ADDR_BITS : natural := 32;
+    -- Perfil RISC-V que a configuração cumpre, como RVI20U32; vazio quando nenhum é declarado.
+    constant ISA_PROFILE : string := "";
 
     -- Constantes auxiliares derivadas da configuração base
 
@@ -323,6 +325,17 @@ package body config_pkg is
             report "Falhas de acesso exigem Zicsr"
             severity failure;
         -- extensions:end rules
+        -- extensions:begin profiles
+        assert ISA_PROFILE = "" or ISA_PROFILE = "RVI20U32"
+            report "ISA_PROFILE desconhecido"
+            severity failure;
+        assert ISA_PROFILE /= "RVI20U32" or not RV64
+            report "RVI20U32 exige XLEN 32"
+            severity failure;
+        assert ISA_PROFILE /= "RVI20U32" or not RVE
+            report "RVI20U32 exige a base I"
+            severity failure;
+        -- extensions:end profiles
         assert ADDR_BITS >= 16 and ADDR_BITS <= 64
             report "ADDR_BITS fora de 16..64"
             severity failure;

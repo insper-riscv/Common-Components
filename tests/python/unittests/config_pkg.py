@@ -229,3 +229,24 @@ async def test_cache_rules_accept_buses(dut: Dut) -> None:
     ):
         status, output = _elaborate(overrides)
         check_equal(status, 0, output)
+
+
+# Trocas que declaram um perfil RISC-V que a configuração não cumpre, com
+# o texto que a asserção deve reportar.
+INVALID_PROFILES = (
+    (("ISA_PROFILE", '"RVI20U32"'), ("RVE", "true"), "exige a base I"),
+    (("ISA_PROFILE", '"RVI20U32"'), ("RV64", "true"), "exige XLEN 32"),
+    (("ISA_PROFILE", '"RVA23U64"'), ("RVE", "false"), "desconhecido"),
+)
+
+
+@cocotb.test()
+async def test_riscv_profile(dut: Dut) -> None:
+    """Cheque que o perfil declarado é aceito ou recusado pelo nome."""
+    del dut
+    status, output = _elaborate((("ISA_PROFILE", '"RVI20U32"'),))
+    check_equal(status, 0, output)
+    for profile, change, message in INVALID_PROFILES:
+        status, output = _elaborate((profile, change))
+        check_true(status != 0, f"{profile[1]} with {change} was accepted")
+        check_true(message in output, f"{change}: {output}")
