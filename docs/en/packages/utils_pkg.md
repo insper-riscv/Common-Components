@@ -21,6 +21,7 @@ Package of auxiliary types and combinational functions, resolved at elaboration 
 | `is_power_of_two(arg)` | function | True when `arg` is a power of two. Zero is not. |
 | `log2_exact(arg)` | function | Returns $n$ with $2^{n} = arg$ and aborts elaboration with `severity failure` when `arg` is not a power of two. |
 | `to_sl(b)` | function | Converts the boolean condition `b` to `std_logic`: `'1'` when true and `'0'` when false. |
+| `resize_exact(value, width)` | function | Resizes an `unsigned` to `width` bits and stops the elaboration with `severity failure` when a bit set would be left out. |
 | `pick(cond, a, b)` | function | Returns `a` when the condition `cond` is true and `b` otherwise, for `natural` and for `boolean`. |
 
 ## 3. Behavior

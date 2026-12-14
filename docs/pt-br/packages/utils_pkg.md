@@ -22,6 +22,7 @@ Pacote de tipos e funções combinacionais auxiliares, resolvidas em tempo de el
 | `log2_exact(arg)` | função | Devolve $n$ com $2^{n} = arg$ e aborta a elaboração com `severity failure` quando `arg` não é potência de dois. |
 | `to_sl(b)` | função | Converte a condição booleana `b` em `std_logic`: `'1'` quando verdadeira e `'0'` quando falsa. |
 | `pick(cond, a, b)` | função | Devolve `a` quando a condição `cond` é verdadeira e `b` caso contrário, para `natural` e para `boolean`. |
+| `resize_exact(value, width)` | função | Ajusta um `unsigned` para `width` bits e aborta a elaboração com `severity failure` quando um bit em 1 ficaria de fora. |
 
 ## 3. Comportamento
 

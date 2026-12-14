@@ -30,14 +30,14 @@ Each parameter is a constant of the package. The value column shows the default 
 | :--- | :--- | :--- | :--- | :--- |
 | `RV64` | `boolean` | `false` | | 64-bit base (RV64) when true, 32-bit base (RV32) when false |
 | `RVE` | `boolean` | `false` | | E base, with 16 registers, when true; I base, with 32, when false |
-| `ADDR_BITS` | `natural` | 32 | 16 to `XLEN` | Width of the physical address, in bits |
+| `ADDR_BITS` | `natural` | `XLEN` | what the map needs, up to `XLEN` | Width of the physical address, in bits |
 | `XLEN` | `natural` | 32 | 32 or 64 | Width of the data word, the logical PC and the registers, derived from `RV64` |
 | `REG_BITS` | `natural` | 5 | 4 or 5 | Width of the register index, derived from `RVE` |
 | `NUM_REGS` | `natural` | 32 | 16 or 32 | Number of general-purpose registers, $2^{REG\_BITS}$ |
 
 $$XLEN = \begin{cases} 64 & RV64 \\ 32 & \text{otherwise} \end{cases} \qquad REG\_BITS = \begin{cases} 4 & RVE \\ 5 & \text{otherwise} \end{cases}$$
 
-The core has no MMU or paging: the address of an access is a register plus an immediate, computed in `XLEN` bits, so it never exceeds `XLEN` bits. That is why `ADDR_BITS` goes up to `XLEN`, and a 40-bit physical address only exists on the 64-bit base. On RV64 an `ADDR_BITS` below 64 is valid, and the high bits of the effective address are ignored.
+The core has no MMU or paging: the address of an access is a register plus an immediate, computed in `XLEN` bits. The physical bus can be narrower than `XLEN`, so `ADDR_BITS` goes up to `XLEN` with no fixed minimum: the memory map has to fit in $2^{ADDR\_BITS}$ bytes, and a 40-bit physical address only exists on the 64-bit base. An access above `ADDR_BITS` belongs to no region and is never cut down to an address that exists. In the hand-written map, each base and end goes through `resize_exact`, from `utils_pkg`, which stops the elaboration when the value does not fit.
 
 `ISA_PROFILE` takes the name of a RISC-V profile, today `RVI20U32` (RV32 with the I base). With a name declared, `check_isa` fails the elaboration when an item of the profile is missing, with the name of the item, and also when the name is unknown. Empty, the default, checks no profile.
 
@@ -160,7 +160,6 @@ Conditions that `check_isa` requires.
 | `PRIV_M_INTERRUPTS` implies `ISA_ZICSR` | `Interrupcoes exigem Zicsr` |
 | `ISA_SSCOFPMF` implies `ISA_ZIHPM` and `PRIV_M_INTERRUPTS` | `Sscofpmf exige Zihpm e interrupcoes` |
 | `PRIV_ACCESS_FAULTS` implies `ISA_ZICSR` | `Falhas de acesso exigem Zicsr` |
-| $16 \le ADDR\_BITS \le 64$ | `ADDR_BITS fora de 16..64` |
 | $ADDR\_BITS \le XLEN$ | `ADDR_BITS maior que XLEN` |
 | $BOOT\_MEMORY\_BITS < ADDR\_BITS$ | `BOOT_MEMORY_BITS deve ser menor que ADDR_BITS` |
 | $BOOT\_MEMORY\_BASE = 0$ | `A BOOT_MEMORY deve comecar no endereco 0` |

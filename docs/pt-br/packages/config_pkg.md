@@ -30,14 +30,14 @@ Cada parâmetro é uma constante do pacote. A coluna do valor traz o padrão des
 | :--- | :--- | :--- | :--- | :--- |
 | `RV64` | `boolean` | `false` | | Base de 64 bits (RV64) quando verdadeiro, de 32 bits (RV32) quando falso |
 | `RVE` | `boolean` | `false` | | Base E, com 16 registradores, quando verdadeiro; base I, com 32, quando falso |
-| `ADDR_BITS` | `natural` | 32 | 16 a `XLEN` | Largura do endereço físico, em bits |
+| `ADDR_BITS` | `natural` | `XLEN` | o que o mapa precisa, até `XLEN` | Largura do endereço físico, em bits |
 | `XLEN` | `natural` | 32 | 32 ou 64 | Largura da palavra de dados, do PC lógico e dos registradores, derivada de `RV64` |
 | `REG_BITS` | `natural` | 5 | 4 ou 5 | Largura do índice de registrador, derivada de `RVE` |
 | `NUM_REGS` | `natural` | 32 | 16 ou 32 | Número de registradores de uso geral, $2^{REG\_BITS}$ |
 
 $$XLEN = \begin{cases} 64 & RV64 \\ 32 & \text{caso contrário} \end{cases} \qquad REG\_BITS = \begin{cases} 4 & RVE \\ 5 & \text{caso contrário} \end{cases}$$
 
-O núcleo não tem MMU nem paginação: o endereço de um acesso é a soma de um registrador com um imediato, calculada em `XLEN` bits, então nunca passa de `XLEN` bits. Por isso `ADDR_BITS` vai até `XLEN`, e um endereço físico de 40 bits só existe na base de 64 bits. Na RV64 um `ADDR_BITS` menor que 64 é válido, e os bits altos do endereço efetivo são ignorados.
+O núcleo não tem MMU nem paginação: o endereço de um acesso é a soma de um registrador com um imediato, calculada em `XLEN` bits. O barramento físico pode ser menor que `XLEN`, e por isso `ADDR_BITS` vai até `XLEN`, sem mínimo fixo: o mapa de memória precisa caber em $2^{ADDR\_BITS}$ bytes, e um endereço físico de 40 bits só existe na base de 64 bits. Um acesso acima de `ADDR_BITS` não pertence a região nenhuma e nunca é cortado para um endereço que existe. No mapa escrito à mão, cada base e cada fim passam por `resize_exact`, do `utils_pkg`, que interrompe a elaboração quando o valor não cabe.
 
 `ISA_PROFILE` recebe o nome de um perfil RISC-V, hoje `RVI20U32` (RV32 com a base I). Com o nome declarado, `check_isa` falha na elaboração quando falta um item do perfil, com o nome do item, e também quando o nome é desconhecido. Vazio, o padrão, não confere perfil.
 
@@ -160,7 +160,6 @@ Condições que `check_isa` exige.
 | `PRIV_M_INTERRUPTS` implica `ISA_ZICSR` | `Interrupcoes exigem Zicsr` |
 | `ISA_SSCOFPMF` implica `ISA_ZIHPM` e `PRIV_M_INTERRUPTS` | `Sscofpmf exige Zihpm e interrupcoes` |
 | `PRIV_ACCESS_FAULTS` implica `ISA_ZICSR` | `Falhas de acesso exigem Zicsr` |
-| $16 \le ADDR\_BITS \le 64$ | `ADDR_BITS fora de 16..64` |
 | $ADDR\_BITS \le XLEN$ | `ADDR_BITS maior que XLEN` |
 | $BOOT\_MEMORY\_BITS < ADDR\_BITS$ | `BOOT_MEMORY_BITS deve ser menor que ADDR_BITS` |
 | $BOOT\_MEMORY\_BASE = 0$ | `A BOOT_MEMORY deve comecar no endereco 0` |
