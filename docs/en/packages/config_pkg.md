@@ -71,6 +71,8 @@ All are `boolean`. The default is true for `ISA_ZICCLSM` and false for the other
 
 The package does not switch on a required extension by itself. Whoever writes it switches on both, and `check_isa` fails the elaboration when one is missing.
 
+The declarations of the extensions, their lines in `isa_string` and the dependency `assert`s sit between the `extensions:begin` and `extensions:end` markers and come from the table of extensions of `riscv-tools`. To change one, edit the table in the `Tools` repository and run `riscv-tools --root . extensions --write`. `make check` fails when the package is out of date.
+
 ### 2.4. Memory system
 
 An access to a region follows the region itself: the `BOOT_MEMORY` is always direct, the instruction memory and the data memory are direct or on the bus according to `INSTR_ON_BUS` and `DATA_ON_BUS`, and everything else goes on the bus. The region only selects the cache.
