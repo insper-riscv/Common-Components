@@ -701,14 +701,14 @@ INVALID_CONFIGS: tuple[tuple[str, str, str, tuple[Edit, ...]], ...] = (
         (const_edit("constant ADDR_BITS", "natural", "32", "8"),),
     ),
     (
-        "ram_empty",
+        "data_empty",
         "invalid: an empty data memory is rejected by check_isa",
-        "bad_ram",
+        "bad_data",
         (
             (
-                r"RAM_END\s*: map_addr_st := "
+                r"DATA_END\s*: map_addr_st := "
                 r"resize\(unsigned'\(x\"40000000\"\)",
-                'RAM_END : map_addr_st := resize(unsigned\'(x"00008000")',
+                'DATA_END : map_addr_st := resize(unsigned\'(x"00008000")',
             ),
         ),
     ),
