@@ -4,7 +4,7 @@
 
 ## 1. Contents
 
-Each document describes one entity or package of `src/`, with purpose, generics, ports, behavior and points of use.
+The block and package pages give purpose, generics, ports, behavior and points of use. The other pages cover verification.
 
 | Subject | Document | Block |
 | :--- | :--- | :--- |
@@ -27,6 +27,7 @@ Each document describes one entity or package of `src/`, with purpose, generics,
 | Packages | [utils_pkg](packages/utils_pkg.md) | `src/utils_pkg.vhd` |
 | Packages | [config_pkg](packages/config_pkg.md) | `src/config_pkg.vhd` |
 | Formal verification | [formal](formal/formal.md) | `formal/` |
+| Tests | [tests](tests/tests.md) | `tests/` |
 
 ---
 
