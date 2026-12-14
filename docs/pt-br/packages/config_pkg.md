@@ -71,6 +71,8 @@ Todas são `boolean`. O valor padrão é verdadeiro em `ISA_ZICCLSM` e falso nas
 
 O pacote não liga a extensão exigida sozinho. Quem o escreve liga as duas, e `check_isa` falha na elaboração quando falta uma.
 
+As declarações das extensões, os trechos delas no `isa_string` e os `assert` de dependência ficam entre os marcadores `extensions:begin` e `extensions:end` e saem da tabela de extensões do `riscv-tools`. Para mudar um deles, edite a tabela no repositório `Tools` e rode `riscv-tools --root . extensions --write`. O `make check` falha quando o pacote está desatualizado.
+
 ### 2.4. Sistema de memória
 
 O acesso a uma região segue a própria região: a `BOOT_MEMORY` é sempre direta, a memória de instruções e a de dados são diretas ou pelo barramento conforme `INSTR_ON_BUS` e `DATA_ON_BUS`, e todo o resto vai pelo barramento. A região só escolhe a cache.

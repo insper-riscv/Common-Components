@@ -78,27 +78,34 @@ package config_pkg is
 
     -- Extensões de memória
 
+    -- extensions:begin memory
     -- Acesso desalinhado à memória principal atendido em hardware (Zicclsm).
     constant ISA_ZICCLSM  : boolean := true;
     -- Extensão Zifencei (fence.i) presente.
     constant ISA_ZIFENCEI : boolean := false;
+    -- extensions:end memory
 
     -- Extensões do conjunto de instruções I
 
+    -- extensions:begin base
     -- Extensão Zimop (mop.r.n e mop.rr.n) presente.
     constant ISA_ZIMOP         : boolean := false;
     -- Extensão Zicond (czero.eqz e czero.nez) presente.
     constant ISA_ZICOND        : boolean := false;
+    -- extensions:end base
 
     -- Extensões MISA
 
+    -- extensions:begin misa
     -- Extensão Zmmul (multiplicação) presente; obrigatória quando há M, que a contém.
     constant ISA_ZMMUL         : boolean := false;
     -- Extensão M (multiplicação e divisão) presente; exige ISA_ZMMUL.
     constant ISA_M             : boolean := false;
+    -- extensions:end misa
 
     -- Extensões de controle e status
 
+    -- extensions:begin control
     -- Extensão Zicsr e tratamento de exceções do modo máquina presentes.
     constant ISA_ZICSR          : boolean := false;
     -- Interrupções de máquina presentes (mip e mie); exige ISA_ZICSR.
@@ -111,13 +118,16 @@ package config_pkg is
     constant ISA_ZIHPM          : boolean := false;
     -- Extensão Sscofpmf (estouro de contador de eventos) presente; exige ISA_ZIHPM e PRIV_M_INTERRUPTS.
     constant ISA_SSCOFPMF       : boolean := false;
+    -- extensions:end control
 
     -- Extensões Hint
 
+    -- extensions:begin hint
     -- Extensão Zihintntl (dicas ntl.*) presente.
     constant ISA_ZIHINTNTL     : boolean := false;
     -- Extensão Zihintpause (dica pause) presente.
     constant ISA_ZIHINTPAUSE   : boolean := false;
+    -- extensions:end hint
 
     -- Constantes derivadas de dependências entre extensões
 
@@ -269,6 +279,7 @@ package body config_pkg is
         add_if(not RV64, "rv32");
         add_if(RVE, "e");
         add_if(not RVE, "i");
+        -- extensions:begin isa_string
         add_if(ISA_M, "m");
         add_if(ISA_ZICCLSM, "_zicclsm");
         add_if(ISA_ZICNTR, "_zicntr");
@@ -281,6 +292,7 @@ package body config_pkg is
         add_if(ISA_ZIMOP, "_zimop");
         add_if(ISA_ZMMUL and not ISA_M, "_zmmul");
         add_if(ISA_SSCOFPMF, "_sscofpmf");
+        -- extensions:end isa_string
         return text(1 to count);
 
     end function isa_string;
@@ -294,6 +306,7 @@ package body config_pkg is
 
     begin
 
+        -- extensions:begin rules
         assert not ISA_M or ISA_ZMMUL
             report "M exige Zmmul"
             severity failure;
@@ -309,6 +322,7 @@ package body config_pkg is
         assert not PRIV_ACCESS_FAULTS or ISA_ZICSR
             report "Falhas de acesso exigem Zicsr"
             severity failure;
+        -- extensions:end rules
         assert ADDR_BITS >= 16 and ADDR_BITS <= 64
             report "ADDR_BITS fora de 16..64"
             severity failure;
