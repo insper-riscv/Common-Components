@@ -46,7 +46,7 @@ module props (input clk);
     assert (addr_bits == AB);
     // 3. O endereço físico não passa de XLEN bits.
     assert (AB <= xlen);
-    // 4. O mapa é crescente e cabe em 2**ADDR_BITS: BOOT_MEMORY, FLASH e RAM, nessa ordem e sem vazio.
+    // 4. O mapa é crescente e cabe em 2**ADDR_BITS: BOOT_MEMORY, instruções e dados, nessa ordem e sem vazio.
     assert (boot_end <= flash_base && flash_base < flash_end);
     assert (flash_end <= ram_base && ram_base < ram_end);
     assert (ram_end <= {1'b1, {AB{1'b0}}});

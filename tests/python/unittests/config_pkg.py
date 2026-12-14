@@ -48,9 +48,13 @@ INVALID = (
     ("ADDR_BITS", "65", "ADDR_BITS fora de 16..64"),
     ("BOOT_MEMORY_BITS", "32", "BOOT_MEMORY_BITS deve ser menor"),
     ("FLASH_BASE", 'x"00000800"', "deve comecar depois da BOOT_MEMORY"),
-    ("FLASH_END", 'x"00001000"', "A FLASH deve ter tamanho positivo"),
-    ("FLASH_END", 'x"00009000"', "deve terminar antes da RAM"),
-    ("RAM_END", 'x"00008000"', "A RAM deve ter tamanho positivo"),
+    (
+        "FLASH_END",
+        'x"00001000"',
+        "A memoria de instruções deve ter tamanho positivo",
+    ),
+    ("FLASH_END", 'x"00009000"', "deve terminar antes da memoria de dados"),
+    ("RAM_END", 'x"00008000"', "A memoria de dados deve ter tamanho positivo"),
     ("MEM_L1I", "true", "exige FLASH_ON_BUS"),
     ("MEM_L1D", "true", "exige RAM_ON_BUS"),
 )

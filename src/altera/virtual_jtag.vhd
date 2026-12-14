@@ -3,7 +3,7 @@
 -- IR por generic
 --
 -- Única instância do megafunction sld_virtual_jtag do projeto: os invólucros de
--- FLASH, JTAG UART, display e SDRAM instanciam esta entidade em vez de repetir o
+-- A memória de instruções, a JTAG UART, o display e a SDRAM instanciam esta entidade em vez de repetir o
 -- generic map e o mapa de portas da Intel. Exclusiva da FPGA (precisa da
 -- biblioteca altera_mf), então não é analisada pelo GHDL da imagem de
 -- ferramentas; nas simulações o testbench faz o papel desta entidade e dirige o

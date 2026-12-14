@@ -73,12 +73,12 @@ The package does not switch on a required extension by itself. Whoever writes it
 
 ### 2.4. Memory system
 
-An access to a region follows the region itself: the `BOOT_MEMORY` is always direct, the FLASH and the RAM are direct or on the bus according to `FLASH_ON_BUS` and `RAM_ON_BUS`, and everything else goes on the bus. The region only selects the cache.
+An access to a region follows the region itself: the `BOOT_MEMORY` is always direct, the instruction memory and the data memory are direct or on the bus according to `FLASH_ON_BUS` and `RAM_ON_BUS`, and everything else goes on the bus. The region only selects the cache.
 
 | Constant | Type | Default | Meaning | Requires |
 | :--- | :--- | :--- | :--- | :--- |
-| `FLASH_ON_BUS` | `boolean` | `false` | The FLASH is reached through the bus (true) or through the direct port of the core (false) | |
-| `RAM_ON_BUS` | `boolean` | `false` | The RAM is reached through the bus (true) or through the direct port of the core (false) | |
+| `FLASH_ON_BUS` | `boolean` | `false` | The instruction memory is reached through the bus (true) or through the direct port of the core (false) | |
+| `RAM_ON_BUS` | `boolean` | `false` | The data memory is reached through the bus (true) or through the direct port of the core (false) | |
 | `MEM_L1I` | `boolean` | `false` | Instruction cache | `FLASH_ON_BUS` |
 | `MEM_L1D` | `boolean` | `false` | Data cache | `RAM_ON_BUS` |
 | `I_CACHE_WINDOW_BITS` | `natural` | 12 | Width in bits of the address window of the instruction cache (12 = 4 KiB) | |
@@ -93,10 +93,10 @@ Addresses are `map_addr_st`, in bytes. The map is increasing and fits in the spa
 | `BOOT_MEMORY_BITS` | `natural` | 12 | The `BOOT_MEMORY` occupies $[0, 2^{BOOT\_MEMORY\_BITS})$ |
 | `BOOT_MEMORY_BASE` | `map_addr_st` | `0` | Base of the `BOOT_MEMORY`, always address 0 |
 | `BOOT_MEMORY_END` | `map_addr_st` | `0x1000` | Exclusive end of the `BOOT_MEMORY`, $2^{BOOT\_MEMORY\_BITS}$ |
-| `FLASH_BASE` | `map_addr_st` | `0x1000` | Base of the FLASH, right after the `BOOT_MEMORY` |
-| `FLASH_END` | `map_addr_st` | `0x8000` | Exclusive end of the FLASH |
-| `RAM_BASE` | `map_addr_st` | `0x8000` | Base of the RAM |
-| `RAM_END` | `map_addr_st` | `0x40000000` | Exclusive end of the RAM |
+| `FLASH_BASE` | `map_addr_st` | `0x1000` | Base of the instruction memory, right after the `BOOT_MEMORY` |
+| `FLASH_END` | `map_addr_st` | `0x8000` | Exclusive end of the instruction memory |
+| `RAM_BASE` | `map_addr_st` | `0x8000` | Base of the data memory |
+| `RAM_END` | `map_addr_st` | `0x40000000` | Exclusive end of the data memory |
 
 ### 2.6. Composite constants
 
@@ -155,10 +155,10 @@ Conditions that `check_isa` requires.
 | $BOOT\_MEMORY\_BITS < ADDR\_BITS$ | `BOOT_MEMORY_BITS deve ser menor que ADDR_BITS` |
 | $BOOT\_MEMORY\_BASE = 0$ | `A BOOT_MEMORY deve comecar no endereco 0` |
 | $BOOT\_MEMORY\_END \le FLASH\_BASE$ | `A memoria de instruções deve comecar depois da BOOT_MEMORY` |
-| $FLASH\_BASE < FLASH\_END$ | `A FLASH deve ter tamanho positivo` |
-| $FLASH\_END \le RAM\_BASE$ | `A memoria de instruções deve terminar antes da RAM` |
-| $RAM\_BASE < RAM\_END$ | `A RAM deve ter tamanho positivo` |
-| $RAM\_END \le 2^{ADDR\_BITS}$ | `A RAM deve caber no espaço de endereços fisico` |
+| $FLASH\_BASE < FLASH\_END$ | `A memoria de instruções deve ter tamanho positivo` |
+| $FLASH\_END \le RAM\_BASE$ | `A memoria de instruções deve terminar antes da memoria de dados` |
+| $RAM\_BASE < RAM\_END$ | `A memoria de dados deve ter tamanho positivo` |
+| $RAM\_END \le 2^{ADDR\_BITS}$ | `A memoria de dados deve caber no espaço de endereços fisico` |
 | `MEM_L1I` implies `FLASH_ON_BUS` | `Cache de instruções exige FLASH_ON_BUS` |
 | `MEM_L1D` implies `RAM_ON_BUS` | `Cache de dados exige RAM_ON_BUS` |
 
