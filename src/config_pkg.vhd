@@ -8,8 +8,9 @@
 -- de memória em bytes. Todo módulo lê estas constantes e usa generate sobre
 -- elas; extensão desligada não gera lógica.
 --
--- Os nomes anteriores (IS_64, IS_E e HAS_*) continuam declarados como alias
--- dos atuais, para os módulos que ainda os leem.
+-- Os nomes anteriores (IS_64, IS_E, HAS_* e, nas regiões de instruções e de
+-- dados, FLASH_* e RAM_*) continuam declarados como alias dos atuais, para os
+-- módulos que ainda os leem.
 --
 -- Este arquivo traz os valores padrão (RV32I_Zicclsm, endereço de 32 bits, sem
 -- periféricos), que os testes dos módulos usam. O topo de uma plataforma e
@@ -66,13 +67,13 @@ package config_pkg is
 
     -- Ajuste do sistema de memória
 
-    -- Existe cache de instruções (L1I); exige FLASH_ON_BUS.
+    -- Existe cache de instruções (L1I); exige INSTR_ON_BUS.
     constant MEM_L1I      : boolean := false;
     -- A memória de instruções é alcançada pelo barramento (verdadeiro) ou pela porta direta do núcleo (falso).
-    constant FLASH_ON_BUS : boolean := false;
+    constant INSTR_ON_BUS : boolean := false;
     -- A memória de dados é alcançada pelo barramento (verdadeiro) ou pela porta direta do núcleo (falso).
-    constant RAM_ON_BUS   : boolean := false;
-    -- Existe cache de dados (L1D); exige RAM_ON_BUS.
+    constant DATA_ON_BUS  : boolean := false;
+    -- Existe cache de dados (L1D); exige DATA_ON_BUS.
     constant MEM_L1D      : boolean := false;
 
     -- Extensões de memória
@@ -185,18 +186,33 @@ package config_pkg is
     -- Largura em bits da janela de endereços da cache de instruções, se cache estiver habilitada (12 = 4 KiB).
     constant I_CACHE_WINDOW_BITS : natural    := 12;
     -- Base da memória de instruções em bytes, logo depois da BOOT_MEMORY.
-    constant FLASH_BASE          : map_addr_st := resize(unsigned'(x"00001000"), ADDR_BITS + 1);
+    constant INSTR_BASE          : map_addr_st := resize(unsigned'(x"00001000"), ADDR_BITS + 1);
     -- Fim exclusivo da memória de instruções em bytes.
-    constant FLASH_END           : map_addr_st := resize(unsigned'(x"00008000"), ADDR_BITS + 1);
+    constant INSTR_END           : map_addr_st := resize(unsigned'(x"00008000"), ADDR_BITS + 1);
 
     -- Configurações da memória de dados
 
     -- Largura em bits da janela de endereços da cache de dados, se cache estiver habilitada (12 = 4 KiB).
     constant D_CACHE_WINDOW_BITS : natural    := 12;
     -- Base da memória de dados em bytes.
-    constant RAM_BASE            : map_addr_st := resize(unsigned'(x"00008000"), ADDR_BITS + 1);
+    constant DATA_BASE           : map_addr_st := resize(unsigned'(x"00008000"), ADDR_BITS + 1);
     -- Fim exclusivo da memória de dados em bytes.
-    constant RAM_END             : map_addr_st := resize(unsigned'(x"40000000"), ADDR_BITS + 1);
+    constant DATA_END            : map_addr_st := resize(unsigned'(x"40000000"), ADDR_BITS + 1);
+
+    -- Nomes anteriores das regiões de instruções e de dados, alias como os demais.
+
+    -- Nome anterior de INSTR_ON_BUS.
+    alias FLASH_ON_BUS : boolean is INSTR_ON_BUS;
+    -- Nome anterior de DATA_ON_BUS.
+    alias RAM_ON_BUS   : boolean is DATA_ON_BUS;
+    -- Nome anterior de INSTR_BASE.
+    alias FLASH_BASE   : map_addr_st is INSTR_BASE;
+    -- Nome anterior de INSTR_END.
+    alias FLASH_END    : map_addr_st is INSTR_END;
+    -- Nome anterior de DATA_BASE.
+    alias RAM_BASE     : map_addr_st is DATA_BASE;
+    -- Nome anterior de DATA_END.
+    alias RAM_END      : map_addr_st is DATA_END;
 
     -- Devolve o nome da ISA configurada, como rv32im_zicclsm, na ordem canônica das extensões.
     function isa_string return string;
@@ -305,26 +321,26 @@ package body config_pkg is
         assert BOOT_MEMORY_BASE = 0
             report "A BOOT_MEMORY deve comecar no endereco 0"
             severity failure;
-        assert BOOT_MEMORY_END <= FLASH_BASE
+        assert BOOT_MEMORY_END <= INSTR_BASE
             report "A memoria de instruções deve comecar depois da BOOT_MEMORY"
             severity failure;
-        assert FLASH_BASE < FLASH_END
+        assert INSTR_BASE < INSTR_END
             report "A memoria de instruções deve ter tamanho positivo"
             severity failure;
-        assert FLASH_END <= RAM_BASE
+        assert INSTR_END <= DATA_BASE
             report "A memoria de instruções deve terminar antes da memoria de dados"
             severity failure;
-        assert RAM_BASE < RAM_END
+        assert DATA_BASE < DATA_END
             report "A memoria de dados deve ter tamanho positivo"
             severity failure;
-        assert RAM_END <= SPACE_END
+        assert DATA_END <= SPACE_END
             report "A memoria de dados deve caber no espaço de endereços fisico"
             severity failure;
-        assert not MEM_L1I or FLASH_ON_BUS
-            report "Cache de instruções exige FLASH_ON_BUS"
+        assert not MEM_L1I or INSTR_ON_BUS
+            report "Cache de instruções exige INSTR_ON_BUS"
             severity failure;
-        assert not MEM_L1D or RAM_ON_BUS
-            report "Cache de dados exige RAM_ON_BUS"
+        assert not MEM_L1D or DATA_ON_BUS
+            report "Cache de dados exige DATA_ON_BUS"
             severity failure;
         return true;
 

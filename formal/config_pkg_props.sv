@@ -19,16 +19,16 @@ module props (input clk);
 
   wire [7:0] xlen, reg_bits, num_regs, addr_bits, word_len, reg_len, addr_len, map_len;
   wire rv64, rve, has_multiplication, cap_counters, has_sscof, isa_ok;
-  wire mem_l1i, flash_on_bus, ram_on_bus, mem_l1d;
-  wire [AB:0] boot_end, flash_base, flash_end, ram_base, ram_end;
+  wire mem_l1i, instr_on_bus, data_on_bus, mem_l1d;
+  wire [AB:0] boot_end, instr_base, instr_end, data_base, data_end;
   wire [127:0] isa;
 
   config_pkg_tb dut (.o_xlen(xlen), .o_reg_bits(reg_bits), .o_num_regs(num_regs), .o_addr_bits(addr_bits),
     .o_word_len(word_len), .o_reg_len(reg_len), .o_addr_len(addr_len), .o_map_len(map_len),
     .o_rv64(rv64), .o_rve(rve), .o_has_multiplication(has_multiplication), .o_cap_counters(cap_counters),
-    .o_has_sscof(has_sscof), .o_isa_ok(isa_ok), .o_mem_l1i(mem_l1i), .o_flash_on_bus(flash_on_bus),
-    .o_ram_on_bus(ram_on_bus), .o_mem_l1d(mem_l1d), .o_boot_end(boot_end), .o_flash_base(flash_base), .o_flash_end(flash_end),
-    .o_ram_base(ram_base), .o_ram_end(ram_end),
+    .o_has_sscof(has_sscof), .o_isa_ok(isa_ok), .o_mem_l1i(mem_l1i), .o_instr_on_bus(instr_on_bus),
+    .o_data_on_bus(data_on_bus), .o_mem_l1d(mem_l1d), .o_boot_end(boot_end), .o_instr_base(instr_base), .o_instr_end(instr_end),
+    .o_data_base(data_base), .o_data_end(data_end),
     .o_isa(isa));
 
   always @(posedge clk) begin
@@ -47,16 +47,16 @@ module props (input clk);
     // 3. O endereço físico não passa de XLEN bits.
     assert (AB <= xlen);
     // 4. O mapa é crescente e cabe em 2**ADDR_BITS: BOOT_MEMORY, instruções e dados, nessa ordem e sem vazio.
-    assert (boot_end <= flash_base && flash_base < flash_end);
-    assert (flash_end <= ram_base && ram_base < ram_end);
-    assert (ram_end <= {1'b1, {AB{1'b0}}});
+    assert (boot_end <= instr_base && instr_base < instr_end);
+    assert (instr_end <= data_base && data_base < data_end);
+    assert (data_end <= {1'b1, {AB{1'b0}}});
     // 5. O check_isa aceitou, e o nome da ISA começa com a base.
     assert (isa_ok);
     assert (isa[127:96] == (`RV64 ? "rv64" : "rv32"));
     // 6. No padrão não há multiplicação, caches nem barramento, e a regra estrita de cache vale.
     assert (!has_multiplication);
     assert (!cap_counters && !has_sscof);
-    assert (!mem_l1i || flash_on_bus);
-    assert (!mem_l1d || ram_on_bus);
+    assert (!mem_l1i || instr_on_bus);
+    assert (!mem_l1d || data_on_bus);
   end
 endmodule

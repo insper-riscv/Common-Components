@@ -47,16 +47,20 @@ INVALID = (
     ("ADDR_BITS", "8", "ADDR_BITS fora de 16..64"),
     ("ADDR_BITS", "65", "ADDR_BITS fora de 16..64"),
     ("BOOT_MEMORY_BITS", "32", "BOOT_MEMORY_BITS deve ser menor"),
-    ("FLASH_BASE", 'x"00000800"', "deve comecar depois da BOOT_MEMORY"),
+    ("INSTR_BASE", 'x"00000800"', "deve comecar depois da BOOT_MEMORY"),
     (
-        "FLASH_END",
+        "INSTR_END",
         'x"00001000"',
         "A memoria de instruções deve ter tamanho positivo",
     ),
-    ("FLASH_END", 'x"00009000"', "deve terminar antes da memoria de dados"),
-    ("RAM_END", 'x"00008000"', "A memoria de dados deve ter tamanho positivo"),
-    ("MEM_L1I", "true", "exige FLASH_ON_BUS"),
-    ("MEM_L1D", "true", "exige RAM_ON_BUS"),
+    ("INSTR_END", 'x"00009000"', "deve terminar antes da memoria de dados"),
+    (
+        "DATA_END",
+        'x"00008000"',
+        "A memoria de dados deve ter tamanho positivo",
+    ),
+    ("MEM_L1I", "true", "exige INSTR_ON_BUS"),
+    ("MEM_L1D", "true", "exige DATA_ON_BUS"),
 )
 
 # Todas as chaves booleanas, ligadas juntas numa configuração válida.
@@ -64,8 +68,8 @@ SWITCHES = (
     "RV64",
     "RVE",
     "MEM_L1I",
-    "FLASH_ON_BUS",
-    "RAM_ON_BUS",
+    "INSTR_ON_BUS",
+    "DATA_ON_BUS",
     "MEM_L1D",
     "ISA_ZICCLSM",
     "ISA_ZIFENCEI",
@@ -153,10 +157,10 @@ async def test_default_composites_and_map(dut: Dut) -> None:
     check_equal(int(dut.o_has_sscof.value), 0)
     expected = {
         "boot_end": 0x1000,
-        "flash_base": 0x1000,
-        "flash_end": 0x8000,
-        "ram_base": 0x8000,
-        "ram_end": 0x40000000,
+        "instr_base": 0x1000,
+        "instr_end": 0x8000,
+        "data_base": 0x8000,
+        "data_end": 0x40000000,
     }
     for name, value in expected.items():
         check_equal(int(getattr(dut, f"o_{name}").value), value, name)
@@ -213,15 +217,15 @@ async def test_cache_rules_accept_buses(dut: Dut) -> None:
     """Cheque que cada cache elabora com sua memória no barramento."""
     del dut
     for overrides in (
-        (("MEM_L1I", "true"), ("FLASH_ON_BUS", "true")),
-        (("MEM_L1D", "true"), ("RAM_ON_BUS", "true")),
+        (("MEM_L1I", "true"), ("INSTR_ON_BUS", "true")),
+        (("MEM_L1D", "true"), ("DATA_ON_BUS", "true")),
         (
             ("MEM_L1I", "true"),
-            ("FLASH_ON_BUS", "true"),
+            ("INSTR_ON_BUS", "true"),
             ("MEM_L1D", "true"),
-            ("RAM_ON_BUS", "true"),
+            ("DATA_ON_BUS", "true"),
         ),
-        (("FLASH_ON_BUS", "true"), ("RAM_ON_BUS", "true")),
+        (("INSTR_ON_BUS", "true"), ("DATA_ON_BUS", "true")),
     ):
         status, output = _elaborate(overrides)
         check_equal(status, 0, output)

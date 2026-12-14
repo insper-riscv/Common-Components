@@ -18,7 +18,7 @@ The following prefixes mark what a constant switches on.
 | `MEM_` | Memory system |
 | `CAP_` | Value derived from other constants, which nobody chooses |
 
-The widths (`ADDR_BITS`, `XLEN`, `REG_BITS` and `NUM_REGS`), `FLASH_ON_BUS`, `RAM_ON_BUS`, the memory map and the composite constants `HAS_MULTIPLICATION` and `HAS_SSCOF` carry none of these prefixes.
+The widths (`ADDR_BITS`, `XLEN`, `REG_BITS` and `NUM_REGS`), `INSTR_ON_BUS`, `DATA_ON_BUS`, the memory map and the composite constants `HAS_MULTIPLICATION` and `HAS_SSCOF` carry none of these prefixes.
 
 ## 2. Parameters
 
@@ -73,14 +73,14 @@ The package does not switch on a required extension by itself. Whoever writes it
 
 ### 2.4. Memory system
 
-An access to a region follows the region itself: the `BOOT_MEMORY` is always direct, the instruction memory and the data memory are direct or on the bus according to `FLASH_ON_BUS` and `RAM_ON_BUS`, and everything else goes on the bus. The region only selects the cache.
+An access to a region follows the region itself: the `BOOT_MEMORY` is always direct, the instruction memory and the data memory are direct or on the bus according to `INSTR_ON_BUS` and `DATA_ON_BUS`, and everything else goes on the bus. The region only selects the cache.
 
 | Constant | Type | Default | Meaning | Requires |
 | :--- | :--- | :--- | :--- | :--- |
-| `FLASH_ON_BUS` | `boolean` | `false` | The instruction memory is reached through the bus (true) or through the direct port of the core (false) | |
-| `RAM_ON_BUS` | `boolean` | `false` | The data memory is reached through the bus (true) or through the direct port of the core (false) | |
-| `MEM_L1I` | `boolean` | `false` | Instruction cache | `FLASH_ON_BUS` |
-| `MEM_L1D` | `boolean` | `false` | Data cache | `RAM_ON_BUS` |
+| `INSTR_ON_BUS` | `boolean` | `false` | The instruction memory is reached through the bus (true) or through the direct port of the core (false) | |
+| `DATA_ON_BUS` | `boolean` | `false` | The data memory is reached through the bus (true) or through the direct port of the core (false) | |
+| `MEM_L1I` | `boolean` | `false` | Instruction cache | `INSTR_ON_BUS` |
+| `MEM_L1D` | `boolean` | `false` | Data cache | `DATA_ON_BUS` |
 | `I_CACHE_WINDOW_BITS` | `natural` | 12 | Width in bits of the address window of the instruction cache (12 = 4 KiB) | |
 | `D_CACHE_WINDOW_BITS` | `natural` | 12 | Width in bits of the address window of the data cache (12 = 4 KiB) | |
 
@@ -93,10 +93,10 @@ Addresses are `map_addr_st`, in bytes. The map is increasing and fits in the spa
 | `BOOT_MEMORY_BITS` | `natural` | 12 | The `BOOT_MEMORY` occupies $[0, 2^{BOOT\_MEMORY\_BITS})$ |
 | `BOOT_MEMORY_BASE` | `map_addr_st` | `0` | Base of the `BOOT_MEMORY`, always address 0 |
 | `BOOT_MEMORY_END` | `map_addr_st` | `0x1000` | Exclusive end of the `BOOT_MEMORY`, $2^{BOOT\_MEMORY\_BITS}$ |
-| `FLASH_BASE` | `map_addr_st` | `0x1000` | Base of the instruction memory, right after the `BOOT_MEMORY` |
-| `FLASH_END` | `map_addr_st` | `0x8000` | Exclusive end of the instruction memory |
-| `RAM_BASE` | `map_addr_st` | `0x8000` | Base of the data memory |
-| `RAM_END` | `map_addr_st` | `0x40000000` | Exclusive end of the data memory |
+| `INSTR_BASE` | `map_addr_st` | `0x1000` | Base of the instruction memory, right after the `BOOT_MEMORY` |
+| `INSTR_END` | `map_addr_st` | `0x8000` | Exclusive end of the instruction memory |
+| `DATA_BASE` | `map_addr_st` | `0x8000` | Base of the data memory |
+| `DATA_END` | `map_addr_st` | `0x40000000` | Exclusive end of the data memory |
 
 ### 2.6. Composite constants
 
@@ -131,6 +131,12 @@ The package declares a second name for some of the constants, as a VHDL `alias`.
 | `HAS_ICACHE` | `MEM_L1I` |
 | `HAS_DCACHE` | `MEM_L1D` |
 | `HAS_ANY_COUNTER` | `CAP_COUNTERS` |
+| `FLASH_ON_BUS` | `INSTR_ON_BUS` |
+| `RAM_ON_BUS` | `DATA_ON_BUS` |
+| `FLASH_BASE` | `INSTR_BASE` |
+| `FLASH_END` | `INSTR_END` |
+| `RAM_BASE` | `DATA_BASE` |
+| `RAM_END` | `DATA_END` |
 
 ## 3. Functions
 
@@ -154,13 +160,13 @@ Conditions that `check_isa` requires.
 | $ADDR\_BITS \le XLEN$ | `ADDR_BITS maior que XLEN` |
 | $BOOT\_MEMORY\_BITS < ADDR\_BITS$ | `BOOT_MEMORY_BITS deve ser menor que ADDR_BITS` |
 | $BOOT\_MEMORY\_BASE = 0$ | `A BOOT_MEMORY deve comecar no endereco 0` |
-| $BOOT\_MEMORY\_END \le FLASH\_BASE$ | `A memoria de instruções deve comecar depois da BOOT_MEMORY` |
-| $FLASH\_BASE < FLASH\_END$ | `A memoria de instruções deve ter tamanho positivo` |
-| $FLASH\_END \le RAM\_BASE$ | `A memoria de instruções deve terminar antes da memoria de dados` |
-| $RAM\_BASE < RAM\_END$ | `A memoria de dados deve ter tamanho positivo` |
-| $RAM\_END \le 2^{ADDR\_BITS}$ | `A memoria de dados deve caber no espaço de endereços fisico` |
-| `MEM_L1I` implies `FLASH_ON_BUS` | `Cache de instruções exige FLASH_ON_BUS` |
-| `MEM_L1D` implies `RAM_ON_BUS` | `Cache de dados exige RAM_ON_BUS` |
+| $BOOT\_MEMORY\_END \le INSTR\_BASE$ | `A memoria de instruções deve comecar depois da BOOT_MEMORY` |
+| $INSTR\_BASE < INSTR\_END$ | `A memoria de instruções deve ter tamanho positivo` |
+| $INSTR\_END \le DATA\_BASE$ | `A memoria de instruções deve terminar antes da memoria de dados` |
+| $DATA\_BASE < DATA\_END$ | `A memoria de dados deve ter tamanho positivo` |
+| $DATA\_END \le 2^{ADDR\_BITS}$ | `A memoria de dados deve caber no espaço de endereços fisico` |
+| `MEM_L1I` implies `INSTR_ON_BUS` | `Cache de instruções exige INSTR_ON_BUS` |
+| `MEM_L1D` implies `DATA_ON_BUS` | `Cache de dados exige DATA_ON_BUS` |
 
 ## 4. Verification
 
