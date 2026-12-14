@@ -702,7 +702,7 @@ INVALID_CONFIGS: tuple[tuple[str, str, str, tuple[Edit, ...]], ...] = (
     ),
     (
         "ram_empty",
-        "invalid: a RAM that ends where it begins is rejected by check_isa",
+        "invalid: an empty data memory is rejected by check_isa",
         "bad_ram",
         (
             (

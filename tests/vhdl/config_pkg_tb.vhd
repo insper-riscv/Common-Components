@@ -49,21 +49,21 @@ entity config_pkg_tb is
         o_isa_ok          : out   std_logic;
         -- Vale '1' quando há cache de instruções.
         o_mem_l1i         : out   std_logic;
-        -- Vale '1' quando a FLASH é alcançada pelo barramento.
+        -- Vale '1' quando a memória de instruções é alcançada pelo barramento.
         o_flash_on_bus    : out   std_logic;
-        -- Vale '1' quando a RAM é alcançada pelo barramento.
+        -- Vale '1' quando a memória de dados é alcançada pelo barramento.
         o_ram_on_bus      : out   std_logic;
         -- Vale '1' quando há cache de dados.
         o_mem_l1d         : out   std_logic;
         -- Fim exclusivo da BOOT_MEMORY em bytes.
         o_boot_end        : out   std_logic_vector(ADDR_BITS downto 0);
-        -- Base da FLASH em bytes.
+        -- Base da memória de instruções em bytes.
         o_flash_base      : out   std_logic_vector(ADDR_BITS downto 0);
-        -- Fim exclusivo da FLASH em bytes.
+        -- Fim exclusivo da memória de instruções em bytes.
         o_flash_end       : out   std_logic_vector(ADDR_BITS downto 0);
-        -- Base da RAM em bytes.
+        -- Base da memória de dados em bytes.
         o_ram_base        : out   std_logic_vector(ADDR_BITS downto 0);
-        -- Fim exclusivo da RAM em bytes.
+        -- Fim exclusivo da memória de dados em bytes.
         o_ram_end         : out   std_logic_vector(ADDR_BITS downto 0);
         -- Nome da ISA (isa_string) nos 16 primeiros caracteres, ASCII, completado com espaços.
         o_isa             : out   std_logic_vector(127 downto 0)

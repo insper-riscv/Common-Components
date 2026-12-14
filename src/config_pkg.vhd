@@ -68,9 +68,9 @@ package config_pkg is
 
     -- Existe cache de instruções (L1I); exige FLASH_ON_BUS.
     constant MEM_L1I      : boolean := false;
-    -- A FLASH é alcançada pelo barramento (verdadeiro) ou pela porta direta do núcleo (falso).
+    -- A memória de instruções é alcançada pelo barramento (verdadeiro) ou pela porta direta do núcleo (falso).
     constant FLASH_ON_BUS : boolean := false;
-    -- A RAM é alcançada pelo barramento (verdadeiro) ou pela porta direta do núcleo (falso).
+    -- A memória de dados é alcançada pelo barramento (verdadeiro) ou pela porta direta do núcleo (falso).
     constant RAM_ON_BUS   : boolean := false;
     -- Existe cache de dados (L1D); exige RAM_ON_BUS.
     constant MEM_L1D      : boolean := false;
@@ -169,7 +169,7 @@ package config_pkg is
     -- Nome anterior de CAP_COUNTERS.
     alias HAS_ANY_COUNTER   : boolean is CAP_COUNTERS;
 
-    -- Configurações das memórias principais (BOOT, $I, FLASH, $D e RAM).
+    -- Configurações das memórias principais (BOOT, $I, instruções, $D e dados).
 
     -- Configurações da BOOT_MEMORY (memória de inicialização).
 
@@ -180,22 +180,22 @@ package config_pkg is
     -- Fim exclusivo da BOOT_MEMORY em bytes, 2**BOOT_MEMORY_BITS.
     constant BOOT_MEMORY_END   : map_addr_st := shift_left(to_unsigned(1, ADDR_BITS + 1), BOOT_MEMORY_BITS);
 
-    -- Configurações da FLASH (memória de instruções)
+    -- Configurações da memória de instruções
 
     -- Largura em bits da janela de endereços da cache de instruções, se cache estiver habilitada (12 = 4 KiB).
     constant I_CACHE_WINDOW_BITS : natural    := 12;
-    -- Base da FLASH em bytes, logo depois da BOOT_MEMORY.
+    -- Base da memória de instruções em bytes, logo depois da BOOT_MEMORY.
     constant FLASH_BASE          : map_addr_st := resize(unsigned'(x"00001000"), ADDR_BITS + 1);
-    -- Fim exclusivo da FLASH em bytes.
+    -- Fim exclusivo da memória de instruções em bytes.
     constant FLASH_END           : map_addr_st := resize(unsigned'(x"00008000"), ADDR_BITS + 1);
 
-    -- Configurações da RAM (memória de dados)
+    -- Configurações da memória de dados
 
     -- Largura em bits da janela de endereços da cache de dados, se cache estiver habilitada (12 = 4 KiB).
     constant D_CACHE_WINDOW_BITS : natural    := 12;
-    -- Base da RAM em bytes.
+    -- Base da memória de dados em bytes.
     constant RAM_BASE            : map_addr_st := resize(unsigned'(x"00008000"), ADDR_BITS + 1);
-    -- Fim exclusivo da RAM em bytes.
+    -- Fim exclusivo da memória de dados em bytes.
     constant RAM_END             : map_addr_st := resize(unsigned'(x"40000000"), ADDR_BITS + 1);
 
     -- Devolve o nome da ISA configurada, como rv32im_zicclsm, na ordem canônica das extensões.
@@ -309,16 +309,16 @@ package body config_pkg is
             report "A memoria de instruções deve comecar depois da BOOT_MEMORY"
             severity failure;
         assert FLASH_BASE < FLASH_END
-            report "A FLASH deve ter tamanho positivo"
+            report "A memoria de instruções deve ter tamanho positivo"
             severity failure;
         assert FLASH_END <= RAM_BASE
-            report "A memoria de instruções deve terminar antes da RAM"
+            report "A memoria de instruções deve terminar antes da memoria de dados"
             severity failure;
         assert RAM_BASE < RAM_END
-            report "A RAM deve ter tamanho positivo"
+            report "A memoria de dados deve ter tamanho positivo"
             severity failure;
         assert RAM_END <= SPACE_END
-            report "A RAM deve caber no espaço de endereços fisico"
+            report "A memoria de dados deve caber no espaço de endereços fisico"
             severity failure;
         assert not MEM_L1I or FLASH_ON_BUS
             report "Cache de instruções exige FLASH_ON_BUS"
