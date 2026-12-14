@@ -39,8 +39,6 @@ package config_pkg is
     constant RV64      : boolean := false;
     -- Base E (16 registradores) quando verdadeiro, base I (32) quando falso.
     constant RVE : boolean := false;
-    -- Largura do endereço físico em bits, até XLEN (o núcleo não tem MMU). Não há mínimo fixo: basta o mapa de memória caber.
-    constant ADDR_BITS : natural := 32;
     -- Perfil RISC-V que a configuração cumpre, como RVI20U32; vazio quando nenhum é declarado.
     constant ISA_PROFILE : string := "";
 
@@ -52,6 +50,9 @@ package config_pkg is
     constant REG_BITS : natural := pick(RVE, 4, 5);
     -- Número de registradores de uso geral, 2 elevado a REG_BITS.
     constant NUM_REGS : natural := 2 ** REG_BITS;
+    -- Largura do endereço físico em bits, até XLEN, que é o valor padrão (o núcleo não tem MMU). Não há mínimo fixo:
+    -- basta o mapa de memória caber.
+    constant ADDR_BITS : natural := XLEN;
 
     -- Definições de tipos derivados da configuração base
 

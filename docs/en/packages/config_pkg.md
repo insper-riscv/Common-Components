@@ -30,7 +30,7 @@ Each parameter is a constant of the package. The value column shows the default 
 | :--- | :--- | :--- | :--- | :--- |
 | `RV64` | `boolean` | `false` | | 64-bit base (RV64) when true, 32-bit base (RV32) when false |
 | `RVE` | `boolean` | `false` | | E base, with 16 registers, when true; I base, with 32, when false |
-| `ADDR_BITS` | `natural` | 32 | what the map needs, up to `XLEN` | Width of the physical address, in bits |
+| `ADDR_BITS` | `natural` | `XLEN` | what the map needs, up to `XLEN` | Width of the physical address, in bits |
 | `XLEN` | `natural` | 32 | 32 or 64 | Width of the data word, the logical PC and the registers, derived from `RV64` |
 | `REG_BITS` | `natural` | 5 | 4 or 5 | Width of the register index, derived from `RVE` |
 | `NUM_REGS` | `natural` | 32 | 16 or 32 | Number of general-purpose registers, $2^{REG\_BITS}$ |

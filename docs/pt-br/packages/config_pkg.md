@@ -30,7 +30,7 @@ Cada parâmetro é uma constante do pacote. A coluna do valor traz o padrão des
 | :--- | :--- | :--- | :--- | :--- |
 | `RV64` | `boolean` | `false` | | Base de 64 bits (RV64) quando verdadeiro, de 32 bits (RV32) quando falso |
 | `RVE` | `boolean` | `false` | | Base E, com 16 registradores, quando verdadeiro; base I, com 32, quando falso |
-| `ADDR_BITS` | `natural` | 32 | o que o mapa precisa, até `XLEN` | Largura do endereço físico, em bits |
+| `ADDR_BITS` | `natural` | `XLEN` | o que o mapa precisa, até `XLEN` | Largura do endereço físico, em bits |
 | `XLEN` | `natural` | 32 | 32 ou 64 | Largura da palavra de dados, do PC lógico e dos registradores, derivada de `RV64` |
 | `REG_BITS` | `natural` | 5 | 4 ou 5 | Largura do índice de registrador, derivada de `RVE` |
 | `NUM_REGS` | `natural` | 32 | 16 ou 32 | Número de registradores de uso geral, $2^{REG\_BITS}$ |

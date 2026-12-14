@@ -692,13 +692,13 @@ INVALID_CONFIGS: tuple[tuple[str, str, str, tuple[Edit, ...]], ...] = (
         "addr40_rv32",
         "invalid: a 40-bit address without RV64 is rejected by check_isa",
         "bad_addr40",
-        (const_edit("constant ADDR_BITS", "natural", "32", "40"),),
+        (const_edit("constant ADDR_BITS", "natural", "XLEN", "40"),),
     ),
     (
         "addr8",
         "invalid: an 8-bit address does not hold the default map",
         "bad_addr8",
-        (const_edit("constant ADDR_BITS", "natural", "32", "8"),),
+        (const_edit("constant ADDR_BITS", "natural", "XLEN", "8"),),
     ),
     (
         "data_empty",
@@ -729,7 +729,7 @@ def map_edit(name: str, old: str, new: str) -> Edit:
 
 # Mapa compacto em um espaço de endereços de 14 bits.
 COMPACT_EDITS = (
-    const_edit("constant ADDR_BITS", "natural", "32", "14"),
+    const_edit("constant ADDR_BITS", "natural", "XLEN", "14"),
     (r"(BOOT_MEMORY_BITS\s*: natural\s*:= )12;", r"\g<1>10;"),
     map_edit("INSTR_BASE", "00001000", "0400"),
     map_edit("INSTR_END", "00008000", "1000"),
@@ -779,7 +779,7 @@ def prove_config_pkg(formal: Formal) -> Path:
         "rv64_addr40",
         (
             const_edit("constant RV64", "boolean", "false", "true"),
-            const_edit("constant ADDR_BITS", "natural", "32", "40"),
+            const_edit("constant ADDR_BITS", "natural", "XLEN", "40"),
         ),
     )
     formal.netlist(
