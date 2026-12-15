@@ -8,10 +8,6 @@
 -- de memória em bytes. Todo módulo lê estas constantes e usa generate sobre
 -- elas; extensão desligada não gera lógica.
 --
--- Os nomes anteriores (IS_64, IS_E, HAS_* e, nas regiões de instruções e de
--- dados, FLASH_* e RAM_*) continuam declarados como alias dos atuais, para os
--- módulos que ainda os leem.
---
 -- Este arquivo traz os valores padrão (RV32I_Zicclsm, endereço de 32 bits, sem
 -- periféricos), que os testes dos módulos usam. O topo de uma plataforma e
 -- as provas formais trocam este arquivo, na lista de fontes, por uma versão
@@ -134,54 +130,8 @@ package config_pkg is
 
     -- Constantes derivadas de dependências entre extensões
 
-    -- Multiplicação presente, por M ou por Zmmul.
-    constant HAS_MULTIPLICATION : boolean := ISA_M or ISA_ZMMUL;
     -- Algum contador de hardware presente, Zicntr ou Zihpm.
     constant CAP_COUNTERS       : boolean := ISA_ZICNTR or ISA_ZIHPM;
-    -- Interrupção de estouro de contador (Sscofpmf) ativa, o que exige Zihpm e interrupções.
-    constant HAS_SSCOF          : boolean := ISA_SSCOFPMF and ISA_ZIHPM and PRIV_M_INTERRUPTS;
-
-    -- Nomes anteriores. São alias, e não constantes, para que cada chave tenha um só valor: um script
-    -- que troque o valor pelo nome anterior falha em vez de deixar os dois nomes divergentes.
-
-    -- Nome anterior de RV64.
-    alias IS_64             : boolean is RV64;
-    -- Nome anterior de RVE.
-    alias IS_E              : boolean is RVE;
-    -- Nome anterior de MEM_L1I.
-    alias HAS_ICACHE        : boolean is MEM_L1I;
-    -- Nome anterior de MEM_L1D.
-    alias HAS_DCACHE        : boolean is MEM_L1D;
-    -- Nome anterior de ISA_ZICCLSM.
-    alias HAS_ZICCLSM       : boolean is ISA_ZICCLSM;
-    -- Nome anterior de ISA_ZIFENCEI.
-    alias HAS_ZIFENCEI      : boolean is ISA_ZIFENCEI;
-    -- Nome anterior de ISA_ZIMOP.
-    alias HAS_ZIMOP         : boolean is ISA_ZIMOP;
-    -- Nome anterior de ISA_ZICOND.
-    alias HAS_ZICOND        : boolean is ISA_ZICOND;
-    -- Nome anterior de ISA_ZMMUL.
-    alias HAS_ZMMUL         : boolean is ISA_ZMMUL;
-    -- Nome anterior de ISA_M.
-    alias HAS_M             : boolean is ISA_M;
-    -- Nome anterior de ISA_ZICSR.
-    alias HAS_ZICSR         : boolean is ISA_ZICSR;
-    -- Nome anterior de PRIV_M_INTERRUPTS.
-    alias HAS_INTERRUPTS    : boolean is PRIV_M_INTERRUPTS;
-    -- Nome anterior de PRIV_ACCESS_FAULTS.
-    alias HAS_ACCESS_FAULTS : boolean is PRIV_ACCESS_FAULTS;
-    -- Nome anterior de ISA_ZICNTR.
-    alias HAS_ZICNTR        : boolean is ISA_ZICNTR;
-    -- Nome anterior de ISA_ZIHPM.
-    alias HAS_ZIHPM         : boolean is ISA_ZIHPM;
-    -- Nome anterior de ISA_SSCOFPMF.
-    alias HAS_SSCOFPMF      : boolean is ISA_SSCOFPMF;
-    -- Nome anterior de ISA_ZIHINTNTL.
-    alias HAS_ZIHINTNTL     : boolean is ISA_ZIHINTNTL;
-    -- Nome anterior de ISA_ZIHINTPAUSE.
-    alias HAS_ZIHINTPAUSE   : boolean is ISA_ZIHINTPAUSE;
-    -- Nome anterior de CAP_COUNTERS.
-    alias HAS_ANY_COUNTER   : boolean is CAP_COUNTERS;
 
     -- Configurações das memórias principais (BOOT, $I, instruções, $D e dados).
 
@@ -211,21 +161,6 @@ package config_pkg is
     constant DATA_BASE           : map_addr_st := resize_exact(unsigned'(x"00008000"), ADDR_BITS + 1);
     -- Fim exclusivo da memória de dados em bytes.
     constant DATA_END            : map_addr_st := resize_exact(unsigned'(x"40000000"), ADDR_BITS + 1);
-
-    -- Nomes anteriores das regiões de instruções e de dados, alias como os demais.
-
-    -- Nome anterior de INSTR_ON_BUS.
-    alias FLASH_ON_BUS : boolean is INSTR_ON_BUS;
-    -- Nome anterior de DATA_ON_BUS.
-    alias RAM_ON_BUS   : boolean is DATA_ON_BUS;
-    -- Nome anterior de INSTR_BASE.
-    alias FLASH_BASE   : map_addr_st is INSTR_BASE;
-    -- Nome anterior de INSTR_END.
-    alias FLASH_END    : map_addr_st is INSTR_END;
-    -- Nome anterior de DATA_BASE.
-    alias RAM_BASE     : map_addr_st is DATA_BASE;
-    -- Nome anterior de DATA_END.
-    alias RAM_END      : map_addr_st is DATA_END;
 
     -- Devolve o nome da ISA configurada, como rv32im_zicclsm, na ordem canônica das extensões.
     function isa_string return string;

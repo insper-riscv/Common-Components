@@ -18,7 +18,7 @@ The following prefixes mark what a constant switches on.
 | `MEM_` | Memory system |
 | `CAP_` | Value derived from other constants, which nobody chooses |
 
-The widths (`ADDR_BITS`, `XLEN`, `REG_BITS` and `NUM_REGS`), `INSTR_ON_BUS`, `DATA_ON_BUS`, the memory map and the composite constants `HAS_MULTIPLICATION` and `HAS_SSCOF` carry none of these prefixes.
+The widths (`ADDR_BITS`, `XLEN`, `REG_BITS` and `NUM_REGS`), `INSTR_ON_BUS`, `DATA_ON_BUS`, the memory map and the composite constant `CAP_COUNTERS` carry none of these prefixes.
 
 ## 2. Parameters
 
@@ -106,41 +106,7 @@ Addresses are `map_addr_st`, in bytes. The map is increasing and fits in the spa
 
 | Constant | Definition |
 | :--- | :--- |
-| `HAS_MULTIPLICATION` | `ISA_M` or `ISA_ZMMUL` |
 | `CAP_COUNTERS` | `ISA_ZICNTR` or `ISA_ZIHPM` |
-| `HAS_SSCOF` | `ISA_SSCOFPMF`, `ISA_ZIHPM` and `PRIV_M_INTERRUPTS` |
-
-### 2.7. Aliases
-
-The package declares a second name for some of the constants, as a VHDL `alias`. Both names denote the same object, so they cannot differ. The value is written in the declaration of the constant, and a script that looks for the declaration by the alias does not find it and has to fail.
-
-| Alias | Constant |
-| :--- | :--- |
-| `IS_64` | `RV64` |
-| `IS_E` | `RVE` |
-| `HAS_M` | `ISA_M` |
-| `HAS_ZMMUL` | `ISA_ZMMUL` |
-| `HAS_ZICSR` | `ISA_ZICSR` |
-| `HAS_ZICNTR` | `ISA_ZICNTR` |
-| `HAS_ZIHPM` | `ISA_ZIHPM` |
-| `HAS_SSCOFPMF` | `ISA_SSCOFPMF` |
-| `HAS_ZIFENCEI` | `ISA_ZIFENCEI` |
-| `HAS_ZICCLSM` | `ISA_ZICCLSM` |
-| `HAS_ZICOND` | `ISA_ZICOND` |
-| `HAS_ZIMOP` | `ISA_ZIMOP` |
-| `HAS_ZIHINTNTL` | `ISA_ZIHINTNTL` |
-| `HAS_ZIHINTPAUSE` | `ISA_ZIHINTPAUSE` |
-| `HAS_INTERRUPTS` | `PRIV_M_INTERRUPTS` |
-| `HAS_ACCESS_FAULTS` | `PRIV_ACCESS_FAULTS` |
-| `HAS_ICACHE` | `MEM_L1I` |
-| `HAS_DCACHE` | `MEM_L1D` |
-| `HAS_ANY_COUNTER` | `CAP_COUNTERS` |
-| `FLASH_ON_BUS` | `INSTR_ON_BUS` |
-| `RAM_ON_BUS` | `DATA_ON_BUS` |
-| `FLASH_BASE` | `INSTR_BASE` |
-| `FLASH_END` | `INSTR_END` |
-| `RAM_BASE` | `DATA_BASE` |
-| `RAM_END` | `DATA_END` |
 
 ## 3. Functions
 
@@ -173,7 +139,7 @@ Conditions that `check_isa` requires.
 
 ## 4. Verification
 
-`config_pkg_tb` exposes the constants as ports and checks, with an assertion, that each alias is worth the same as its constant. The entity test checks the default configuration, a copy of the package with every switch on and, with copies that change one constant, that the `check_isa` conditions on extension dependencies, address width, map order and caches stop the elaboration. The formal proof swaps the file in the source list for variants (`RV64` true with `ADDR_BITS` 40, and the E base), proves the width and map relations in each and checks that the invalid configurations are rejected.
+`config_pkg_tb` exposes the constants as ports. The entity test checks the default configuration, a copy of the package with every switch on and, with copies that change one constant, that the `check_isa` conditions on extension dependencies, address width, map order and caches stop the elaboration. The formal proof swaps the file in the source list for variants (`RV64` true with `ADDR_BITS` 40, and the E base), proves the width and map relations in each and checks that the invalid configurations are rejected.
 
 ## 5. Where it is used
 

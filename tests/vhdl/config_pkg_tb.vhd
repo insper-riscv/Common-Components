@@ -6,9 +6,7 @@
 -- que o cocotb e as provas formais as conferam: XLEN, REG_BITS, NUM_REGS,
 -- ADDR_BITS, o comprimento de cada subtipo, as constantes compostas, o mapa
 -- de memória e o nome da ISA. A chamada de check_isa fica no generate, de
--- modo que uma configuração inválida falha na elaboração. Uma asserção
--- confere que cada nome anterior (IS_64, IS_E, HAS_*, FLASH_* e RAM_*) vale o
--- mesmo que o atual.
+-- modo que uma configuração inválida falha na elaboração.
 -- =============================================================================
 
 library ieee;
@@ -39,12 +37,8 @@ entity config_pkg_tb is
         o_rv64            : out   std_logic;
         -- Valor de RVE.
         o_rve             : out   std_logic;
-        -- Valor de HAS_MULTIPLICATION.
-        o_has_multiplication : out  std_logic;
         -- Valor de CAP_COUNTERS.
         o_cap_counters    : out   std_logic;
-        -- Valor de HAS_SSCOF.
-        o_has_sscof       : out   std_logic;
         -- Vale '1' quando check_isa aceitou a configuração.
         o_isa_ok          : out   std_logic;
         -- Vale '1' quando há cache de instruções.
@@ -120,27 +114,12 @@ begin
 
     o_rv64               <= to_sl(RV64);
     o_rve                <= to_sl(RVE);
-    o_has_multiplication <= to_sl(HAS_MULTIPLICATION);
     o_cap_counters       <= to_sl(CAP_COUNTERS);
-    o_has_sscof          <= to_sl(HAS_SSCOF);
 
     o_mem_l1i      <= to_sl(MEM_L1I);
     o_instr_on_bus <= to_sl(INSTR_ON_BUS);
     o_data_on_bus  <= to_sl(DATA_ON_BUS);
     o_mem_l1d      <= to_sl(MEM_L1D);
-
-    assert IS_64 = RV64 and IS_E = RVE and HAS_ICACHE = MEM_L1I and HAS_DCACHE = MEM_L1D
-        and HAS_ZICCLSM = ISA_ZICCLSM and HAS_ZIFENCEI = ISA_ZIFENCEI and HAS_ZIMOP = ISA_ZIMOP
-        and HAS_ZICOND = ISA_ZICOND and HAS_ZMMUL = ISA_ZMMUL and HAS_M = ISA_M
-        and HAS_ZICSR = ISA_ZICSR and HAS_INTERRUPTS = PRIV_M_INTERRUPTS
-        and HAS_ACCESS_FAULTS = PRIV_ACCESS_FAULTS and HAS_ZICNTR = ISA_ZICNTR
-        and HAS_ZIHPM = ISA_ZIHPM and HAS_SSCOFPMF = ISA_SSCOFPMF
-        and HAS_ZIHINTNTL = ISA_ZIHINTNTL and HAS_ZIHINTPAUSE = ISA_ZIHINTPAUSE
-        and HAS_ANY_COUNTER = CAP_COUNTERS
-        and FLASH_ON_BUS = INSTR_ON_BUS and RAM_ON_BUS = DATA_ON_BUS and FLASH_BASE = INSTR_BASE
-        and FLASH_END = INSTR_END and RAM_BASE = DATA_BASE and RAM_END = DATA_END
-        report "Um nome anterior diverge do atual"
-        severity failure;
 
     o_boot_end   <= std_logic_vector(BOOT_MEMORY_END);
     o_instr_base <= std_logic_vector(INSTR_BASE);

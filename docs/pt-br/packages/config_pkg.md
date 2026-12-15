@@ -18,7 +18,7 @@ Os prefixos a seguir marcam o que uma constante liga.
 | `MEM_` | Sistema de memória |
 | `CAP_` | Valor derivado de outras constantes, que ninguém escolhe |
 
-Ficam sem esses prefixos as larguras (`ADDR_BITS`, `XLEN`, `REG_BITS` e `NUM_REGS`), `INSTR_ON_BUS`, `DATA_ON_BUS`, o mapa de memória e as constantes compostas `HAS_MULTIPLICATION` e `HAS_SSCOF`.
+Ficam sem esses prefixos as larguras (`ADDR_BITS`, `XLEN`, `REG_BITS` e `NUM_REGS`), `INSTR_ON_BUS`, `DATA_ON_BUS`, o mapa de memória e a constante composta `CAP_COUNTERS`.
 
 ## 2. Parâmetros
 
@@ -106,41 +106,7 @@ Os endereços são `map_addr_st`, em bytes. O mapa é crescente e cabe no espaç
 
 | Constante | Definição |
 | :--- | :--- |
-| `HAS_MULTIPLICATION` | `ISA_M` ou `ISA_ZMMUL` |
 | `CAP_COUNTERS` | `ISA_ZICNTR` ou `ISA_ZIHPM` |
-| `HAS_SSCOF` | `ISA_SSCOFPMF`, `ISA_ZIHPM` e `PRIV_M_INTERRUPTS` |
-
-### 2.7. Alias
-
-O pacote declara um segundo nome para parte das constantes, como `alias` do VHDL. Os dois nomes designam o mesmo objeto, então não podem divergir. O valor é escrito na declaração da constante, e um script que procure a declaração pelo alias não a encontra e precisa falhar.
-
-| Alias | Constante |
-| :--- | :--- |
-| `IS_64` | `RV64` |
-| `IS_E` | `RVE` |
-| `HAS_M` | `ISA_M` |
-| `HAS_ZMMUL` | `ISA_ZMMUL` |
-| `HAS_ZICSR` | `ISA_ZICSR` |
-| `HAS_ZICNTR` | `ISA_ZICNTR` |
-| `HAS_ZIHPM` | `ISA_ZIHPM` |
-| `HAS_SSCOFPMF` | `ISA_SSCOFPMF` |
-| `HAS_ZIFENCEI` | `ISA_ZIFENCEI` |
-| `HAS_ZICCLSM` | `ISA_ZICCLSM` |
-| `HAS_ZICOND` | `ISA_ZICOND` |
-| `HAS_ZIMOP` | `ISA_ZIMOP` |
-| `HAS_ZIHINTNTL` | `ISA_ZIHINTNTL` |
-| `HAS_ZIHINTPAUSE` | `ISA_ZIHINTPAUSE` |
-| `HAS_INTERRUPTS` | `PRIV_M_INTERRUPTS` |
-| `HAS_ACCESS_FAULTS` | `PRIV_ACCESS_FAULTS` |
-| `HAS_ICACHE` | `MEM_L1I` |
-| `HAS_DCACHE` | `MEM_L1D` |
-| `HAS_ANY_COUNTER` | `CAP_COUNTERS` |
-| `FLASH_ON_BUS` | `INSTR_ON_BUS` |
-| `RAM_ON_BUS` | `DATA_ON_BUS` |
-| `FLASH_BASE` | `INSTR_BASE` |
-| `FLASH_END` | `INSTR_END` |
-| `RAM_BASE` | `DATA_BASE` |
-| `RAM_END` | `DATA_END` |
 
 ## 3. Funções
 
@@ -173,7 +139,7 @@ Condições que `check_isa` exige.
 
 ## 4. Verificação
 
-O `config_pkg_tb` expõe as constantes como portas e confere, com uma asserção, que cada alias vale o mesmo que a constante. O teste de entidade confere a configuração padrão, uma cópia do pacote com todas as chaves ligadas e, com cópias de uma constante alterada, que as condições de `check_isa` sobre dependências entre extensões, largura do endereço, ordem do mapa e caches interrompem a elaboração. A prova formal troca o arquivo na lista de fontes por variantes (`RV64` verdadeiro com `ADDR_BITS` 40, e base E), prova as relações de largura e de mapa em cada uma e confere que as configurações inválidas são recusadas.
+O `config_pkg_tb` expõe as constantes como portas. O teste de entidade confere a configuração padrão, uma cópia do pacote com todas as chaves ligadas e, com cópias de uma constante alterada, que as condições de `check_isa` sobre dependências entre extensões, largura do endereço, ordem do mapa e caches interrompem a elaboração. A prova formal troca o arquivo na lista de fontes por variantes (`RV64` verdadeiro com `ADDR_BITS` 40, e base E), prova as relações de largura e de mapa em cada uma e confere que as configurações inválidas são recusadas.
 
 ## 5. Onde é usado
 
