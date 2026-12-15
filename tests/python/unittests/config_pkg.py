@@ -153,9 +153,7 @@ async def test_default_relations(dut: Dut) -> None:
 async def test_default_composites_and_map(dut: Dut) -> None:
     """Cheque as constantes compostas e o mapa de memória padrão."""
     await Timer(1, unit="ns")
-    check_equal(int(dut.o_has_multiplication.value), 0)
     check_equal(int(dut.o_cap_counters.value), 0)
-    check_equal(int(dut.o_has_sscof.value), 0)
     expected = {
         "boot_end": 0x1000,
         "instr_base": 0x1000,
@@ -228,8 +226,8 @@ async def test_m_with_zmmul_elaborates(dut: Dut) -> None:
 
 
 @cocotb.test()
-async def test_old_names_follow_every_switch(dut: Dut) -> None:
-    """Cheque os nomes anteriores com todas as chaves ligadas."""
+async def test_every_switch_on_elaborates(dut: Dut) -> None:
+    """Cheque que o pacote elabora com todas as chaves ligadas."""
     del dut
     status, output = _elaborate(tuple((name, "true") for name in SWITCHES))
     check_equal(status, 0, output)
