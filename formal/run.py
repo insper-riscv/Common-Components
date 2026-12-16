@@ -365,7 +365,7 @@ class Formal:
     def reject(self, label: str, config: Path) -> Outcome:
         """Confere que o GHDL recusa a configuração inválida.
 
-        A síntese precisa parar com uma falha de asserção do check_config.
+        A síntese deve parar com uma falha de asserção do check_config.
         Isso é o resultado desejado e vale um veredito FAIL (como um
         mutante pego); uma configuração que o GHDL aceita vale PASS, que
         quem chama rejeita.

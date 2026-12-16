@@ -34,7 +34,7 @@ DEFAULT_WIDTHS = {
     "map_len": 33,
 }
 
-# Uma configuração inválida por asserção do check_config, com a constante,
+# Configuração inválida por asserção do check_config, com a constante,
 # o novo valor e o texto que a asserção deve reportar.
 INVALID = (
     ("ISA_M", "true", "M exige Zmmul"),
@@ -205,7 +205,7 @@ async def test_compact_map_below_16_bits(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_invalid_configurations_fail(dut: Dut) -> None:
-    """Cheque que o check_config interrompe cada configuração inválida."""
+    """Cheque que o check_config barra cada configuração inválida."""
     del dut
     for name, value, message in INVALID:
         status, output = _elaborate(((name, value),))
