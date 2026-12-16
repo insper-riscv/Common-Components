@@ -1,8 +1,8 @@
-"""Teste do config_pkg: larguras, constantes derivadas e check_isa.
+"""Teste do config_pkg: larguras, constantes derivadas e check_config.
 
 A configuração padrão é lida da simulação do config_pkg_tb. As
 configurações inválidas são cópias do pacote com uma constante
-alterada, elaboradas com o GHDL; o check_isa deve interromper cada
+alterada, elaboradas com o GHDL; o check_config deve interromper cada
 uma delas com uma falha de asserção.
 """
 
@@ -34,7 +34,7 @@ DEFAULT_WIDTHS = {
     "map_len": 33,
 }
 
-# Uma configuração inválida por asserção do check_isa, com a constante,
+# Uma configuração inválida por asserção do check_config, com a constante,
 # o novo valor e o texto que a asserção deve reportar.
 INVALID = (
     ("ISA_M", "true", "M exige Zmmul"),
@@ -60,8 +60,8 @@ INVALID = (
         'x"00008000"',
         "A memoria de dados deve ter tamanho positivo",
     ),
-    ("MEM_L1I", "true", "exige INSTR_ON_BUS"),
-    ("MEM_L1D", "true", "exige DATA_ON_BUS"),
+    ("MEM_L1I", "true", "exige MEM_INSTR_ON_BUS"),
+    ("MEM_L1D", "true", "exige MEM_DATA_ON_BUS"),
 )
 
 # Todas as chaves booleanas, ligadas juntas numa configuração válida.
@@ -69,8 +69,8 @@ SWITCHES = (
     "RV64",
     "RVE",
     "MEM_L1I",
-    "INSTR_ON_BUS",
-    "DATA_ON_BUS",
+    "MEM_INSTR_ON_BUS",
+    "MEM_DATA_ON_BUS",
     "MEM_L1D",
     "ISA_ZICCLSM",
     "ISA_ZIFENCEI",
@@ -175,7 +175,7 @@ async def test_isa_string(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_valid_variant_elaborates(dut: Dut) -> None:
-    """Cheque que uma configuração RV64 válida passa no check_isa."""
+    """Cheque que uma configuração RV64 válida passa no check_config."""
     del dut
     status, output = _elaborate((("RV64", "true"), ("ADDR_BITS", "40")))
     check_equal(status, 0, output)
@@ -205,7 +205,7 @@ async def test_compact_map_below_16_bits(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_invalid_configurations_fail(dut: Dut) -> None:
-    """Cheque que o check_isa interrompe cada configuração inválida."""
+    """Cheque que o check_config interrompe cada configuração inválida."""
     del dut
     for name, value, message in INVALID:
         status, output = _elaborate(((name, value),))
@@ -238,15 +238,15 @@ async def test_cache_rules_accept_buses(dut: Dut) -> None:
     """Cheque que cada cache elabora com sua memória no barramento."""
     del dut
     for overrides in (
-        (("MEM_L1I", "true"), ("INSTR_ON_BUS", "true")),
-        (("MEM_L1D", "true"), ("DATA_ON_BUS", "true")),
+        (("MEM_L1I", "true"), ("MEM_INSTR_ON_BUS", "true")),
+        (("MEM_L1D", "true"), ("MEM_DATA_ON_BUS", "true")),
         (
             ("MEM_L1I", "true"),
-            ("INSTR_ON_BUS", "true"),
+            ("MEM_INSTR_ON_BUS", "true"),
             ("MEM_L1D", "true"),
-            ("DATA_ON_BUS", "true"),
+            ("MEM_DATA_ON_BUS", "true"),
         ),
-        (("INSTR_ON_BUS", "true"), ("DATA_ON_BUS", "true")),
+        (("MEM_INSTR_ON_BUS", "true"), ("MEM_DATA_ON_BUS", "true")),
     ):
         status, output = _elaborate(overrides)
         check_equal(status, 0, output)

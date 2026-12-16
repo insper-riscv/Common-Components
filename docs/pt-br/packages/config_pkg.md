@@ -18,7 +18,7 @@ Os prefixos a seguir marcam o que uma constante liga.
 | `MEM_` | Sistema de memória |
 | `CAP_` | Valor derivado de outras constantes, que ninguém escolhe |
 
-Ficam sem esses prefixos as larguras (`ADDR_BITS`, `XLEN`, `REG_BITS` e `NUM_REGS`), `INSTR_ON_BUS`, `DATA_ON_BUS`, o mapa de memória e a constante composta `CAP_COUNTERS`.
+Ficam sem esses prefixos as larguras (`ADDR_BITS`, `XLEN`, `REG_BITS` e `NUM_REGS`), o mapa de memória e a constante composta `CAP_COUNTERS`.
 
 ## 2. Parâmetros
 
@@ -39,7 +39,7 @@ $$XLEN = \begin{cases} 64 & RV64 \\ 32 & \text{caso contrário} \end{cases} \qqu
 
 O núcleo não tem MMU nem paginação: o endereço de um acesso é a soma de um registrador com um imediato, calculada em `XLEN` bits. O barramento físico pode ser menor que `XLEN`, e por isso `ADDR_BITS` vai até `XLEN`, sem mínimo fixo: o mapa de memória precisa caber em $2^{ADDR\_BITS}$ bytes, e um endereço físico de 40 bits só existe na base de 64 bits. Um acesso acima de `ADDR_BITS` não pertence a região nenhuma e nunca é cortado para um endereço que existe. No mapa escrito à mão, cada base e cada fim passam por `resize_exact`, do `utils_pkg`, que interrompe a elaboração quando o valor não cabe.
 
-`ISA_PROFILE` recebe o nome de um perfil RISC-V, hoje `RVI20U32` (RV32 com a base I). Com o nome declarado, `check_isa` falha na elaboração quando falta um item do perfil, com o nome do item, e também quando o nome é desconhecido. Vazio, o padrão, não confere perfil.
+`ISA_PROFILE` recebe o nome de um perfil RISC-V, hoje `RVI20U32` (RV32 com a base I). Com o nome declarado, `check_config` falha na elaboração quando falta um item do perfil, com o nome do item, e também quando o nome é desconhecido. Vazio, o padrão, não confere perfil.
 
 ### 2.2. Subtipos
 
@@ -71,22 +71,24 @@ Todas são `boolean`. O valor padrão é verdadeiro em `ISA_ZICCLSM` e falso nas
 | `PRIV_M_INTERRUPTS` | Interrupções de máquina (`mip` e `mie`) | `ISA_ZICSR` |
 | `PRIV_ACCESS_FAULTS` | Falhas de acesso (causas 1, 5 e 7) fora do mapa válido | `ISA_ZICSR` |
 
-O pacote não liga a extensão exigida sozinho. Quem o escreve liga as duas, e `check_isa` falha na elaboração quando falta uma.
+O pacote não liga a extensão exigida sozinho. Quem o escreve liga as duas, e `check_config` falha na elaboração quando falta uma.
 
 As declarações das extensões, os trechos delas no `isa_string` e os `assert` de dependência ficam entre os marcadores `extensions:begin` e `extensions:end` e saem da tabela de extensões do `riscv-tools`. Para mudar um deles, edite a tabela no repositório `Tools` e rode `riscv-tools --root . extensions --write`. O `make check` falha quando o pacote está desatualizado.
 
 ### 2.4. Sistema de memória
 
-O acesso a uma região segue a própria região: a `BOOT_MEMORY` é sempre direta, a memória de instruções e a de dados são diretas ou pelo barramento conforme `INSTR_ON_BUS` e `DATA_ON_BUS`, e todo o resto vai pelo barramento. A região só escolhe a cache.
+O acesso a uma região segue a própria região: a `BOOT_MEMORY` é sempre direta, a memória de instruções e a de dados são diretas ou pelo barramento conforme `MEM_INSTR_ON_BUS` e `MEM_DATA_ON_BUS`, e todo o resto vai pelo barramento. A região só escolhe a cache.
 
 | Constante | Tipo | Padrão | Significado | Exige |
 | :--- | :--- | :--- | :--- | :--- |
-| `INSTR_ON_BUS` | `boolean` | `false` | A memória de instruções é alcançada pelo barramento (verdadeiro) ou pela porta direta do núcleo (falso) | |
-| `DATA_ON_BUS` | `boolean` | `false` | A memória de dados é alcançada pelo barramento (verdadeiro) ou pela porta direta do núcleo (falso) | |
-| `MEM_L1I` | `boolean` | `false` | Cache de instruções | `INSTR_ON_BUS` |
-| `MEM_L1D` | `boolean` | `false` | Cache de dados | `DATA_ON_BUS` |
-| `I_CACHE_WINDOW_BITS` | `natural` | 12 | Largura em bits da janela de endereços da cache de instruções (12 = 4 KiB) | |
-| `D_CACHE_WINDOW_BITS` | `natural` | 12 | Largura em bits da janela de endereços da cache de dados (12 = 4 KiB) | |
+| `MEM_INSTR_ON_BUS` | `boolean` | `false` | A memória de instruções é alcançada pelo barramento (verdadeiro) ou pela porta direta do núcleo (falso) | |
+| `MEM_DATA_ON_BUS` | `boolean` | `false` | A memória de dados é alcançada pelo barramento (verdadeiro) ou pela porta direta do núcleo (falso) | |
+| `MEM_L1I` | `boolean` | `false` | Cache de instruções | `MEM_INSTR_ON_BUS` |
+| `MEM_L1D` | `boolean` | `false` | Cache de dados | `MEM_DATA_ON_BUS` |
+| `MEM_L1I_WINDOW_BITS` | `natural` | 26 | Largura em bits da janela de tag da cache de instruções, de 26 (64 MiB) a 29 (512 MiB) | |
+| `MEM_L1D_WINDOW_BITS` | `natural` | 26 | Largura em bits da janela de tag da cache de dados, de 26 (64 MiB) a 29 (512 MiB) | |
+
+A janela de tag é a região de endereços, alinhada a $2^{N}$ bytes, que a tag da cache cobre, e vale o mesmo para a cache de instruções e a de dados. Com a plataforma gerada pelo `Tools`, o valor é a menor largura de 26 a 29 em que as regiões de instruções e de dados cabem cada uma numa janela, e nunca passa de `ADDR_BITS`. O padrão 26 é o menor valor que o `soc` aceita.
 
 ### 2.5. Mapa de memória
 
@@ -113,11 +115,11 @@ Os endereços são `map_addr_st`, em bytes. O mapa é crescente e cabe no espaç
 | Função | Retorno | Descrição |
 | :--- | :--- | :--- |
 | `isa_string` | `string` | Nome da ISA configurada na ordem canônica das extensões, como `rv32im_zicclsm` |
-| `check_isa` | `boolean` | Confere as dependências e as faixas abaixo, falha na elaboração com `severity failure` quando alguma não vale e devolve `true` |
+| `check_config` | `boolean` | Confere as dependências e as faixas abaixo, falha na elaboração com `severity failure` quando alguma não vale e devolve `true` |
 
-A entidade de topo da cadeia chama `check_isa` uma vez, no `generate` (`if check_isa generate`), e imprime `isa_string` num `report`. A chamada não fica em constante do pacote, porque o GHDL avisa que a função é chamada antes de o corpo ser elaborado.
+A entidade de topo da cadeia chama `check_config` uma vez, no `generate` (`if check_config generate`), e imprime `isa_string` num `report`. A chamada não fica em constante do pacote, porque o GHDL avisa que a função é chamada antes de o corpo ser elaborado.
 
-Condições que `check_isa` exige.
+Condições que `check_config` exige.
 
 | Condição | Mensagem de falha |
 | :--- | :--- |
@@ -134,12 +136,12 @@ Condições que `check_isa` exige.
 | $INSTR\_END \le DATA\_BASE$ | `A memoria de instruções deve terminar antes da memoria de dados` |
 | $DATA\_BASE < DATA\_END$ | `A memoria de dados deve ter tamanho positivo` |
 | $DATA\_END \le 2^{ADDR\_BITS}$ | `A memoria de dados deve caber no espaço de endereços fisico` |
-| `MEM_L1I` implica `INSTR_ON_BUS` | `Cache de instruções exige INSTR_ON_BUS` |
-| `MEM_L1D` implica `DATA_ON_BUS` | `Cache de dados exige DATA_ON_BUS` |
+| `MEM_L1I` implica `MEM_INSTR_ON_BUS` | `Cache de instruções exige MEM_INSTR_ON_BUS` |
+| `MEM_L1D` implica `MEM_DATA_ON_BUS` | `Cache de dados exige MEM_DATA_ON_BUS` |
 
 ## 4. Verificação
 
-O `config_pkg_tb` expõe as constantes como portas. O teste de entidade confere a configuração padrão, uma cópia do pacote com todas as chaves ligadas e, com cópias de uma constante alterada, que as condições de `check_isa` sobre dependências entre extensões, largura do endereço, ordem do mapa e caches interrompem a elaboração. A prova formal troca o arquivo na lista de fontes por variantes (`RV64` verdadeiro com `ADDR_BITS` 40, e base E), prova as relações de largura e de mapa em cada uma e confere que as configurações inválidas são recusadas.
+O `config_pkg_tb` expõe as constantes como portas. O teste de entidade confere a configuração padrão, uma cópia do pacote com todas as chaves ligadas e, com cópias de uma constante alterada, que as condições de `check_config` sobre dependências entre extensões, largura do endereço, ordem do mapa e caches interrompem a elaboração. A prova formal troca o arquivo na lista de fontes por variantes (`RV64` verdadeiro com `ADDR_BITS` 40, e base E), prova as relações de largura e de mapa em cada uma e confere que as configurações inválidas são recusadas.
 
 ## 5. Onde é usado
 
