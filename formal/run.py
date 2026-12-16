@@ -365,7 +365,7 @@ class Formal:
     def reject(self, label: str, config: Path) -> Outcome:
         """Confere que o GHDL recusa a configuração inválida.
 
-        A síntese precisa parar com uma falha de asserção do check_isa.
+        A síntese deve parar com uma falha de asserção do check_config.
         Isso é o resultado desejado e vale um veredito FAIL (como um
         mutante pego); uma configuração que o GHDL aceita vale PASS, que
         quem chama rejeita.
@@ -660,37 +660,37 @@ def prove_clearable_register(formal: Formal) -> None:
 INVALID_CONFIGS: tuple[tuple[str, str, str, tuple[Edit, ...]], ...] = (
     (
         "m_no_zmmul",
-        "invalid: M without Zmmul is rejected by check_isa",
+        "invalid: M without Zmmul is rejected by check_config",
         "bad_m",
         (const_edit("ISA_M", "boolean", "false", "true"),),
     ),
     (
         "zihpm_no_zicsr",
-        "invalid: Zihpm without Zicsr is rejected by check_isa",
+        "invalid: Zihpm without Zicsr is rejected by check_config",
         "bad_zihpm",
         (const_edit("ISA_ZIHPM", "boolean", "false", "true"),),
     ),
     (
         "irq_no_zicsr",
-        "invalid: interrupts without Zicsr are rejected by check_isa",
+        "invalid: interrupts without Zicsr are rejected by check_config",
         "bad_irq",
         (const_edit("PRIV_M_INTERRUPTS", "boolean", "false", "true"),),
     ),
     (
         "sscof_no_zihpm",
-        "invalid: Sscofpmf without Zihpm is rejected by check_isa",
+        "invalid: Sscofpmf without Zihpm is rejected by check_config",
         "bad_sscof",
         (const_edit("ISA_SSCOFPMF", "boolean", "false", "true"),),
     ),
     (
         "af_no_zicsr",
-        "invalid: access faults without Zicsr are rejected by check_isa",
+        "invalid: access faults without Zicsr are rejected by check_config",
         "bad_af",
         (const_edit("PRIV_ACCESS_FAULTS", "boolean", "false", "true"),),
     ),
     (
         "addr40_rv32",
-        "invalid: a 40-bit address without RV64 is rejected by check_isa",
+        "invalid: a 40-bit address without RV64 is rejected by check_config",
         "bad_addr40",
         (const_edit("constant ADDR_BITS", "natural", "XLEN", "40"),),
     ),
@@ -702,7 +702,7 @@ INVALID_CONFIGS: tuple[tuple[str, str, str, tuple[Edit, ...]], ...] = (
     ),
     (
         "data_empty",
-        "invalid: an empty data memory is rejected by check_isa",
+        "invalid: an empty data memory is rejected by check_config",
         "bad_data",
         (
             (

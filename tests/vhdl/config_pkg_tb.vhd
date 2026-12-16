@@ -5,7 +5,7 @@
 -- lista de fontes (a padrão, ou uma variante gerada que a substitui), para
 -- que o cocotb e as provas formais as conferam: XLEN, REG_BITS, NUM_REGS,
 -- ADDR_BITS, o comprimento de cada subtipo, as constantes compostas, o mapa
--- de memória e o nome da ISA. A chamada de check_isa fica no generate, de
+-- de memória e o nome da ISA. A chamada de check_config fica no generate, de
 -- modo que uma configuração inválida falha na elaboração.
 -- =============================================================================
 
@@ -39,14 +39,14 @@ entity config_pkg_tb is
         o_rve             : out   std_logic;
         -- Valor de CAP_COUNTERS.
         o_cap_counters    : out   std_logic;
-        -- Vale '1' quando check_isa aceitou a configuração.
+        -- Vale '1' quando check_config aceitou a configuração.
         o_isa_ok          : out   std_logic;
         -- Vale '1' quando há cache de instruções.
         o_mem_l1i         : out   std_logic;
         -- Vale '1' quando a memória de instruções é alcançada pelo barramento.
-        o_instr_on_bus    : out   std_logic;
+        o_mem_instr_on_bus    : out   std_logic;
         -- Vale '1' quando a memória de dados é alcançada pelo barramento.
-        o_data_on_bus     : out   std_logic;
+        o_mem_data_on_bus     : out   std_logic;
         -- Vale '1' quando há cache de dados.
         o_mem_l1d         : out   std_logic;
         -- Fim exclusivo da BOOT_MEMORY em bytes.
@@ -117,8 +117,8 @@ begin
     o_cap_counters       <= to_sl(CAP_COUNTERS);
 
     o_mem_l1i      <= to_sl(MEM_L1I);
-    o_instr_on_bus <= to_sl(INSTR_ON_BUS);
-    o_data_on_bus  <= to_sl(DATA_ON_BUS);
+    o_mem_instr_on_bus <= to_sl(MEM_INSTR_ON_BUS);
+    o_mem_data_on_bus  <= to_sl(MEM_DATA_ON_BUS);
     o_mem_l1d      <= to_sl(MEM_L1D);
 
     o_boot_end   <= std_logic_vector(BOOT_MEMORY_END);
@@ -129,7 +129,7 @@ begin
 
     o_isa <= isa_bits;
 
-    gen_check : if check_isa generate
+    gen_check : if check_config generate
         o_isa_ok <= '1';
     end generate gen_check;
 

@@ -18,7 +18,7 @@ The following prefixes mark what a constant switches on.
 | `MEM_` | Memory system |
 | `CAP_` | Value derived from other constants, which nobody chooses |
 
-The widths (`ADDR_BITS`, `XLEN`, `REG_BITS` and `NUM_REGS`), `INSTR_ON_BUS`, `DATA_ON_BUS`, the memory map and the composite constant `CAP_COUNTERS` carry none of these prefixes.
+The widths (`ADDR_BITS`, `XLEN`, `REG_BITS` and `NUM_REGS`), the memory map and the composite constant `CAP_COUNTERS` carry none of these prefixes.
 
 ## 2. Parameters
 
@@ -39,7 +39,7 @@ $$XLEN = \begin{cases} 64 & RV64 \\ 32 & \text{otherwise} \end{cases} \qquad REG
 
 The core has no MMU or paging: the address of an access is a register plus an immediate, computed in `XLEN` bits. The physical bus can be narrower than `XLEN`, so `ADDR_BITS` goes up to `XLEN` with no fixed minimum: the memory map has to fit in $2^{ADDR\_BITS}$ bytes, and a 40-bit physical address only exists on the 64-bit base. An access above `ADDR_BITS` belongs to no region and is never cut down to an address that exists. In the hand-written map, each base and end goes through `resize_exact`, from `utils_pkg`, which stops the elaboration when the value does not fit.
 
-`ISA_PROFILE` takes the name of a RISC-V profile, today `RVI20U32` (RV32 with the I base). With a name declared, `check_isa` fails the elaboration when an item of the profile is missing, with the name of the item, and also when the name is unknown. Empty, the default, checks no profile.
+`ISA_PROFILE` takes the name of a RISC-V profile, today `RVI20U32` (RV32 with the I base). With a name declared, `check_config` fails the elaboration when an item of the profile is missing, with the name of the item, and also when the name is unknown. Empty, the default, checks no profile.
 
 ### 2.2. Subtypes
 
@@ -71,22 +71,24 @@ All are `boolean`. The default is true for `ISA_ZICCLSM` and false for the other
 | `PRIV_M_INTERRUPTS` | Machine interrupts (`mip` and `mie`) | `ISA_ZICSR` |
 | `PRIV_ACCESS_FAULTS` | Access faults (causes 1, 5 and 7) outside the valid map | `ISA_ZICSR` |
 
-The package does not switch on a required extension by itself. Whoever writes it switches on both, and `check_isa` fails the elaboration when one is missing.
+The package does not switch on a required extension by itself. Whoever writes it switches on both, and `check_config` fails the elaboration when one is missing.
 
 The declarations of the extensions, their lines in `isa_string` and the dependency `assert`s sit between the `extensions:begin` and `extensions:end` markers and come from the table of extensions of `riscv-tools`. To change one, edit the table in the `Tools` repository and run `riscv-tools --root . extensions --write`. `make check` fails when the package is out of date.
 
 ### 2.4. Memory system
 
-An access to a region follows the region itself: the `BOOT_MEMORY` is always direct, the instruction memory and the data memory are direct or on the bus according to `INSTR_ON_BUS` and `DATA_ON_BUS`, and everything else goes on the bus. The region only selects the cache.
+An access to a region follows the region itself: the `BOOT_MEMORY` is always direct, the instruction memory and the data memory are direct or on the bus according to `MEM_INSTR_ON_BUS` and `MEM_DATA_ON_BUS`, and everything else goes on the bus. The region only selects the cache.
 
 | Constant | Type | Default | Meaning | Requires |
 | :--- | :--- | :--- | :--- | :--- |
-| `INSTR_ON_BUS` | `boolean` | `false` | The instruction memory is reached through the bus (true) or through the direct port of the core (false) | |
-| `DATA_ON_BUS` | `boolean` | `false` | The data memory is reached through the bus (true) or through the direct port of the core (false) | |
-| `MEM_L1I` | `boolean` | `false` | Instruction cache | `INSTR_ON_BUS` |
-| `MEM_L1D` | `boolean` | `false` | Data cache | `DATA_ON_BUS` |
-| `I_CACHE_WINDOW_BITS` | `natural` | 12 | Width in bits of the address window of the instruction cache (12 = 4 KiB) | |
-| `D_CACHE_WINDOW_BITS` | `natural` | 12 | Width in bits of the address window of the data cache (12 = 4 KiB) | |
+| `MEM_INSTR_ON_BUS` | `boolean` | `false` | The instruction memory is reached through the bus (true) or through the direct port of the core (false) | |
+| `MEM_DATA_ON_BUS` | `boolean` | `false` | The data memory is reached through the bus (true) or through the direct port of the core (false) | |
+| `MEM_L1I` | `boolean` | `false` | Instruction cache | `MEM_INSTR_ON_BUS` |
+| `MEM_L1D` | `boolean` | `false` | Data cache | `MEM_DATA_ON_BUS` |
+| `MEM_L1I_WINDOW_BITS` | `natural` | 26 | Width in bits of the tag window of the instruction cache, from 26 (64 MiB) to 29 (512 MiB) | |
+| `MEM_L1D_WINDOW_BITS` | `natural` | 26 | Width in bits of the tag window of the data cache, from 26 (64 MiB) to 29 (512 MiB) | |
+
+The tag window is the address region, aligned to $2^{N}$ bytes, that the tag of the cache covers, and the same meaning holds for the instruction cache and the data cache. With the platform generated by `Tools`, the value is the smallest width from 26 to 29 in which the instruction and data regions each fit one window, and it never exceeds `ADDR_BITS`. The default 26 is the smallest value the `soc` accepts.
 
 ### 2.5. Memory map
 
@@ -113,11 +115,11 @@ Addresses are `map_addr_st`, in bytes. The map is increasing and fits in the spa
 | Function | Return | Description |
 | :--- | :--- | :--- |
 | `isa_string` | `string` | Name of the configured ISA in the canonical order of the extensions, such as `rv32im_zicclsm` |
-| `check_isa` | `boolean` | Checks the dependencies and ranges below, fails the elaboration with `severity failure` when one does not hold, and returns `true` |
+| `check_config` | `boolean` | Checks the dependencies and ranges below, fails the elaboration with `severity failure` when one does not hold, and returns `true` |
 
-The top entity of the chain calls `check_isa` once, in the `generate` (`if check_isa generate`), and prints `isa_string` in a `report`. The call is not placed in a constant of the package, because GHDL warns that the function is called before its body is elaborated.
+The top entity of the chain calls `check_config` once, in the `generate` (`if check_config generate`), and prints `isa_string` in a `report`. The call is not placed in a constant of the package, because GHDL warns that the function is called before its body is elaborated.
 
-Conditions that `check_isa` requires.
+Conditions that `check_config` requires.
 
 | Condition | Failure message |
 | :--- | :--- |
@@ -134,12 +136,12 @@ Conditions that `check_isa` requires.
 | $INSTR\_END \le DATA\_BASE$ | `A memoria de instruções deve terminar antes da memoria de dados` |
 | $DATA\_BASE < DATA\_END$ | `A memoria de dados deve ter tamanho positivo` |
 | $DATA\_END \le 2^{ADDR\_BITS}$ | `A memoria de dados deve caber no espaço de endereços fisico` |
-| `MEM_L1I` implies `INSTR_ON_BUS` | `Cache de instruções exige INSTR_ON_BUS` |
-| `MEM_L1D` implies `DATA_ON_BUS` | `Cache de dados exige DATA_ON_BUS` |
+| `MEM_L1I` implies `MEM_INSTR_ON_BUS` | `Cache de instruções exige MEM_INSTR_ON_BUS` |
+| `MEM_L1D` implies `MEM_DATA_ON_BUS` | `Cache de dados exige MEM_DATA_ON_BUS` |
 
 ## 4. Verification
 
-`config_pkg_tb` exposes the constants as ports. The entity test checks the default configuration, a copy of the package with every switch on and, with copies that change one constant, that the `check_isa` conditions on extension dependencies, address width, map order and caches stop the elaboration. The formal proof swaps the file in the source list for variants (`RV64` true with `ADDR_BITS` 40, and the E base), proves the width and map relations in each and checks that the invalid configurations are rejected.
+`config_pkg_tb` exposes the constants as ports. The entity test checks the default configuration, a copy of the package with every switch on and, with copies that change one constant, that the `check_config` conditions on extension dependencies, address width, map order and caches stop the elaboration. The formal proof swaps the file in the source list for variants (`RV64` true with `ADDR_BITS` 40, and the E base), proves the width and map relations in each and checks that the invalid configurations are rejected.
 
 ## 5. Where it is used
 
