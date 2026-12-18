@@ -109,6 +109,43 @@ Os endereços são `map_addr_st`, em bytes. O mapa é crescente e cabe no espaç
 | Constante | Definição |
 | :--- | :--- |
 | `CAP_COUNTERS` | `ISA_ZICNTR` ou `ISA_ZIHPM` |
+| `CAP_B` | `ISA_ZBA`, `ISA_ZBB` e `ISA_ZBS`, o conjunto da letra B |
+
+### 2.7. Manipulação de bits, instruções comprimidas e modo privilegiado
+
+São `boolean` e falsas por padrão. A tabela de extensões do `riscv-tools` marca cada uma como `planned`, e o Tools não as liga em nenhuma plataforma ou variante.
+
+| Constante | Significado | Exige |
+| :--- | :--- | :--- |
+| `ISA_B` | Extensão B | `ISA_ZBA`, `ISA_ZBB` e `ISA_ZBS` |
+| `ISA_ZBA` | Geração de endereços | |
+| `ISA_ZBB` | Manipulação básica de bits | |
+| `ISA_ZBS` | Instruções de um bit | |
+| `ISA_ZBC` | Multiplicação sem transporte | `ISA_ZBKC` |
+| `ISA_ZBKB` | Manipulação de bits para criptografia | |
+| `ISA_ZBKC` | Multiplicação sem transporte para criptografia | |
+| `ISA_ZBKX` | Permutação por tabela | |
+| `ISA_ZCA` | Instruções comprimidas de inteiros | |
+| `ISA_ZCB` | Mais instruções comprimidas | `ISA_ZCA` |
+| `ISA_ZCMP` | `push`, `pop` e movimentos em par | `ISA_ZCA` |
+| `ISA_ZCMT` | Salto por tabela | `ISA_ZCA` e `ISA_ZICSR` |
+| `ISA_ZCMOP` | Operações reservadas comprimidas | `ISA_ZCA` |
+| `ISA_ZCE` | Grupo Zce | `ISA_ZCA`, `ISA_ZCB`, `ISA_ZCMP` e `ISA_ZCMT` |
+| `ISA_U` | Modo usuário | `ISA_ZICSR` |
+| `ISA_SMRNMI` | Interrupções não mascaráveis retomáveis | `ISA_ZICSR` |
+
+### 2.8. Parâmetros de circuito e de tamanho
+
+A tabela marca todos como `planned`, e o `--set` do Tools não os aceita.
+
+| Constante | Valores | Padrão | Significado | Um valor diferente do padrão exige |
+| :--- | :--- | :--- | :--- | :--- |
+| `MUL_IMPL` | `FPGA_DSP`, `ASIC_ITER`, `ASIC_TREE`, `ASIC_SYNTH` | `FPGA_DSP` | Circuito do multiplicador | |
+| `MUL_RADIX` | 2, 4 | 2 | Base do recodificador Booth | `MUL_IMPL` em `ASIC_ITER` ou `ASIC_TREE` |
+| `MUL_STAGES` | 1 a 4 | 2 | Estágios de pipeline do multiplicador | `MUL_IMPL` em `ASIC_TREE` ou `ASIC_SYNTH` |
+| `DIV_IMPL` | `ITER` | `ITER` | Circuito do divisor | |
+| `DIV_RADIX` | 2, 4 | 2 | Base do divisor | |
+| `PRIV_PMP_ENTRIES` | 0, 16, 64 | 0 | Entradas de PMP | `ISA_ZICSR` |
 
 ## 3. Funções
 
@@ -128,6 +165,15 @@ Condições que `check_config` exige.
 | `PRIV_M_INTERRUPTS` implica `ISA_ZICSR` | `Interrupcoes exigem Zicsr` |
 | `ISA_SSCOFPMF` implica `ISA_ZIHPM` e `PRIV_M_INTERRUPTS` | `Sscofpmf exige Zihpm e interrupcoes` |
 | `PRIV_ACCESS_FAULTS` implica `ISA_ZICSR` | `Falhas de acesso exigem Zicsr` |
+| `ISA_B` implica `ISA_ZBA`, `ISA_ZBB` e `ISA_ZBS` | `B exige Zba, Zbb e Zbs` |
+| `ISA_ZBC` implica `ISA_ZBKC` | `Zbc exige Zbkc` |
+| `ISA_ZCB`, `ISA_ZCMP`, `ISA_ZCMT` ou `ISA_ZCMOP` implicam `ISA_ZCA` | `Zcb, Zcmp, Zcmt e Zcmop exigem Zca` |
+| `ISA_ZCMT` implica `ISA_ZICSR` | `Zcmt exige Zicsr` |
+| `ISA_ZCE` implica `ISA_ZCA`, `ISA_ZCB`, `ISA_ZCMP` e `ISA_ZCMT` | `Zce exige Zca, Zcb, Zcmp e Zcmt` |
+| `ISA_U` implica `ISA_ZICSR` | `Modo U exige Zicsr` |
+| `ISA_SMRNMI` implica `ISA_ZICSR` | `Smrnmi exige Zicsr` |
+| `MUL_RADIX`, `MUL_STAGES`, `DIV_RADIX` e `PRIV_PMP_ENTRIES` dentro dos valores da seção 2.8 | nome do parâmetro seguido dos valores aceitos |
+| Condições da última coluna da seção 2.8 | nome do parâmetro e o que ele exige |
 | $ADDR\_BITS \le XLEN$ | `ADDR_BITS maior que XLEN` |
 | $BOOT\_MEMORY\_BITS < ADDR\_BITS$ | `BOOT_MEMORY_BITS deve ser menor que ADDR_BITS` |
 | $BOOT\_MEMORY\_BASE = 0$ | `A BOOT_MEMORY deve comecar no endereco 0` |
