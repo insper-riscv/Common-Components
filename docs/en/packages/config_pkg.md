@@ -132,6 +132,7 @@ They are `boolean` and false by default. The extension table of `riscv-tools` ma
 | `ISA_ZCMOP` | Compressed may-be-operations | `ISA_ZCA` |
 | `ISA_ZCE` | Zce group | `ISA_ZCA`, `ISA_ZCB`, `ISA_ZCMP` and `ISA_ZCMT` |
 | `ISA_U` | User mode | `ISA_ZICSR` |
+| `ISA_SDEXT` | Debug mode: halt, single step and debug CSRs | `ISA_ZICSR` |
 | `ISA_SMRNMI` | Resumable non-maskable interrupts | `ISA_ZICSR` |
 
 ### 2.8. Circuit and size parameters
@@ -171,6 +172,7 @@ Conditions that `check_config` requires.
 | `ISA_ZCMT` implies `ISA_ZICSR` | `Zcmt exige Zicsr` |
 | `ISA_ZCE` implies `ISA_ZCA`, `ISA_ZCB`, `ISA_ZCMP` and `ISA_ZCMT` | `Zce exige Zca, Zcb, Zcmp e Zcmt` |
 | `ISA_U` implies `ISA_ZICSR` | `Modo U exige Zicsr` |
+| `ISA_SDEXT` implies `ISA_ZICSR` | `Sdext exige Zicsr` |
 | `ISA_SMRNMI` implies `ISA_ZICSR` | `Smrnmi exige Zicsr` |
 | `MUL_RADIX`, `MUL_STAGES`, `DIV_RADIX` and `PRIV_PMP_ENTRIES` within the values of section 2.8 | name of the parameter followed by the accepted values |
 | Conditions of the last column of section 2.8 | name of the parameter and what it requires |

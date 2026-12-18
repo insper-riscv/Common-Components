@@ -132,6 +132,7 @@ São `boolean` e falsas por padrão. A tabela de extensões do `riscv-tools` mar
 | `ISA_ZCMOP` | Operações reservadas comprimidas | `ISA_ZCA` |
 | `ISA_ZCE` | Grupo Zce | `ISA_ZCA`, `ISA_ZCB`, `ISA_ZCMP` e `ISA_ZCMT` |
 | `ISA_U` | Modo usuário | `ISA_ZICSR` |
+| `ISA_SDEXT` | Modo de depuração: parada, passo a passo e CSRs de depuração | `ISA_ZICSR` |
 | `ISA_SMRNMI` | Interrupções não mascaráveis retomáveis | `ISA_ZICSR` |
 
 ### 2.8. Parâmetros de circuito e de tamanho
@@ -171,6 +172,7 @@ Condições que `check_config` exige.
 | `ISA_ZCMT` implica `ISA_ZICSR` | `Zcmt exige Zicsr` |
 | `ISA_ZCE` implica `ISA_ZCA`, `ISA_ZCB`, `ISA_ZCMP` e `ISA_ZCMT` | `Zce exige Zca, Zcb, Zcmp e Zcmt` |
 | `ISA_U` implica `ISA_ZICSR` | `Modo U exige Zicsr` |
+| `ISA_SDEXT` implica `ISA_ZICSR` | `Sdext exige Zicsr` |
 | `ISA_SMRNMI` implica `ISA_ZICSR` | `Smrnmi exige Zicsr` |
 | `MUL_RADIX`, `MUL_STAGES`, `DIV_RADIX` e `PRIV_PMP_ENTRIES` dentro dos valores da seção 2.8 | nome do parâmetro seguido dos valores aceitos |
 | Condições da última coluna da seção 2.8 | nome do parâmetro e o que ele exige |

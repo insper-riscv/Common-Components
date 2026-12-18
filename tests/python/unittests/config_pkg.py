@@ -43,6 +43,7 @@ INVALID = (
     ("PRIV_M_INTERRUPTS", "true", "Interrupcoes exigem Zicsr"),
     ("ISA_SSCOFPMF", "true", "Sscofpmf exige Zihpm e interrupcoes"),
     ("PRIV_ACCESS_FAULTS", "true", "Falhas de acesso exigem Zicsr"),
+    ("ISA_SDEXT", "true", "Sdext exige Zicsr"),
     ("ADDR_BITS", "40", "ADDR_BITS maior que XLEN"),
     ("ADDR_BITS", "8", "resize_exact: o valor nao cabe em 9 bits"),
     ("ADDR_BITS", "24", "resize_exact: o valor nao cabe em 25 bits"),
@@ -84,6 +85,7 @@ SWITCHES = (
     "ISA_ZICNTR",
     "ISA_ZIHPM",
     "ISA_SSCOFPMF",
+    "ISA_SDEXT",
     "ISA_ZIHINTNTL",
     "ISA_ZIHINTPAUSE",
 )
