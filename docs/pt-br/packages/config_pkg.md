@@ -165,7 +165,7 @@ A tabela marca todos como `planned`, e o Tools não os aceita em nenhuma platafo
 | `DBG_TRIGGERS` | 0 a 8 | 0 | Gatilhos `mcontrol6` | `ISA_SDTRIG` |
 | `DBG_TRACE` | `false`, `true` | `false` | Codificador de trace |  |
 | `DBG_TRACE_FORMAT` | `ETRACE`, `NTRACE` | `ETRACE` | Formato do trace | `DBG_TRACE` |
-| `DBG_TRACE_SINK` | `RAM`, `SMEM`, `PIB`, `ATB` | `RAM` | Destino; o `check_config` recusa `SMEM` | `DBG_TRACE`; `PIB` pede `DBG_TRACE_PIB_WIDTH` maior que 0 |
+| `DBG_TRACE_SINK` | `RAM`, `SMEM`, `PIB`, `ATB` | `RAM` | Destino; o `check_config` recusa `SMEM` | `DBG_TRACE`; `PIB` com largura 0 é o modo serial |
 | `DBG_TRACE_RAM_KB` | 0 ou potência de 2 até 1024 | 4 | RAM de trace em KiB | `DBG_TRACE`; maior que 0 com destino `RAM` |
 | `DBG_TRACE_RETURN_MODE` | `NONE`, `COUNTER`, `PARTIAL`, `FULL` | `NONE` | Retorno implícito | `DBG_TRACE` e `DBG_TRACE_RETURN_STACK` maior que 0 |
 | `DBG_TRACE_RETURN_STACK` | 0 a 7 | 0 | Expoente da pilha ou contador de retorno | `DBG_TRACE`; até 5 com `NTRACE` e retorno implícito |

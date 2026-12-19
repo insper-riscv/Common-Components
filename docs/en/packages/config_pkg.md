@@ -165,7 +165,7 @@ The table marks them all as `planned`, and the Tools accept them in no platform 
 | `DBG_TRIGGERS` | 0 to 8 | 0 | `mcontrol6` triggers | `ISA_SDTRIG` |
 | `DBG_TRACE` | `false`, `true` | `false` | Trace encoder |  |
 | `DBG_TRACE_FORMAT` | `ETRACE`, `NTRACE` | `ETRACE` | Trace format | `DBG_TRACE` |
-| `DBG_TRACE_SINK` | `RAM`, `SMEM`, `PIB`, `ATB` | `RAM` | Sink; `check_config` refuses `SMEM` | `DBG_TRACE`; `PIB` needs `DBG_TRACE_PIB_WIDTH` above 0 |
+| `DBG_TRACE_SINK` | `RAM`, `SMEM`, `PIB`, `ATB` | `RAM` | Sink; `check_config` refuses `SMEM` | `DBG_TRACE`; `PIB` with width 0 is the serial mode |
 | `DBG_TRACE_RAM_KB` | 0 or a power of 2 up to 1024 | 4 | Trace RAM in KiB | `DBG_TRACE`; above 0 with the `RAM` sink |
 | `DBG_TRACE_RETURN_MODE` | `NONE`, `COUNTER`, `PARTIAL`, `FULL` | `NONE` | Implicit return | `DBG_TRACE` and `DBG_TRACE_RETURN_STACK` above 0 |
 | `DBG_TRACE_RETURN_STACK` | 0 to 7 | 0 | Exponent of the return stack or counter | `DBG_TRACE`; up to 5 with `NTRACE` and implicit return |

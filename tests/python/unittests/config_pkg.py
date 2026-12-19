@@ -87,7 +87,6 @@ INVALID_SETS = (
         "ISA_SDTRIG exige DBG_TRIGGERS",
     ),
     ((*TRACE, ("DBG_TRACE_RAM_KB", "0")), "destino RAM"),
-    ((*TRACE, ("DBG_TRACE_SINK", "PIB")), "PIB exige"),
     ((*TRACE, ("DBG_TRACE_PIB_WIDTH", "8")), "MICTOR38"),
     ((*TRACE, ("DBG_TRACE_RETURN_MODE", "FULL")), "RETURN_STACK maior"),
     (
