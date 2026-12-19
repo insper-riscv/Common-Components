@@ -172,6 +172,7 @@ The table marks them all as `planned`, and the Tools accept them in no platform 
 | `DBG_TRACE_BPRED_BITS` | 0 to 7 | 0 | Branch predictor | `DBG_TRACE` and `ETRACE` |
 | `DBG_TRACE_JTC_BITS` | 0 to 7 | 0 | Jump target cache | `DBG_TRACE` and `ETRACE` |
 | `DBG_TRACE_TIME_BITS` | 0, 16, 32, 48 | 0 | Timestamp | `DBG_TRACE` |
+| `DBG_TRACE_CONTEXT_BITS` | 0, 32 | 0 | Width of the context in the E-Trace packets; 0 leaves the context out | `DBG_TRACE` and `ETRACE` |
 | `DBG_TRACE_DATA` | `false`, `true` | `false` | Data trace | `DBG_TRACE` and `ETRACE` |
 | `DBG_TRACE_PIB_WIDTH` | 0, 1, 2, 4, 8, 16 | 0 | Width of the parallel output | `DBG_TRACE`; 8 and 16 need `MICTOR38` |
 | `DBG_TRACE_NTRACE_MODE` | `BTM`, `HTM`, `BOTH` | `BOTH` | N-Trace modes | `DBG_TRACE` and `NTRACE` |

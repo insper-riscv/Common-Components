@@ -172,6 +172,7 @@ A tabela marca todos como `planned`, e o Tools não os aceita em nenhuma platafo
 | `DBG_TRACE_BPRED_BITS` | 0 a 7 | 0 | Preditor de desvios | `DBG_TRACE` e `ETRACE` |
 | `DBG_TRACE_JTC_BITS` | 0 a 7 | 0 | Cache de destinos de salto | `DBG_TRACE` e `ETRACE` |
 | `DBG_TRACE_TIME_BITS` | 0, 16, 32, 48 | 0 | Carimbo de tempo | `DBG_TRACE` |
+| `DBG_TRACE_CONTEXT_BITS` | 0, 32 | 0 | Largura do contexto nos pacotes da E-Trace; 0 omite o contexto | `DBG_TRACE` e `ETRACE` |
 | `DBG_TRACE_DATA` | `false`, `true` | `false` | Trace de dados | `DBG_TRACE` e `ETRACE` |
 | `DBG_TRACE_PIB_WIDTH` | 0, 1, 2, 4, 8, 16 | 0 | Largura da saída paralela | `DBG_TRACE`; 8 e 16 pedem `MICTOR38` |
 | `DBG_TRACE_NTRACE_MODE` | `BTM`, `HTM`, `BOTH` | `BOTH` | Modos do N-Trace | `DBG_TRACE` e `NTRACE` |

@@ -64,6 +64,8 @@ INVALID = (
     ("DBG_TRACE_FORMAT", "NTRACE", "fora do padrao exige DBG_TRACE"),
     ("DBG_TRACE_SINK", "SMEM", "ainda nao aceita SMEM"),
     ("DBG_TRACE_RAM_KB", "3", "DBG_TRACE_RAM_KB aceita"),
+    ("DBG_TRACE_CONTEXT_BITS", "16", "DBG_TRACE_CONTEXT_BITS aceita"),
+    ("DBG_TRACE_CONTEXT_BITS", "32", "fora do padrao exige DBG_TRACE"),
 )
 
 # Trace ligado, base das combinações inválidas de mais de uma constante.
@@ -99,6 +101,10 @@ INVALID_SETS = (
     ),
     ((*NTRACE, ("DBG_TRACE_BPRED_BITS", "1")), "FORMAT ETRACE"),
     ((*NTRACE, ("DBG_TRACE_DATA", "true")), "DATA exige DBG_TRACE_FORMAT"),
+    (
+        (*NTRACE, ("DBG_TRACE_CONTEXT_BITS", "32")),
+        "CONTEXT_BITS diferente de 0 exige",
+    ),
     ((*TRACE, ("DBG_TRACE_NTRACE_MODE", "HTM")), "exige DBG_TRACE_FORMAT"),
 )
 
@@ -115,6 +121,7 @@ DEBUG_AND_TRACE = (
     ("DBG_TRACE_PIB_WIDTH", "16"),
     ("DBG_TRACE_CONNECTOR", "MICTOR38"),
     ("DBG_TRACE_DATA", "true"),
+    ("DBG_TRACE_CONTEXT_BITS", "32"),
 )
 
 # Todas as chaves booleanas, ligadas juntas numa configuração válida.
