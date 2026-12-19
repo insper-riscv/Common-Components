@@ -56,3 +56,7 @@ The function `trace_idle_byte` returns the idle byte of the protocol, which a si
 | :--- | :--- |
 | `Core` | The encoder is the source of the stream. |
 | `Peripherals` | Funnel, RAM sink, `PIB`, and `ATB` bridge. |
+
+---
+
+Copyright 2026 Insper. Licensed under the [Apache License, Version 2.0](../../../LICENSE).

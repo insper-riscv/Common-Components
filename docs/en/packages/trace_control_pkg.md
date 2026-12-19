@@ -42,3 +42,7 @@ Filters and comparators have only the base and the stride, because their fields 
 | `Peripherals` | Funnel and sink registers. |
 
 The trace software of the `Tools` repository uses the same offsets.
+
+---
+
+Copyright 2026 Insper. Licensed under the [Apache License, Version 2.0](../../../LICENSE).

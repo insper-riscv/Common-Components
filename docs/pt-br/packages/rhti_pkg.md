@@ -74,3 +74,7 @@ O registro de instruções retiradas do núcleo (`RVFI`) e a `RHTI` têm parâme
 | Repositório | Uso |
 | :--- | :--- |
 | `Core` | O núcleo produz os registros e os codificadores os consomem. |
+
+---
+
+Copyright 2026 Insper. Licenciado sob a [Apache License, Version 2.0](../../../LICENSE).

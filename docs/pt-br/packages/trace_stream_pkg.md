@@ -56,3 +56,7 @@ A função `trace_idle_byte` devolve o byte de ociosidade do protocolo, com que 
 | :--- | :--- |
 | `Core` | O codificador é a origem do fluxo. |
 | `Peripherals` | Funil, destino em RAM, `PIB` e ponte `ATB`. |
+
+---
+
+Copyright 2026 Insper. Licenciado sob a [Apache License, Version 2.0](../../../LICENSE).

@@ -74,3 +74,7 @@ The core's retired instruction record (`RVFI`) and the `RHTI` have separate para
 | Repository | Use |
 | :--- | :--- |
 | `Core` | The core produces the records and the encoders consume them. |
+
+---
+
+Copyright 2026 Insper. Licensed under the [Apache License, Version 2.0](../../../LICENSE).

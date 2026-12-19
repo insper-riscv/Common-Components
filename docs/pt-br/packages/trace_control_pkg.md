@@ -42,3 +42,7 @@ Os filtros e comparadores têm só a base e o passo, porque os seus campos são 
 | `Peripherals` | Registradores do funil e dos destinos. |
 
 O software de trace do repositório `Tools` usa os mesmos deslocamentos.
+
+---
+
+Copyright 2026 Insper. Licenciado sob a [Apache License, Version 2.0](../../../LICENSE).
