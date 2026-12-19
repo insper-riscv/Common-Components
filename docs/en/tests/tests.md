@@ -10,7 +10,7 @@ Every block of `src/`, except `virtual_jtag`, has an entity test in cocotb, simu
 | :--- | :--- |
 | `tests/python/unittests/` | The tests of each block. |
 | `tests/python/tests.json` | The catalog, with the top level, sources and parameters of each target. |
-| `tests/vhdl/` | Wrappers that flatten the types cocotb cannot see (`mux_tree`, `utils_pkg`, and `config_pkg`). |
+| `tests/vhdl/` | Wrappers that flatten the types cocotb cannot see (`mux_tree`, `utils_pkg`, and `config_pkg`) and check the trace packages (`trace_pkg_tb`). |
 
 ## 2. Running
 

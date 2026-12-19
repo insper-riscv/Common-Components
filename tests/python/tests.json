@@ -676,6 +676,24 @@
             "--std=08"
         ]
     },
+    "TracePkg": {
+        "toplevel": "trace_pkg_tb",
+        "sources": [
+            "src/utils_pkg.vhd",
+            "src/config_pkg.vhd",
+            "src/rhti_pkg.vhd",
+            "src/trace_stream_pkg.vhd",
+            "src/trace_control_pkg.vhd",
+            "tests/vhdl/trace_pkg_tb.vhd"
+        ],
+        "test_module": "tests.python.unittests.trace_pkg",
+        "build_args": [
+            "--std=08"
+        ],
+        "test_args": [
+            "--std=08"
+        ]
+    },
     "Counter64": {
         "toplevel": "counter64",
         "sources": [

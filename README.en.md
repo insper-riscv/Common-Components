@@ -42,6 +42,9 @@ The blocks are in `src/`.
 | Package | Function |
 | :--- | :--- |
 | `config_pkg` | Processor configuration: ISA base, extensions, caches, and memory map. |
+| `rhti_pkg` | Interface between the hart and the trace encoder (`RHTI`). |
+| `trace_control_pkg` | Trace control registers. |
+| `trace_stream_pkg` | Stream between the trace encoder, funnel, and sinks. |
 | `utils_pkg` | Helper types and functions, such as comparison, bit reduction, and `log2_ceil`. |
 
 In `config_pkg`, the prefixes `ISA_`, `PRIV_`, and `MEM_` mark an extension, a privileged feature, and the memory system. The file here holds the default values, and each platform swaps it for its own version.

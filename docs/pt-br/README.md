@@ -26,6 +26,9 @@ As páginas de blocos e pacotes trazem finalidade, genéricos, portas, comportam
 | JTAG | [virtual_jtag](jtag/virtual_jtag.md) | `src/altera/virtual_jtag.vhd` |
 | Pacotes | [utils_pkg](packages/utils_pkg.md) | `src/utils_pkg.vhd` |
 | Pacotes | [config_pkg](packages/config_pkg.md) | `src/config_pkg.vhd` |
+| Pacotes | [rhti_pkg](packages/rhti_pkg.md) | `src/rhti_pkg.vhd` |
+| Pacotes | [trace_stream_pkg](packages/trace_stream_pkg.md) | `src/trace_stream_pkg.vhd` |
+| Pacotes | [trace_control_pkg](packages/trace_control_pkg.md) | `src/trace_control_pkg.vhd` |
 | Verificação formal | [formal](formal/formal.md) | `formal/` |
 | Testes | [tests](tests/tests.md) | `tests/` |
 

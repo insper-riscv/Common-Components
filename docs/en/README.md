@@ -26,6 +26,9 @@ The block and package pages give purpose, generics, ports, behavior and points o
 | JTAG | [virtual_jtag](jtag/virtual_jtag.md) | `src/altera/virtual_jtag.vhd` |
 | Packages | [utils_pkg](packages/utils_pkg.md) | `src/utils_pkg.vhd` |
 | Packages | [config_pkg](packages/config_pkg.md) | `src/config_pkg.vhd` |
+| Packages | [rhti_pkg](packages/rhti_pkg.md) | `src/rhti_pkg.vhd` |
+| Packages | [trace_stream_pkg](packages/trace_stream_pkg.md) | `src/trace_stream_pkg.vhd` |
+| Packages | [trace_control_pkg](packages/trace_control_pkg.md) | `src/trace_control_pkg.vhd` |
 | Formal verification | [formal](formal/formal.md) | `formal/` |
 | Tests | [tests](tests/tests.md) | `tests/` |
 
