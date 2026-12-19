@@ -10,7 +10,7 @@ Cada bloco de `src/`, menos o `virtual_jtag`, tem um teste de entidade em cocotb
 | :--- | :--- |
 | `tests/python/unittests/` | Os testes de cada bloco. |
 | `tests/python/tests.json` | O catálogo, com o topo, os fontes e os parâmetros de cada alvo. |
-| `tests/vhdl/` | Invólucros que achatam os tipos que o cocotb não enxerga (`mux_tree`, `utils_pkg` e `config_pkg`). |
+| `tests/vhdl/` | Invólucros que achatam os tipos que o cocotb não enxerga (`mux_tree`, `utils_pkg` e `config_pkg`) e conferem os pacotes de trace (`trace_pkg_tb`). |
 
 ## 2. Rodando
 

@@ -39,7 +39,7 @@ $$XLEN = \begin{cases} 64 & RV64 \\ 32 & \text{otherwise} \end{cases} \qquad REG
 
 The core has no MMU or paging: the address of an access is a register plus an immediate, computed in `XLEN` bits. The physical bus can be narrower than `XLEN`, so `ADDR_BITS` goes up to `XLEN` with no fixed minimum: the memory map has to fit in $2^{ADDR\_BITS}$ bytes, and a 40-bit physical address only exists on the 64-bit base. An access above `ADDR_BITS` belongs to no region and is never cut down to an address that exists. In the hand-written map, each base and end goes through `resize_exact`, from `utils_pkg`, which stops the elaboration when the value does not fit.
 
-`ISA_PROFILE` takes the name of a RISC-V profile, today `RVI20U32` (RV32 with the I base). With a name declared, `check_config` fails the elaboration when an item of the profile is missing, with the name of the item, and also when the name is unknown. Empty, the default, checks no profile.
+`ISA_PROFILE` takes the name of a RISC-V profile, `RVI20U32`, `MC100-32` or `MC200-32` (all RV32 with the I base). With a name declared, `check_config` fails the elaboration when an item of the profile is missing, with the name of the item, and also when the name is unknown. Empty, the default, checks no profile.
 
 ### 2.2. Subtypes
 
@@ -113,7 +113,7 @@ Addresses are `map_addr_st`, in bytes. The map is increasing and fits in the spa
 
 ### 2.7. Bit manipulation, compressed instructions and privileged mode
 
-They are `boolean` and false by default. The extension table of `riscv-tools` marks each one as `planned`, and the Tools turn none of them on in any platform or variant.
+They are `boolean` and false by default. The extension table of `riscv-tools` marks as `planned` the ones without hardware (`ISA_ZILSD`, `ISA_ZCLSD`, `ISA_SMEPMP`, `ISA_SDTRIG` and `ISA_SDEXT`), and the Tools turn them on in no platform or variant.
 
 | Constant | Meaning | Requires |
 | :--- | :--- | :--- |
@@ -131,7 +131,14 @@ They are `boolean` and false by default. The extension table of `riscv-tools` ma
 | `ISA_ZCMT` | Table jump | `ISA_ZCA` and `ISA_ZICSR` |
 | `ISA_ZCMOP` | Compressed may-be-operations | `ISA_ZCA` |
 | `ISA_ZCE` | Zce group | `ISA_ZCA`, `ISA_ZCB`, `ISA_ZCMP` and `ISA_ZCMT` |
+| `ISA_C` | C extension, another name of Zca | `ISA_ZCA` |
+| `ISA_ZILSD` | Load and store of 32-bit pairs | `RV64` false |
+| `ISA_ZCLSD` | Compressed load and store of pairs | `ISA_ZILSD`, `ISA_ZCA` and `RV64` false |
+| `ISA_ZTSO` | Total store ordering memory model | |
 | `ISA_U` | User mode | `ISA_ZICSR` |
+| `ISA_SMEPMP` | PMP that also restricts machine mode | `PRIV_PMP_ENTRIES` above 0 |
+| `ISA_SDEXT` | Debug mode: halt, single step and debug CSRs | `ISA_ZICSR` |
+| `ISA_SDTRIG` | Debug triggers | `ISA_ZICSR` and `DBG_TRIGGERS` above 0 |
 | `ISA_SMRNMI` | Resumable non-maskable interrupts | `ISA_ZICSR` |
 
 ### 2.8. Circuit and size parameters
@@ -146,6 +153,30 @@ The table marks all of them as `planned`, and `--set` of the Tools does not acce
 | `DIV_IMPL` | `ITER` | `ITER` | Divider circuit | |
 | `DIV_RADIX` | 2, 4 | 2 | Radix of the divider | |
 | `PRIV_PMP_ENTRIES` | 0, 16, 64 | 0 | PMP entries | `ISA_ZICSR` |
+
+### 2.9. Debug and trace parameters
+
+The table marks them all as `planned`, and the Tools accept them in no platform or variant. The requirement column holds for a value other than the default.
+
+| Constant | Values | Default | Meaning | Requires |
+| :--- | :--- | :--- | :--- | :--- |
+| `DBG_MODULE` | `false`, `true` | `false` | Debug Module | `ISA_SDEXT` |
+| `DBG_JTAG` | `NONE`, `PINS`, `VIRTUAL` | `NONE` | JTAG transport | `DBG_MODULE` |
+| `DBG_TRIGGERS` | 0 to 8 | 0 | `mcontrol6` triggers | `ISA_SDTRIG` |
+| `DBG_TRACE` | `false`, `true` | `false` | Trace encoder |  |
+| `DBG_TRACE_FORMAT` | `ETRACE`, `NTRACE` | `ETRACE` | Trace format | `DBG_TRACE` |
+| `DBG_TRACE_SINK` | `RAM`, `SMEM`, `PIB`, `ATB` | `RAM` | Sink; `check_config` refuses `SMEM` | `DBG_TRACE`; `PIB` with width 0 is the serial mode |
+| `DBG_TRACE_RAM_KB` | 0 or a power of 2 up to 1024 | 4 | Trace RAM in KiB | `DBG_TRACE`; above 0 with the `RAM` sink |
+| `DBG_TRACE_RETURN_MODE` | `NONE`, `COUNTER`, `PARTIAL`, `FULL` | `NONE` | Implicit return | `DBG_TRACE` and `DBG_TRACE_RETURN_STACK` above 0 |
+| `DBG_TRACE_RETURN_STACK` | 0 to 7 | 0 | Exponent of the return stack or counter | `DBG_TRACE`; up to 5 with `NTRACE` and implicit return |
+| `DBG_TRACE_BPRED_BITS` | 0 to 7 | 0 | Branch predictor | `DBG_TRACE` and `ETRACE` |
+| `DBG_TRACE_JTC_BITS` | 0 to 7 | 0 | Jump target cache | `DBG_TRACE` and `ETRACE` |
+| `DBG_TRACE_TIME_BITS` | 0, 16, 32, 48 | 0 | Timestamp | `DBG_TRACE` |
+| `DBG_TRACE_CONTEXT_BITS` | 0, 32 | 0 | Width of the context in the E-Trace packets; 0 leaves the context out | `DBG_TRACE` and `ETRACE` |
+| `DBG_TRACE_DATA` | `false`, `true` | `false` | Data trace | `DBG_TRACE` and `ETRACE` |
+| `DBG_TRACE_PIB_WIDTH` | 0, 1, 2, 4, 8, 16 | 0 | Width of the parallel output | `DBG_TRACE`; 8 and 16 need `MICTOR38` |
+| `DBG_TRACE_NTRACE_MODE` | `BTM`, `HTM`, `BOTH` | `BOTH` | N-Trace modes | `DBG_TRACE` and `NTRACE` |
+| `DBG_TRACE_CONNECTOR` | `NONE`, `MIPI20`, `MICTOR38` | `NONE` | Trace connector | `DBG_TRACE` |
 
 ## 3. Functions
 
@@ -172,6 +203,14 @@ Conditions that `check_config` requires.
 | `ISA_ZCE` implies `ISA_ZCA`, `ISA_ZCB`, `ISA_ZCMP` and `ISA_ZCMT` | `Zce exige Zca, Zcb, Zcmp e Zcmt` |
 | `ISA_U` implies `ISA_ZICSR` | `Modo U exige Zicsr` |
 | `ISA_SMRNMI` implies `ISA_ZICSR` | `Smrnmi exige Zicsr` |
+| `ISA_C` implies `ISA_ZCA` | `C exige Zca` |
+| `ISA_ZCLSD` implies `ISA_ZILSD` and `ISA_ZCA` | `Zclsd exige Zilsd e Zca` |
+| `ISA_ZILSD` and `ISA_ZCLSD` imply `RV64` false | name of the constant followed by `so existe em RV32` |
+| `ISA_SMEPMP` implies `PRIV_PMP_ENTRIES` above 0 | `ISA_SMEPMP exige PRIV_PMP_ENTRIES maior que 0` |
+| `ISA_SDEXT` implies `ISA_ZICSR` | `Sdext exige Zicsr` |
+| `ISA_SDTRIG` implies `ISA_ZICSR` | `Sdtrig exige Zicsr` |
+| Conditions of the last column of section 2.9, and `ISA_SDTRIG` implies `DBG_TRIGGERS` above 0 | name of the parameter and what it requires |
+| With `PRIV_PMP_ENTRIES` above 0, $ADDR\_BITS$ up to 34 in RV32 and 56 in RV64 | `ADDR_BITS acima do limite do PMP, 34 bits em RV32 e 56 em RV64` |
 | `MUL_RADIX`, `MUL_STAGES`, `DIV_RADIX` and `PRIV_PMP_ENTRIES` within the values of section 2.8 | name of the parameter followed by the accepted values |
 | Conditions of the last column of section 2.8 | name of the parameter and what it requires |
 | $ADDR\_BITS \le XLEN$ | `ADDR_BITS maior que XLEN` |

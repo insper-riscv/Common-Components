@@ -4,7 +4,7 @@
 repository: Common-Components
 references:
   - {name: per-entity tests.json, file: tests/python/tests.json, yaml: "*.sources", base: .}
-  - {name: entry points, paths: [tests/python/runner.py, src, tests/vhdl/mux_tree_tb.vhd, tests/vhdl/utils_pkg_tb.vhd, tests/vhdl/config_pkg_tb.vhd]}
+  - {name: entry points, paths: [tests/python/runner.py, src, tests/vhdl/mux_tree_tb.vhd, tests/vhdl/utils_pkg_tb.vhd, tests/vhdl/config_pkg_tb.vhd, tests/vhdl/trace_pkg_tb.vhd]}
 
 tree:
   coverage:
@@ -27,6 +27,18 @@ provides:
     requires: [utils]
     sources:
       - src/config_pkg.vhd
+  rhti:
+    requires: [config, utils]
+    sources:
+      - src/rhti_pkg.vhd
+  trace_stream:
+    requires: [config, utils]
+    sources:
+      - src/trace_stream_pkg.vhd
+  trace_control:
+    requires: []
+    sources:
+      - src/trace_control_pkg.vhd
   adder:
     requires: []
     sources:

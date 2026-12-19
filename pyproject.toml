@@ -1,6 +1,6 @@
 [project]
 name = "riscv-common-components"
-version = "0.8.0"
+version = "0.9.0"
 description = "Generic VHDL blocks shared by the Core, Memory and Peripherals, with per-entity cocotb tests."
 license = "Apache-2.0"
 # Same Python as the ci-vhdl image of Infra, which also carries riscv-tools.
@@ -87,7 +87,7 @@ extend-select = [
 # O teste roda o agregador, um script do repositório, com o Python atual.
 "formal/check_aggregate.py" = ["S603"]
 # O teste elabora variantes do pacote chamando o GHDL com argumentos fixos.
-"tests/python/unittests/config_pkg.py" = ["S603"]
+"tests/python/unittests/variants.py" = ["S603"]
 
 [tool.ruff.lint.flake8-tidy-imports]
 ban-relative-imports = "all"

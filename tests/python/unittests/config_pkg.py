@@ -6,21 +6,12 @@ alterada, elaboradas com o GHDL; o check_config deve interromper cada
 uma delas com uma falha de asserção.
 """
 
-import re
-import shutil
-import subprocess
-import tempfile
-from pathlib import Path
-
 import cocotb
 from cocotb.triggers import Timer
 
 from tests.python.unittests.checks import check_equal, check_true
 from tests.python.unittests.dut import Dut
-
-ROOT = Path(__file__).resolve().parents[3]
-SOURCES = ("src/utils_pkg.vhd", "src/config_pkg.vhd")
-TESTBENCH = "tests/vhdl/config_pkg_tb.vhd"
+from tests.python.unittests.variants import elaborate
 
 # Larguras esperadas da configuração padrão (RV32I, endereço de 32b).
 DEFAULT_WIDTHS = {
@@ -62,6 +53,75 @@ INVALID = (
     ),
     ("MEM_L1I", "true", "exige MEM_INSTR_ON_BUS"),
     ("MEM_L1D", "true", "exige MEM_DATA_ON_BUS"),
+    ("ISA_C", "true", "C exige Zca"),
+    ("ISA_ZCLSD", "true", "Zclsd exige Zilsd e Zca"),
+    ("ISA_SDEXT", "true", "Sdext exige Zicsr"),
+    ("ISA_SMEPMP", "true", "ISA_SMEPMP exige PRIV_PMP_ENTRIES"),
+    ("DBG_MODULE", "true", "DBG_MODULE exige ISA_SDEXT"),
+    ("DBG_JTAG", "PINS", "exige DBG_MODULE"),
+    ("DBG_TRIGGERS", "4", "DBG_TRIGGERS diferente de 0 exige ISA_SDTRIG"),
+    ("DBG_TRIGGERS", "9", "DBG_TRIGGERS aceita"),
+    ("DBG_TRACE_FORMAT", "NTRACE", "fora do padrao exige DBG_TRACE"),
+    ("DBG_TRACE_SINK", "SMEM", "ainda nao aceita SMEM"),
+    ("DBG_TRACE_RAM_KB", "3", "DBG_TRACE_RAM_KB aceita"),
+    ("DBG_TRACE_CONTEXT_BITS", "16", "DBG_TRACE_CONTEXT_BITS aceita"),
+    ("DBG_TRACE_CONTEXT_BITS", "32", "fora do padrao exige DBG_TRACE"),
+)
+
+# Trace ligado, base das combinações inválidas de mais de uma constante.
+TRACE = (("DBG_TRACE", "true"),)
+NTRACE = (*TRACE, ("DBG_TRACE_FORMAT", "NTRACE"))
+
+# Trocas em conjunto que uma asserção deve barrar, com o texto dela.
+INVALID_SETS = (
+    (
+        (
+            ("RV64", "true"),
+            ("ADDR_BITS", "57"),
+            ("ISA_ZICSR", "true"),
+            ("PRIV_PMP_ENTRIES", "16"),
+        ),
+        "acima do limite do PMP",
+    ),
+    ((("RV64", "true"), ("ISA_ZILSD", "true")), "ISA_ZILSD so existe"),
+    (
+        (("ISA_SDTRIG", "true"), ("ISA_ZICSR", "true")),
+        "ISA_SDTRIG exige DBG_TRIGGERS",
+    ),
+    ((*TRACE, ("DBG_TRACE_RAM_KB", "0")), "destino RAM"),
+    ((*TRACE, ("DBG_TRACE_PIB_WIDTH", "8")), "MICTOR38"),
+    ((*TRACE, ("DBG_TRACE_RETURN_MODE", "FULL")), "RETURN_STACK maior"),
+    (
+        (
+            *NTRACE,
+            ("DBG_TRACE_RETURN_MODE", "FULL"),
+            ("DBG_TRACE_RETURN_STACK", "6"),
+        ),
+        "DBG_TRACE_RETURN_STACK ate 5",
+    ),
+    ((*NTRACE, ("DBG_TRACE_BPRED_BITS", "1")), "FORMAT ETRACE"),
+    ((*NTRACE, ("DBG_TRACE_DATA", "true")), "DATA exige DBG_TRACE_FORMAT"),
+    (
+        (*NTRACE, ("DBG_TRACE_CONTEXT_BITS", "32")),
+        "CONTEXT_BITS diferente de 0 exige",
+    ),
+    ((*TRACE, ("DBG_TRACE_NTRACE_MODE", "HTM")), "exige DBG_TRACE_FORMAT"),
+)
+
+# Depuração e trace ligados numa combinação que o check_config aceita.
+DEBUG_AND_TRACE = (
+    ("ISA_ZICSR", "true"),
+    ("ISA_SDEXT", "true"),
+    ("ISA_SDTRIG", "true"),
+    ("DBG_MODULE", "true"),
+    ("DBG_JTAG", "VIRTUAL"),
+    ("DBG_TRIGGERS", "8"),
+    *TRACE,
+    ("DBG_TRACE_SINK", "PIB"),
+    ("DBG_TRACE_PIB_WIDTH", "16"),
+    ("DBG_TRACE_CONNECTOR", "MICTOR38"),
+    ("DBG_TRACE_DATA", "true"),
+    ("DBG_TRACE_CONTEXT_BITS", "32"),
 )
 
 # Todas as chaves booleanas, ligadas juntas numa configuração válida.
@@ -86,43 +146,11 @@ SWITCHES = (
     "ISA_SSCOFPMF",
     "ISA_ZIHINTNTL",
     "ISA_ZIHINTPAUSE",
+    "ISA_ZTSO",
+    "ISA_ZCA",
+    "ISA_C",
+    "ISA_SDEXT",
 )
-
-
-def _set_constant(text: str, name: str, value: str) -> str:
-    """Retorne o texto com o valor inicial de uma constante trocado."""
-    pattern = rf"(constant {name}\s*:\s*[^:]+?:= )([^;]*?)(;)"
-    if name.endswith(("_END", "_BASE")) and name != "BOOT_MEMORY_BITS":
-        pattern = rf"(constant {name}\s*:\s*map_addr_st := )([^;]*?)(;)"
-        value = f"resize_exact(unsigned'({value}), ADDR_BITS + 1)"
-    new, count = re.subn(pattern, rf"\g<1>{value}\g<3>", text, count=1)
-    check_equal(count, 1, name)
-    return new
-
-
-def _elaborate(overrides: tuple[tuple[str, str], ...]) -> tuple[int, str]:
-    """Elabore o testbench com as trocas e retorne o status."""
-    ghdl = shutil.which("ghdl")
-    check_true(ghdl is not None, "ghdl not found")
-    text = (ROOT / SOURCES[1]).read_text(encoding="utf-8")
-    for name, value in overrides:
-        text = _set_constant(text, name, value)
-    with tempfile.TemporaryDirectory() as work:
-        variant = Path(work) / "config_pkg.vhd"
-        variant.write_text(text, encoding="utf-8")
-        files = [str(ROOT / SOURCES[0]), str(variant), str(ROOT / TESTBENCH)]
-        base = [str(ghdl), "--std=08", f"--workdir={work}"]
-        for command in (
-            [*base[:1], "-a", *base[1:], *files],
-            [*base[:1], "-e", *base[1:], "config_pkg_tb"],
-            [*base[:1], "-r", *base[1:], "config_pkg_tb", "--stop-time=1ns"],
-        ):
-            done = subprocess.run(
-                command, capture_output=True, text=True, check=False
-            )
-            if done.returncode != 0:
-                return done.returncode, done.stdout + done.stderr
-    return 0, ""
 
 
 @cocotb.test()
@@ -177,7 +205,7 @@ async def test_isa_string(dut: Dut) -> None:
 async def test_valid_variant_elaborates(dut: Dut) -> None:
     """Cheque que uma configuração RV64 válida passa no check_config."""
     del dut
-    status, output = _elaborate((("RV64", "true"), ("ADDR_BITS", "40")))
+    status, output = elaborate((("RV64", "true"), ("ADDR_BITS", "40")))
     check_equal(status, 0, output)
 
 
@@ -196,9 +224,9 @@ COMPACT = (
 async def test_compact_map_below_16_bits(dut: Dut) -> None:
     """Cheque que um mapa compacto elabora com menos de 16 bits."""
     del dut
-    status, output = _elaborate(COMPACT)
+    status, output = elaborate(COMPACT)
     check_equal(status, 0, output)
-    status, output = _elaborate((*COMPACT, ("ADDR_BITS", "13")))
+    status, output = elaborate((*COMPACT, ("ADDR_BITS", "13")))
     check_true(status != 0, "a map above ADDR_BITS was accepted")
     check_true("resize_exact" in output, output)
 
@@ -208,9 +236,27 @@ async def test_invalid_configurations_fail(dut: Dut) -> None:
     """Cheque que o check_config barra cada configuração inválida."""
     del dut
     for name, value, message in INVALID:
-        status, output = _elaborate(((name, value),))
+        status, output = elaborate(((name, value),))
         check_true(status != 0, f"{name}={value} was accepted")
         check_true(message in output, f"{name}={value}: {output}")
+
+
+@cocotb.test()
+async def test_invalid_combinations_fail(dut: Dut) -> None:
+    """Cheque que o check_config barra cada combinação inválida."""
+    del dut
+    for overrides, message in INVALID_SETS:
+        status, output = elaborate(overrides)
+        check_true(status != 0, f"{overrides} was accepted")
+        check_true(message in output, f"{overrides}: {output}")
+
+
+@cocotb.test()
+async def test_debug_and_traceelaborate(dut: Dut) -> None:
+    """Cheque que depuração e trace juntos passam no check_config."""
+    del dut
+    status, output = elaborate(DEBUG_AND_TRACE)
+    check_equal(status, 0, output)
 
 
 @cocotb.test()
@@ -221,7 +267,7 @@ async def test_m_with_zmmul_elaborates(dut: Dut) -> None:
         (("ISA_ZMMUL", "true"),),
         (("ISA_M", "true"), ("ISA_ZMMUL", "true")),
     ):
-        status, output = _elaborate(overrides)
+        status, output = elaborate(overrides)
         check_equal(status, 0, output)
 
 
@@ -229,7 +275,7 @@ async def test_m_with_zmmul_elaborates(dut: Dut) -> None:
 async def test_every_switch_on_elaborates(dut: Dut) -> None:
     """Cheque que o pacote elabora com todas as chaves ligadas."""
     del dut
-    status, output = _elaborate(tuple((name, "true") for name in SWITCHES))
+    status, output = elaborate(tuple((name, "true") for name in SWITCHES))
     check_equal(status, 0, output)
 
 
@@ -248,7 +294,7 @@ async def test_cache_rules_accept_buses(dut: Dut) -> None:
         ),
         (("MEM_INSTR_ON_BUS", "true"), ("MEM_DATA_ON_BUS", "true")),
     ):
-        status, output = _elaborate(overrides)
+        status, output = elaborate(overrides)
         check_equal(status, 0, output)
 
 
@@ -260,14 +306,56 @@ INVALID_PROFILES = (
     (("ISA_PROFILE", '"RVA23U64"'), ("RVE", "false"), "desconhecido"),
 )
 
+# O que os perfis obrigam, sobre a configuração padrão (com Zicclsm).
+RVI20U32 = tuple(
+    (name, "true")
+    for name in (
+        "ISA_M",
+        "ISA_ZMMUL",
+        "ISA_ZCA",
+        "ISA_ZICSR",
+        "ISA_ZICNTR",
+        "ISA_ZIHPM",
+        "ISA_ZIFENCEI",
+        "ISA_ZTSO",
+    )
+)
+MC100 = (
+    *RVI20U32,
+    ("PRIV_M_INTERRUPTS", "true"),
+    ("PRIV_ACCESS_FAULTS", "true"),
+    ("PRIV_PMP_ENTRIES", "16"),
+)
+MC200 = (
+    *MC100,
+    *(
+        (name, "true")
+        for name in (
+            "ISA_ZBA",
+            "ISA_ZBB",
+            "ISA_ZBS",
+            "ISA_ZCB",
+            "ISA_ZCMP",
+            "ISA_ZCMT",
+            "ISA_U",
+        )
+    ),
+)
+PROFILES = (("RVI20U32", RVI20U32), ("MC100-32", MC100), ("MC200-32", MC200))
+
 
 @cocotb.test()
 async def test_riscv_profile(dut: Dut) -> None:
     """Cheque que o perfil declarado é aceito ou recusado pelo nome."""
     del dut
-    status, output = _elaborate((("ISA_PROFILE", '"RVI20U32"'),))
-    check_equal(status, 0, output)
+    for name, needed in PROFILES:
+        chosen = ("ISA_PROFILE", f'"{name}"')
+        status, output = elaborate((chosen, *needed))
+        check_equal(status, 0, output)
+        status, output = elaborate((chosen, *needed[:-1]))
+        check_true(status != 0, f"{name} without {needed[-1][0]} accepted")
+        check_true(f"{name} exige" in output, output)
     for profile, change, message in INVALID_PROFILES:
-        status, output = _elaborate((profile, change))
+        status, output = elaborate((profile, change))
         check_true(status != 0, f"{profile[1]} with {change} was accepted")
         check_true(message in output, f"{change}: {output}")

@@ -42,6 +42,9 @@ Os blocos ficam em `src/`.
 | Pacote | Função |
 | :--- | :--- |
 | `config_pkg` | Configuração do processador: base da ISA, extensões, caches e mapa de memória. |
+| `rhti_pkg` | Interface entre o hart e o codificador de trace (`RHTI`). |
+| `trace_control_pkg` | Registradores de controle do trace. |
+| `trace_stream_pkg` | Fluxo entre codificador, funil e destinos de trace. |
 | `utils_pkg` | Tipos e funções auxiliares, como comparação, redução de bits e `log2_ceil`. |
 
 No `config_pkg`, os prefixos `ISA_`, `PRIV_` e `MEM_` indicam extensão, recurso privilegiado e sistema de memória. O arquivo daqui traz os valores padrão, e cada plataforma o troca por uma versão própria.
