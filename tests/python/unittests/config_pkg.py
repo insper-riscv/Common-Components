@@ -62,6 +62,69 @@ INVALID = (
     ),
     ("MEM_L1I", "true", "exige MEM_INSTR_ON_BUS"),
     ("MEM_L1D", "true", "exige MEM_DATA_ON_BUS"),
+    ("ISA_C", "true", "C exige Zca"),
+    ("ISA_ZCLSD", "true", "Zclsd exige Zilsd e Zca"),
+    ("ISA_SDEXT", "true", "Sdext exige Zicsr"),
+    ("ISA_SMEPMP", "true", "ISA_SMEPMP exige PRIV_PMP_ENTRIES"),
+    ("DBG_MODULE", "true", "DBG_MODULE exige ISA_SDEXT"),
+    ("DBG_JTAG", "PINS", "exige DBG_MODULE"),
+    ("DBG_TRIGGERS", "4", "DBG_TRIGGERS diferente de 0 exige ISA_SDTRIG"),
+    ("DBG_TRIGGERS", "9", "DBG_TRIGGERS aceita"),
+    ("DBG_TRACE_FORMAT", "NTRACE", "fora do padrao exige DBG_TRACE"),
+    ("DBG_TRACE_SINK", "SMEM", "ainda nao aceita SMEM"),
+    ("DBG_TRACE_RAM_KB", "3", "DBG_TRACE_RAM_KB aceita"),
+)
+
+# Trace ligado, base das combinações inválidas de mais de uma constante.
+TRACE = (("DBG_TRACE", "true"),)
+NTRACE = (*TRACE, ("DBG_TRACE_FORMAT", "NTRACE"))
+
+# Trocas em conjunto que uma asserção deve barrar, com o texto dela.
+INVALID_SETS = (
+    (
+        (
+            ("RV64", "true"),
+            ("ADDR_BITS", "57"),
+            ("ISA_ZICSR", "true"),
+            ("PRIV_PMP_ENTRIES", "16"),
+        ),
+        "acima do limite do PMP",
+    ),
+    ((("RV64", "true"), ("ISA_ZILSD", "true")), "ISA_ZILSD so existe"),
+    (
+        (("ISA_SDTRIG", "true"), ("ISA_ZICSR", "true")),
+        "ISA_SDTRIG exige DBG_TRIGGERS",
+    ),
+    ((*TRACE, ("DBG_TRACE_RAM_KB", "0")), "destino RAM"),
+    ((*TRACE, ("DBG_TRACE_SINK", "PIB")), "PIB exige"),
+    ((*TRACE, ("DBG_TRACE_PIB_WIDTH", "8")), "MICTOR38"),
+    ((*TRACE, ("DBG_TRACE_RETURN_MODE", "FULL")), "RETURN_STACK maior"),
+    (
+        (
+            *NTRACE,
+            ("DBG_TRACE_RETURN_MODE", "FULL"),
+            ("DBG_TRACE_RETURN_STACK", "6"),
+        ),
+        "DBG_TRACE_RETURN_STACK ate 5",
+    ),
+    ((*NTRACE, ("DBG_TRACE_BPRED_BITS", "1")), "FORMAT ETRACE"),
+    ((*NTRACE, ("DBG_TRACE_DATA", "true")), "DATA exige DBG_TRACE_FORMAT"),
+    ((*TRACE, ("DBG_TRACE_NTRACE_MODE", "HTM")), "exige DBG_TRACE_FORMAT"),
+)
+
+# Depuração e trace ligados numa combinação que o check_config aceita.
+DEBUG_AND_TRACE = (
+    ("ISA_ZICSR", "true"),
+    ("ISA_SDEXT", "true"),
+    ("ISA_SDTRIG", "true"),
+    ("DBG_MODULE", "true"),
+    ("DBG_JTAG", "VIRTUAL"),
+    ("DBG_TRIGGERS", "8"),
+    *TRACE,
+    ("DBG_TRACE_SINK", "PIB"),
+    ("DBG_TRACE_PIB_WIDTH", "16"),
+    ("DBG_TRACE_CONNECTOR", "MICTOR38"),
+    ("DBG_TRACE_DATA", "true"),
 )
 
 # Todas as chaves booleanas, ligadas juntas numa configuração válida.
@@ -86,6 +149,10 @@ SWITCHES = (
     "ISA_SSCOFPMF",
     "ISA_ZIHINTNTL",
     "ISA_ZIHINTPAUSE",
+    "ISA_ZTSO",
+    "ISA_ZCA",
+    "ISA_C",
+    "ISA_SDEXT",
 )
 
 
@@ -214,6 +281,24 @@ async def test_invalid_configurations_fail(dut: Dut) -> None:
 
 
 @cocotb.test()
+async def test_invalid_combinations_fail(dut: Dut) -> None:
+    """Cheque que o check_config barra cada combinação inválida."""
+    del dut
+    for overrides, message in INVALID_SETS:
+        status, output = _elaborate(overrides)
+        check_true(status != 0, f"{overrides} was accepted")
+        check_true(message in output, f"{overrides}: {output}")
+
+
+@cocotb.test()
+async def test_debug_and_trace_elaborate(dut: Dut) -> None:
+    """Cheque que depuração e trace juntos passam no check_config."""
+    del dut
+    status, output = _elaborate(DEBUG_AND_TRACE)
+    check_equal(status, 0, output)
+
+
+@cocotb.test()
 async def test_m_with_zmmul_elaborates(dut: Dut) -> None:
     """Cheque que Zmmul elabora sozinha e junto com M."""
     del dut
@@ -260,13 +345,55 @@ INVALID_PROFILES = (
     (("ISA_PROFILE", '"RVA23U64"'), ("RVE", "false"), "desconhecido"),
 )
 
+# O que os perfis obrigam, sobre a configuração padrão (com Zicclsm).
+RVI20U32 = tuple(
+    (name, "true")
+    for name in (
+        "ISA_M",
+        "ISA_ZMMUL",
+        "ISA_ZCA",
+        "ISA_ZICSR",
+        "ISA_ZICNTR",
+        "ISA_ZIHPM",
+        "ISA_ZIFENCEI",
+        "ISA_ZTSO",
+    )
+)
+MC100 = (
+    *RVI20U32,
+    ("PRIV_M_INTERRUPTS", "true"),
+    ("PRIV_ACCESS_FAULTS", "true"),
+    ("PRIV_PMP_ENTRIES", "16"),
+)
+MC200 = (
+    *MC100,
+    *(
+        (name, "true")
+        for name in (
+            "ISA_ZBA",
+            "ISA_ZBB",
+            "ISA_ZBS",
+            "ISA_ZCB",
+            "ISA_ZCMP",
+            "ISA_ZCMT",
+            "ISA_U",
+        )
+    ),
+)
+PROFILES = (("RVI20U32", RVI20U32), ("MC100-32", MC100), ("MC200-32", MC200))
+
 
 @cocotb.test()
 async def test_riscv_profile(dut: Dut) -> None:
     """Cheque que o perfil declarado é aceito ou recusado pelo nome."""
     del dut
-    status, output = _elaborate((("ISA_PROFILE", '"RVI20U32"'),))
-    check_equal(status, 0, output)
+    for name, needed in PROFILES:
+        chosen = ("ISA_PROFILE", f'"{name}"')
+        status, output = _elaborate((chosen, *needed))
+        check_equal(status, 0, output)
+        status, output = _elaborate((chosen, *needed[:-1]))
+        check_true(status != 0, f"{name} without {needed[-1][0]} accepted")
+        check_true(f"{name} exige" in output, output)
     for profile, change, message in INVALID_PROFILES:
         status, output = _elaborate((profile, change))
         check_true(status != 0, f"{profile[1]} with {change} was accepted")
