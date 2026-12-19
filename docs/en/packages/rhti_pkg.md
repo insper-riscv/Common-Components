@@ -24,7 +24,7 @@ The hart retires one instruction per cycle. There is a single block per cycle an
 | `dsize_width_p` | `RHTI_DSIZE_WIDTH` | 2 |
 | interface `data_width_p` | `RHTI_DATA_WIDTH` | $2 \times \mathrm{XLEN}$ |
 
-The 4-bit `itype` tells calls, returns, and co-routine swaps apart, which implicit return requires. The data in `te_data` packets has `XLEN` bits; the doubled width belongs to the interface only, which carries the operand and the loaded data of a CSR or atomic access in the same cycle.
+The 4-bit `itype` tells calls, returns, and co-routine swaps apart, which implicit return requires. The data in `te_data` packets has `XLEN` bits; the doubled width belongs to the interface only, which carries the operand and the loaded data of a CSR or atomic access in the same cycle. Of the `RHTI_CONTEXT_WIDTH` context bits from the hart, the packets carry `DBG_TRACE_CONTEXT_BITS`; with 0, the encoder leaves the context out.
 
 ## 3. Records
 
@@ -58,7 +58,7 @@ The 4-bit `itype` tells calls, returns, and co-routine swaps apart, which implic
 | `dsize` | The access has $2^{\mathrm{dsize}}$ bytes. |
 | `data` | Value or operand in `XLEN - 1 downto 0`; loaded data of a CSR or atomic access in the high half. |
 
-A multi-access instruction, such as those of `Zcmp`, retires only once and reports one access at a time, with its own `dtype`. In those cycles `dretire` rises with `iretire` at `0`, and the fields of the instruction record are valid.
+A multi-access instruction, such as those of `Zcmp` and the pairs of `Zilsd` and `Zclsd`, retires only once and reports one access at a time, with its own `dtype`. In those cycles `dretire` rises with `iretire` at `0`, and the fields of the instruction record are valid.
 
 ## 4. Relation with RVFI
 

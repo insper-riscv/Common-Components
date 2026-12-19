@@ -24,7 +24,7 @@ O hart retira uma instrução por ciclo. Há um só bloco por ciclo e um só ace
 | `dsize_width_p` | `RHTI_DSIZE_WIDTH` | 2 |
 | `data_width_p` da interface | `RHTI_DATA_WIDTH` | $2 \times \mathrm{XLEN}$ |
 
-O `itype` de 4 bits separa chamada, retorno e troca de corrotina, o que o retorno implícito exige. Os dados dos pacotes `te_data` têm `XLEN` bits; a largura dobrada é só da interface, que leva o operando e o dado lido de um CSR ou de uma atômica no mesmo ciclo.
+O `itype` de 4 bits separa chamada, retorno e troca de corrotina, o que o retorno implícito exige. Os dados dos pacotes `te_data` têm `XLEN` bits; a largura dobrada é só da interface, que leva o operando e o dado lido de um CSR ou de uma atômica no mesmo ciclo. Dos `RHTI_CONTEXT_WIDTH` bits de contexto do hart, os pacotes levam `DBG_TRACE_CONTEXT_BITS`; com 0, o codificador omite o contexto.
 
 ## 3. Registros
 
@@ -58,7 +58,7 @@ O `ECALL` e o `EBREAK` não retiram: saem como exceção com `iretire` em `0`. O
 | `dsize` | O acesso tem $2^{\mathrm{dsize}}$ bytes. |
 | `data` | Valor ou operando em `XLEN - 1 downto 0`; dado lido de CSR ou atômica na metade alta. |
 
-Uma instrução de vários acessos, como as do `Zcmp`, é retirada uma só vez e reporta um acesso por vez, com `dtype` próprio. Nesses ciclos `dretire` sobe com `iretire` em `0`, e os campos do registro de instruções valem.
+Uma instrução de vários acessos, como as do `Zcmp` e os pares de `Zilsd` e `Zclsd`, é retirada uma só vez e reporta um acesso por vez, com `dtype` próprio. Nesses ciclos `dretire` sobe com `iretire` em `0`, e os campos do registro de instruções valem.
 
 ## 4. Relação com o RVFI
 

@@ -9,8 +9,9 @@
 --
 -- Sem instrução nem acesso no ciclo, o hart entrega RHTI_INSTR_NONE e
 -- RHTI_DATA_NONE nos campos de retirada. Numa instrução de vários acessos
--- (Zcmp), dretire sobe antes da retirada, e os campos do registro de instrução
--- valem com dretire em '1' mesmo com iretire em '0'.
+-- (Zcmp e os pares de Zilsd e Zclsd), dretire sobe antes da retirada, e os
+-- campos do registro de instrução valem com dretire em '1' mesmo com iretire
+-- em '0'.
 --
 -- As larguras que dependem da configuração saem do config_pkg (XLEN e
 -- ISA_ZCA). Este pacote não gera lógica.
@@ -31,7 +32,7 @@ package rhti_pkg is
     constant RHTI_ECAUSE_WIDTH  : natural := 5;
     -- privilege_width_p: modos U e M; o modo de depuração sai em trcstate.
     constant RHTI_PRIV_WIDTH    : natural := 2;
-    -- context_width_p: contexto informado pelo hart.
+    -- context_width_p: contexto informado pelo hart; os pacotes levam DBG_TRACE_CONTEXT_BITS dele.
     constant RHTI_CONTEXT_WIDTH : natural := 32;
     -- ctype_width_p: forma de reportar o contexto.
     constant RHTI_CTYPE_WIDTH   : natural := 2;
