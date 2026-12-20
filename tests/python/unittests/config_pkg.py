@@ -245,7 +245,7 @@ async def test_default_widths(dut: Dut) -> None:
     """Cheque XLEN, REG_BITS, NUM_REGS, ADDR_BITS e os subtipos."""
     await Timer(1, unit="ns")
     for name, expected in DEFAULT_WIDTHS.items():
-        check_equal(int(getattr(dut, f"o_{name}").value), expected, name)
+        check_equal(int(dut[f"o_{name}"].value), expected, name)
     check_equal(int(dut.o_rv64.value), 0)
     check_equal(int(dut.o_rve.value), 0)
     check_equal(int(dut.o_isa_ok.value), 1)
@@ -277,7 +277,7 @@ async def test_default_composites_and_map(dut: Dut) -> None:
         "data_end": 0x40000000,
     }
     for name, value in expected.items():
-        check_equal(int(getattr(dut, f"o_{name}").value), value, name)
+        check_equal(int(dut[f"o_{name}"].value), value, name)
 
 
 @cocotb.test()
