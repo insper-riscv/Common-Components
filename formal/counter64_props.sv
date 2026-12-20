@@ -65,7 +65,9 @@ module props (input clk);
     p_ovf <= reset ? 1'b0 : ideal_ovf;
   end
 
-  // Os registradores zeram de forma assíncrona: com o reset em '1' a leitura dá o valor de reset.
+  // Os registradores zeram de forma assíncrona: com o reset em '1' a leitura dá o valor de reset, no mesmo ciclo.
+  always @(*) if (f_past && reset) assert (lo64 == 64'h0 && hi64 == 64'h0 && wrap == 1'b0);
+
   always @(posedge clk) if (f_past && !reset) begin
     // 1. O valor mostrado é o valor ideal, em todo ciclo.
     assert (lo64 == m_lo && hi64 == m_hi);
@@ -92,7 +94,7 @@ module props (input clk);
     always @(posedge clk) if (f_past && !reset) begin
       cover (p_inc && p_lo == LO_MASK && lo64 == 64'h0 && hi64 == ((p_hi + 64'd1) & HI_MASK));
       cover (p_we_hi && p_lo == LO_MASK && p_inc);
-      cover (wrap && p_we_hi);
+      cover (wrap && we_hi);
     end
   end endgenerate
 `endif

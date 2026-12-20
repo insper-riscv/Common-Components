@@ -24,8 +24,10 @@ cada prova:
 
 A tabela de provas por engines vai para a saída padrão e, quando
 definida, para $GITHUB_STEP_SUMMARY. O código de saída é 0 quando toda
-prova está ok e 1 caso contrário, também quando não há arquivo de
-resultado.
+prova está ok e 1 caso contrário. Também é 1 quando não há arquivo de
+resultado, quando um arquivo está vazio (o engine parou antes da
+primeira prova), quando um engine tem mais de um arquivo ou quando os
+engines registram vereditos esperados diferentes para a mesma prova.
 """
 
 import os
@@ -40,6 +42,10 @@ NO_ENGINE = "no engine answered"
 DISAGREE = "the engines disagree"
 
 
+class ResultError(Exception):
+    """Arquivos de resultado que não se podem juntar."""
+
+
 @dataclass
 class Proof:
     """Uma prova e o que cada engine disse sobre ela."""
@@ -50,10 +56,14 @@ class Proof:
 
 @dataclass
 class Table:
-    """Provas na ordem em que aparecem e os engines que responderam."""
+    """Provas na ordem em que aparecem e os engines com arquivo.
+
+    ``silent`` guarda os engines cujo arquivo não tem prova nenhuma.
+    """
 
     engines: list[str] = field(default_factory=list[str])
     proofs: dict[str, Proof] = field(default_factory=dict[str, Proof])
+    silent: list[str] = field(default_factory=list[str])
 
 
 def engine_of(path: Path) -> str:
@@ -89,19 +99,31 @@ def field_of(row: list[str], number: int) -> str:
     return row[number - 1] if len(row) >= number else ""
 
 
+def record(table: Table, engine: str, row: list[str]) -> None:
+    """Acrescente à tabela o que uma linha de resultado diz."""
+    proof_id, wanted = field_of(row, 1), field_of(row, 2)
+    proof = table.proofs.setdefault(proof_id, Proof(wanted))
+    if proof.wanted != wanted:
+        raise ResultError(
+            f"proof {proof_id}: the engines record different wanted "
+            f"verdicts ({proof.wanted} and {wanted})"
+        )
+    proof.verdicts[engine] = field_of(row, 3)
+
+
 def load(files: list[Path]) -> Table:
     """Leia todos os arquivos de resultado numa só tabela."""
     table = Table()
     for path in files:
+        engine = engine_of(path)
+        if engine in table.engines:
+            raise ResultError(f"engine {engine} has two result files")
+        table.engines.append(engine)
         rows = records(path)
         if not rows:
-            continue
-        engine = engine_of(path)
-        table.engines.append(engine)
+            table.silent.append(engine)
         for row in rows:
-            proof = table.proofs.setdefault(field_of(row, 1), Proof())
-            proof.wanted = field_of(row, 2)
-            proof.verdicts[engine] = field_of(row, 3)
+            record(table, engine, row)
     return table
 
 
@@ -162,15 +184,32 @@ def main(argv: list[str]) -> int:
             file=sys.stderr,
         )
         return 1
-    report, failed = render(load(files))
+    try:
+        table = load(files)
+    except ResultError as error:
+        print(f"formal: FAILED ({error})", file=sys.stderr)
+        return 1
+    report, failed = render(table)
     sys.stdout.write(report)
     write_summary(report)
+    return conclude(table.silent, failed)
+
+
+def conclude(silent: list[str], failed: int) -> int:
+    """Diga por que o conjunto falhou, se falhou, e devolva o código."""
+    for engine in silent:
+        print(
+            f"formal: FAILED (engine {engine} wrote an empty result file, "
+            "so it stopped before its first proof)",
+            file=sys.stderr,
+        )
     if failed:
         print(
             "formal: FAILED (some proof has no answer, or the engines "
             "disagree, or they differ from the wanted verdict)",
             file=sys.stderr,
         )
+    if failed or silent:
         return 1
     print("formal: every proof was decided and agrees with what is wanted")
     return 0
