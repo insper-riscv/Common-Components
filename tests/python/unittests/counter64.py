@@ -48,6 +48,15 @@ async def step(
     return value(dut)
 
 
+async def check_wrap_pulse(dut: Dut) -> None:
+    """Estoure um contador cheio e cheque o pulso de um ciclo."""
+    check_equal(int(dut.o_wrap.value), 0, "o_wrap before the sum")
+    check_equal(await step(dut, inc=1), 0, "the counter wraps to zero")
+    check_equal(int(dut.o_wrap.value), 1, "no pulse on the wrap")
+    check_equal(await step(dut), 0)
+    check_equal(int(dut.o_wrap.value), 0, "the pulse lasted two cycles")
+
+
 @cocotb.test()
 async def test_reset_and_hold(dut: Dut) -> None:
     """Cheque o valor de reset e que o valor se mantém sem i_inc."""
@@ -136,3 +145,34 @@ async def test_reset_clears_both_halves_and_the_carry(dut: Dut) -> None:
     dut.i_rst.value = 0
     check_equal(value(dut), 0)
     check_equal(await step(dut), 0)
+
+
+@cocotb.test()
+async def test_the_full_width_wrap_pulses_once(dut: Dut) -> None:
+    """Cheque o pulso de o_wrap no estouro dos 64 bits."""
+    await start(dut)
+    await step(dut, we_lo=MASK32)
+    await step(dut, we_hi=MASK32)
+    await check_wrap_pulse(dut)
+
+
+@cocotb.test()
+async def test_a_low_half_carry_is_not_a_wrap(dut: Dut) -> None:
+    """Cheque que só o vai-um da metade baixa não pulsa o_wrap."""
+    await start(dut)
+    await step(dut, we_lo=MASK32)
+    check_equal(await step(dut, inc=1), 1 << 32)
+    check_equal(int(dut.o_wrap.value), 0)
+
+
+@cocotb.test()
+async def test_a_write_of_zero_is_not_a_wrap(dut: Dut) -> None:
+    """Cheque que zerar o contador por escrita não pulsa o_wrap."""
+    await start(dut)
+    await step(dut, we_lo=MASK32)
+    await step(dut, we_hi=MASK32)
+    await step(dut, inc=1, we_lo=0)
+    check_equal(int(dut.o_wrap.value), 0, "pulse on the low write")
+    await step(dut, inc=1, we_hi=0)
+    check_equal(value(dut), 1)
+    check_equal(int(dut.o_wrap.value), 0, "pulse on the high write")

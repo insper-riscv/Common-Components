@@ -49,3 +49,13 @@ async def test_clear_needs_a_clock_edge_and_beats_the_write(
     check_equal(int(dut.o_d.value), 0xFFFF, "cleared before the edge")
     result = await clock_in(dut, 0x1234, 1, 1)
     check_equal(result, 0, "the write won over the clear")
+
+
+@cocotb.test()
+async def test_clear_does_not_need_the_enable(dut: Dut) -> None:
+    """Limpe com i_clear alto e i_enable baixo."""
+    await start(dut)
+    check_equal(await clock_in(dut, 0xABCD, 1, 0), 0xABCD)
+    check_equal(
+        await clock_in(dut, 0x1234, 0, 1), 0, "the clear needed the enable"
+    )
