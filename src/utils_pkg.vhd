@@ -21,11 +21,13 @@ package utils_pkg is
     -- Matriz não-constrangida de palavras de dados (compatível com VHDL-2008).
     type word_array_t is array(natural range <>) of std_logic_vector;
 
-    -- Retorna '1' quando os vetores a e b são bit a bit iguais, e '0' caso contrário.
+    -- Retorna '1' quando os vetores a e b são bit a bit iguais, e '0' caso contrário. Falha quando a e b têm
+    -- larguras diferentes.
 
     function equals (a : in std_logic_vector; b : in std_logic_vector) return std_logic;
 
-    -- Retorna '1' quando os vetores a e b diferem em pelo menos um bit, e '0' caso contrário.
+    -- Retorna '1' quando os vetores a e b diferem em pelo menos um bit, e '0' caso contrário. Falha quando a e b
+    -- têm larguras diferentes.
 
     function not_equals (a : in std_logic_vector; b : in std_logic_vector) return std_logic;
 
@@ -38,11 +40,12 @@ package utils_pkg is
     function reverse_vector (l : in std_logic_vector) return std_logic_vector;
 
     -- Reduz o vetor l com OU em estrutura de árvore, de profundidade O(log n), o que deixa os diagramas RTL mais
-    -- compactos que a cadeia encadeada da biblioteca IEEE.
+    -- compactos que a cadeia encadeada da biblioteca IEEE. Um vetor vazio devolve '0', o elemento neutro do OU.
 
     function reduce_or (l : in std_logic_vector) return std_logic;
 
-    -- Reduz o vetor l com E em estrutura de árvore, de profundidade O(log n).
+    -- Reduz o vetor l com E em estrutura de árvore, de profundidade O(log n). Um vetor vazio devolve '1', o
+    -- elemento neutro do E.
 
     function reduce_and (l : in std_logic_vector) return std_logic;
 
@@ -92,6 +95,11 @@ package body utils_pkg is
 
     begin
 
+        assert a'length = b'length
+            report "equals: a e b devem ter a mesma largura, mas tem " & integer'image(a'length) & " e "
+            & integer'image(b'length) & " bits"
+            severity failure;
+
         -- 1. Realiza a comparacao bit a bit usando XNOR
         -- 2. Combina os resultados com uma operacao AND
         for i in av'range loop
@@ -115,6 +123,11 @@ package body utils_pkg is
         variable result : std_logic := '0';
 
     begin
+
+        assert a'length = b'length
+            report "not_equals: a e b devem ter a mesma largura, mas tem " & integer'image(a'length) & " e "
+            & integer'image(b'length) & " bits"
+            severity failure;
 
         -- 1. Realiza a comparacao bit a bit usando XOR
         -- 2. Combina os resultados com uma operacao OR
@@ -154,7 +167,9 @@ package body utils_pkg is
 
     begin
 
-        if l'length = 1 then
+        if l'length = 0 then
+            return '0';
+        elsif l'length = 1 then
             return l(l'low);
         elsif l'length = 2 then
             return l(l'low) or l(l'high);
@@ -173,7 +188,9 @@ package body utils_pkg is
 
     begin
 
-        if l'length = 1 then
+        if l'length = 0 then
+            return '1';
+        elsif l'length = 1 then
             return l(l'low);
         elsif l'length = 2 then
             return l(l'low) and l(l'high);
@@ -196,13 +213,17 @@ package body utils_pkg is
     function log2_ceil (arg : positive) return natural is
 
         -- Contador do expoente, o primeiro n tal que 2^n >= arg.
-        variable result : natural := 0;
+        variable result    : natural := 0;
+        -- Parte de arg - 1 que os expoentes já contados não cobrem.
+        variable remaining : natural := arg - 1;
 
     begin
 
-        while (2 ** result) < arg loop
+        -- Divisões sucessivas, porque 2 ** result estoura o integer para arg acima de 2 ** 30.
+        while remaining > 0 loop
 
-            result := result + 1;
+            remaining := remaining / 2;
+            result    := result + 1;
 
         end loop;
 
@@ -212,13 +233,22 @@ package body utils_pkg is
 
     function is_power_of_two (arg : natural) return boolean is
 
+        -- O que sobra de arg depois de retirar os fatores 2.
+        variable odd_part : natural := arg;
+
     begin
 
         if arg = 0 then
             return false;
         end if;
 
-        return (2 ** log2_ceil(arg)) = arg;
+        while (odd_part mod 2) = 0 loop
+
+            odd_part := odd_part / 2;
+
+        end loop;
+
+        return odd_part = 1;
 
     end function is_power_of_two;
 

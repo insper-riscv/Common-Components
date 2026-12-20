@@ -55,6 +55,27 @@ def elaborate(
         return _run_ghdl(work, Path(testbench).stem, files, generics)
 
 
+def simulate(
+    top: str,
+    sources: Sequence[str],
+    generics: Sequence[str] = (),
+    text: str = "",
+) -> tuple[int, str]:
+    """Elabore e simule um topo sobre os fontes e retorne o status.
+
+    Um testbench dado em `text` é escrito num arquivo temporário e
+    analisado depois dos fontes. Os generics, na forma `nome=valor`,
+    valem para a simulação.
+    """
+    with tempfile.TemporaryDirectory() as work:
+        files = [str(ROOT / name) for name in sources]
+        if text:
+            bench = Path(work) / f"{top}.vhd"
+            bench.write_text(text, encoding="utf-8")
+            files.append(str(bench))
+        return _run_ghdl(work, top, files, generics)
+
+
 def _run_ghdl(
     work: str, top: str, files: list[str], generics: Sequence[str]
 ) -> tuple[int, str]:

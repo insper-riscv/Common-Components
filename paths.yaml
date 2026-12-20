@@ -64,7 +64,7 @@ provides:
       - src/mux_32x1.vhd
       - src/mux_64x1.vhd
   onehot_decoder:
-    requires: []
+    requires: [utils]
     sources:
       - src/onehot_decoder.vhd
   synchronizer:

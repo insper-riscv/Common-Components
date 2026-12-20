@@ -555,6 +555,7 @@
     "OnehotDecoder": {
         "toplevel": "onehot_decoder",
         "sources": [
+            "src/utils_pkg.vhd",
             "src/onehot_decoder.vhd"
         ],
         "test_module": "tests.python.unittests.onehot_decoder",
