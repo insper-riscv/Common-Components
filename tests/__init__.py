@@ -1,1 +1,1 @@
-"""Cocotb tests of the VHDL entities."""
+"""Testes cocotb das entidades VHDL."""

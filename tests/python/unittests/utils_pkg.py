@@ -13,14 +13,35 @@ from tests.python.unittests.variants import simulate
 
 
 async def apply(dut: Dut, a: int, b: int = 0) -> None:
-    """Aplique os dois operandos e espere as saídas se estabilizarem."""
+    """Aplique os dois operandos e espere as saídas se estabilizarem.
+
+    Parameters
+    ----------
+    dut : Dut
+        Projeto sob teste.
+    a : int
+        Primeiro operando.
+    b : int, optional
+        Segundo operando, por padrão 0.
+    """
     dut.i_a.value = a
     dut.i_b.value = b
     await Timer(1, unit="ns")
 
 
 def reverse8(value: int) -> int:
-    """Retorne value com seus 8 bits em ordem invertida."""
+    """Retorne value com seus 8 bits em ordem invertida.
+
+    Parameters
+    ----------
+    value : int
+        Valor de 8 bits.
+
+    Returns
+    -------
+    int
+        O valor com os bits invertidos.
+    """
     return int(format(value, "08b")[::-1], 2)
 
 

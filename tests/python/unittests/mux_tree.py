@@ -16,6 +16,18 @@ def make_words(count: int, width: int) -> list[int]:
     O passo 37 é ímpar, então i * 37 + 11 é uma bijeção módulo
     qualquer potência de dois. Com 2**width >= count nenhuma palavra
     se repete, e um caminho errado pela árvore não passa despercebido.
+
+    Parameters
+    ----------
+    count : int
+        Quantidade de palavras.
+    width : int
+        Largura de cada palavra.
+
+    Returns
+    -------
+    list of int
+        As palavras, na ordem do seletor.
     """
     mask = (1 << width) - 1
     return [(i * 37 + 11) & mask for i in range(count)]

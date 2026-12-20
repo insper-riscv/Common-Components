@@ -1,4 +1,4 @@
-"""Test synchronizer: o_d segue i_d após `stages` bordas, bit a bit."""
+"""Teste do synchronizer: o_d segue i_d após `stages` bordas."""
 
 import cocotb
 from cocotb.clock import Clock
@@ -9,7 +9,13 @@ from tests.python.unittests.dut import Dut
 
 
 async def start(dut: Dut) -> None:
-    """Inicie o clock com o reset baixo e a entrada em zero."""
+    """Inicie o clock com o reset baixo e a entrada em zero.
+
+    Parameters
+    ----------
+    dut : Dut
+        Projeto sob teste.
+    """
     cocotb.start_soon(Clock(dut.i_clk, 10, unit="ns").start())
     dut.i_rst.value = 0
     dut.i_d.value = 0
@@ -18,7 +24,7 @@ async def start(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_latency_is_the_number_of_stages(dut: Dut) -> None:
-    """Mostra o valor novo em o_d na borda `stages`, e não antes."""
+    """Mostre o valor novo em o_d na borda `stages`, e não antes."""
     await start(dut)
     stages = int(dut.stages.value)
     for _ in range(stages):
@@ -36,7 +42,7 @@ async def test_latency_is_the_number_of_stages(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_falling_value_travels_too(dut: Dut) -> None:
-    """Atravessa a descida com a mesma latência da subida."""
+    """Atravesse a descida com a mesma latência da subida."""
     await start(dut)
     stages = int(dut.stages.value)
     dut.i_d.value = 1
@@ -56,7 +62,7 @@ async def test_falling_value_travels_too(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_each_bit_is_independent(dut: Dut) -> None:
-    """Atravessa os bits de um vetor sem misturá-los."""
+    """Atravesse os bits de um vetor sem misturá-los."""
     await start(dut)
     stages = int(dut.stages.value)
     width = int(dut.data_width.value)
@@ -75,7 +81,7 @@ async def test_each_bit_is_independent(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_a_one_cycle_pulse_is_not_lost(dut: Dut) -> None:
-    """Entrega a o_d um pulso de um período, só na latência certa."""
+    """Entregue a o_d um pulso de um período, só na latência certa."""
     await start(dut)
     stages = int(dut.stages.value)
     mask = (1 << int(dut.data_width.value)) - 1
@@ -96,7 +102,7 @@ async def test_a_one_cycle_pulse_is_not_lost(dut: Dut) -> None:
 
 @cocotb.test()
 async def test_reset_clears_every_stage(dut: Dut) -> None:
-    """Zera a saída na borda seguinte a i_rst = '1'."""
+    """Zere a saída na borda seguinte a i_rst = '1'."""
     await start(dut)
     stages = int(dut.stages.value)
     mask = (1 << int(dut.data_width.value)) - 1

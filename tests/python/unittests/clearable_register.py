@@ -9,7 +9,13 @@ from tests.python.unittests.dut import Dut
 
 
 async def start(dut: Dut) -> None:
-    """Inicie o clock e limpe o registrador."""
+    """Inicie o clock e limpe o registrador.
+
+    Parameters
+    ----------
+    dut : Dut
+        Projeto sob teste.
+    """
     cocotb.start_soon(Clock(dut.i_clk, 10, unit="ns").start())
     dut.i_clear.value = 1
     dut.i_enable.value = 0
@@ -20,7 +26,24 @@ async def start(dut: Dut) -> None:
 
 
 async def clock_in(dut: Dut, value: int, enable: int, clear: int) -> int:
-    """Aplique as entradas por uma borda e retorne o_d depois dela."""
+    """Aplique as entradas por uma borda e retorne o_d depois dela.
+
+    Parameters
+    ----------
+    dut : Dut
+        Projeto sob teste.
+    value : int
+        Valor de i_d.
+    enable : int
+        Valor de i_enable.
+    clear : int
+        Valor de i_clear.
+
+    Returns
+    -------
+    int
+        O valor de o_d depois da borda.
+    """
     dut.i_d.value = value
     dut.i_enable.value = enable
     dut.i_clear.value = clear

@@ -21,7 +21,27 @@ CONFIG_TESTBENCH = "tests/vhdl/config_pkg_tb.vhd"
 
 
 def set_constant(text: str, name: str, value: str) -> str:
-    """Retorne o texto com o valor inicial de uma constante trocado."""
+    """Retorne o texto com o valor inicial de uma constante trocado.
+
+    Parameters
+    ----------
+    text : str
+        Fonte do pacote.
+    name : str
+        Nome da constante.
+    value : str
+        Novo valor, em VHDL.
+
+    Returns
+    -------
+    str
+        O fonte com a constante trocada.
+
+    Raises
+    ------
+    AssertionError
+        Quando a constante não é achada.
+    """
     pattern = rf"(constant {name}\s*:\s*[^:]+?:= )([^;]*?)(;)"
     if name.endswith(("_END", "_BASE")):
         pattern = rf"(constant {name}\s*:\s*map_addr_st := )([^;]*?)(;)"
@@ -42,6 +62,23 @@ def elaborate(
     O testbench tem o nome de entidade do arquivo. Os fontes extras vêm
     depois do config_pkg, e os generics, na forma `nome=valor`, valem
     para a simulação.
+
+    Parameters
+    ----------
+    overrides : tuple of tuple of str and str
+        Constantes trocadas, em pares de nome e valor.
+    testbench : str, optional
+        Arquivo do testbench, por padrão o do config_pkg.
+    sources : Sequence of str, optional
+        Fontes extras, depois do config_pkg.
+    generics : Sequence of str, optional
+        Generics da simulação, na forma `nome=valor`.
+
+    Returns
+    -------
+    tuple of int and str
+        O status do GHDL e a saída do comando que falhou, ou 0 e um
+        texto vazio.
     """
     utils, config = CONFIG_SOURCES
     text = (ROOT / config).read_text(encoding="utf-8")
@@ -66,6 +103,23 @@ def simulate(
     Um testbench dado em `text` é escrito num arquivo temporário e
     analisado depois dos fontes. Os generics, na forma `nome=valor`,
     valem para a simulação.
+
+    Parameters
+    ----------
+    top : str
+        Entidade de topo.
+    sources : Sequence of str
+        Fontes VHDL, na ordem de análise.
+    generics : Sequence of str, optional
+        Generics da simulação, na forma `nome=valor`.
+    text : str, optional
+        Fonte de um testbench, por padrão nenhum.
+
+    Returns
+    -------
+    tuple of int and str
+        O status do GHDL e a saída do comando que falhou, ou 0 e um
+        texto vazio.
     """
     with tempfile.TemporaryDirectory() as work:
         files = [str(ROOT / name) for name in sources]
