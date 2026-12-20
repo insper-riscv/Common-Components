@@ -17,6 +17,8 @@ import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
+from prover import close_results
+
 AGGREGATE = Path(__file__).resolve().parent / "aggregate.py"
 
 
@@ -57,6 +59,23 @@ class Suite:
             (target / f"result-{engine}.tsv").write_text(
                 text, encoding="utf-8"
             )
+        self.decide(name, wanted, folder)
+
+    def warned(self, name: str, wanted: int, warnings: list[str]) -> None:
+        """Feche um resultado como o run.py faz e rode o agregador.
+
+        Todas as provas do arquivo dão o esperado; ``warnings`` são os
+        avisos da execução.
+        """
+        folder = self.work / name
+        folder.mkdir()
+        results = folder / "result-yices.tsv"
+        results.write_text(row("p1", "pass", "pass"), encoding="utf-8")
+        close_results(results, warnings)
+        self.decide(name, wanted, folder)
+
+    def decide(self, name: str, wanted: int, folder: Path) -> None:
+        """Rode o agregador na pasta e confira o código de saída."""
         done = subprocess.run(
             [sys.executable, str(AGGREGATE), str(folder)],
             capture_output=True,
@@ -167,6 +186,8 @@ def run_broken_cases(suite: Suite) -> None:
         1,
         {"bitwuzla": [("p1", "fail", "pass")], "yices": [safe]},
     )
+    suite.warned("a run without warnings is complete", 0, [])
+    suite.warned("a run with a warning is refused", 1, ["WARNING"])
 
 
 def main() -> int:

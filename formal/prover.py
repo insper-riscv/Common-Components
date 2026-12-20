@@ -119,6 +119,18 @@ def run_tool(command: list[str], log: Path, stdout: Path | None = None) -> int:
             ).returncode
 
 
+def close_results(results: Path, warnings: list[str]) -> None:
+    """Fecha com "end" o resultado de uma execução sem avisos.
+
+    Um aviso não muda o veredito de linha alguma, então só a falta do
+    "end" leva o formal/aggregate.py a recusar o arquivo.
+    """
+    if warnings:
+        return
+    with results.open("a", encoding="utf-8") as handle:
+        handle.write("end\n")
+
+
 @dataclass
 class Formal:
     """Estado de uma execução: engine, resultados, avisos e falha."""

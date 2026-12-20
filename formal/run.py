@@ -21,8 +21,9 @@ Além do relatório, a execução grava build/formal/result-<engine>.tsv,
 com uma linha por prova e as colunas id, esperado (pass ou fail),
 veredito (pass, fail, error ou skip), código de saída do sby,
 milissegundos e rótulo. Só uma execução que passa por todas as provas
-e mutantes fecha o arquivo com a linha "end". O formal/aggregate.py
-junta esses arquivos entre os engines e recusa o que não a tem.
+e mutantes, sem aviso, fecha o arquivo com a linha "end". O
+formal/aggregate.py junta esses arquivos entre os engines e recusa o
+que não a tem.
 
 Um aviso é um erro (veja formal/prover.py). Os defeitos propositais que
 as provas precisam pegar estão em formal/mutants.py.
@@ -43,7 +44,7 @@ from proofs import (
     prove_synchronizer,
     synthesize_mux_tree,
 )
-from prover import ENGINES, Formal, leave_virtualenv
+from prover import ENGINES, Formal, close_results, leave_virtualenv
 
 
 def read_engine() -> str:
@@ -71,8 +72,7 @@ def run(formal: Formal) -> None:
     for mutant in MUTANTS:
         formal.mutant(mutant)
     # Só chega aqui quem passou por tudo (veja formal/aggregate.py).
-    with formal.results.open("a", encoding="utf-8") as handle:
-        handle.write("end\n")
+    close_results(formal.results, formal.warnings)
 
 
 def main() -> None:
