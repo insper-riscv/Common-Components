@@ -12,9 +12,10 @@ Roda de qualquer pasta::
 Cada engine grava result-<engine>.tsv (veja formal/run.py): uma linha
 por prova, com o id, o veredito esperado (pass ou fail), o veredito do
 engine (pass, fail, error ou skip), o código de saída do sby, os
-milissegundos e o rótulo. Um error (sem veredito: tempo esgotado,
-queda) e um skip (prova que o engine não faz) não são respostas. Para
-cada prova:
+milissegundos e o rótulo. A última linha é ``end``, que só uma
+execução que passou por todas as provas e mutantes grava. Um error (sem
+veredito: tempo esgotado, queda) e um skip (prova que o engine não faz)
+não são respostas. Para cada prova:
 
     nenhum engine respondeu                    -> FAIL (ninguém decidiu)
     um engine disse pass e outro fail          -> FAIL (os engines
@@ -25,9 +26,10 @@ cada prova:
 A tabela de provas por engines vai para a saída padrão e, quando
 definida, para $GITHUB_STEP_SUMMARY. O código de saída é 0 quando toda
 prova está ok e 1 caso contrário. Também é 1 quando não há arquivo de
-resultado, quando um arquivo está vazio (o engine parou antes da
-primeira prova), quando um engine tem mais de um arquivo ou quando os
-engines registram vereditos esperados diferentes para a mesma prova.
+resultado, quando um arquivo não termina em ``end`` (o engine parou no
+meio da execução), quando um engine tem mais de um arquivo ou quando
+os engines registram vereditos esperados diferentes para a mesma
+prova.
 """
 
 import os
@@ -38,6 +40,8 @@ from pathlib import Path
 
 USAGE = "usage: aggregate.py <directory>"
 ARGS_WITH_FOLDER = 2
+# Última linha de um arquivo de execução completa (formal/run.py).
+END_ROW = ["end"]
 NO_ENGINE = "no engine answered"
 DISAGREE = "the engines disagree"
 
@@ -58,12 +62,12 @@ class Proof:
 class Table:
     """Provas na ordem em que aparecem e os engines com arquivo.
 
-    ``silent`` guarda os engines cujo arquivo não tem prova nenhuma.
+    ``incomplete`` guarda os engines cuja execução parou antes do fim.
     """
 
     engines: list[str] = field(default_factory=list[str])
     proofs: dict[str, Proof] = field(default_factory=dict[str, Proof])
-    silent: list[str] = field(default_factory=list[str])
+    incomplete: list[str] = field(default_factory=list[str])
 
 
 def engine_of(path: Path) -> str:
@@ -120,8 +124,10 @@ def load(files: list[Path]) -> Table:
             raise ResultError(f"engine {engine} has two result files")
         table.engines.append(engine)
         rows = records(path)
-        if not rows:
-            table.silent.append(engine)
+        if rows[-1:] == [END_ROW]:
+            rows.pop()
+        else:
+            table.incomplete.append(engine)
         for row in rows:
             record(table, engine, row)
     return table
@@ -192,15 +198,15 @@ def main(argv: list[str]) -> int:
     report, failed = render(table)
     sys.stdout.write(report)
     write_summary(report)
-    return conclude(table.silent, failed)
+    return conclude(table.incomplete, failed)
 
 
-def conclude(silent: list[str], failed: int) -> int:
+def conclude(incomplete: list[str], failed: int) -> int:
     """Diga por que o conjunto falhou, se falhou, e devolva o código."""
-    for engine in silent:
+    for engine in incomplete:
         print(
-            f"formal: FAILED (engine {engine} wrote an empty result file, "
-            "so it stopped before its first proof)",
+            f"formal: FAILED (the result file of engine {engine} does not "
+            "end with the end line, so its run stopped before the last proof)",
             file=sys.stderr,
         )
     if failed:
@@ -209,7 +215,7 @@ def conclude(silent: list[str], failed: int) -> int:
             "disagree, or they differ from the wanted verdict)",
             file=sys.stderr,
         )
-    if failed or silent:
+    if failed or incomplete:
         return 1
     print("formal: every proof was decided and agrees with what is wanted")
     return 0

@@ -37,11 +37,13 @@ class Suite:
         name: str,
         wanted: int,
         results: dict[str, list[tuple[str, str, str]]],
+        truncated: tuple[str, ...] = (),
     ) -> None:
         """Escreva os resultados do caso, rode o agregador e confira.
 
         A chave de ``results`` é o engine, com uma subpasta opcional à
-        frente (``a/yices``).
+        frente (``a/yices``). O arquivo de uma chave em ``truncated``
+        fica sem a linha "end", como o de uma execução interrompida.
         """
         folder = self.work / name
         folder.mkdir()
@@ -50,6 +52,8 @@ class Suite:
             target = folder.joinpath(*parents)
             target.mkdir(exist_ok=True)
             text = "".join(row(*each) for each in rows)
+            if key not in truncated:
+                text += "end\n"
             (target / f"result-{engine}.tsv").write_text(
                 text, encoding="utf-8"
             )
@@ -129,11 +133,29 @@ def run_cases(suite: Suite) -> None:
 def run_broken_cases(suite: Suite) -> None:
     """Rode os casos em que os arquivos de resultado estão errados."""
     safe = ("p1", "pass", "pass")
-    suite.case("every result file is empty", 1, {"yices": []})
+    suite.case(
+        "every engine stopped after only some proofs",
+        1,
+        {"yices": [safe], "bitwuzla": [safe]},
+        truncated=("yices", "bitwuzla"),
+    )
+    suite.case(
+        "one engine stopped early and another finished",
+        1,
+        {"yices": [safe], "bitwuzla": [safe]},
+        truncated=("yices",),
+    )
+    suite.case(
+        "every result file is empty",
+        1,
+        {"yices": []},
+        truncated=("yices",),
+    )
     suite.case(
         "one engine wrote an empty result file",
         1,
         {"bitwuzla": [safe], "yices": []},
+        truncated=("yices",),
     )
     suite.case(
         "two result files for one engine",
