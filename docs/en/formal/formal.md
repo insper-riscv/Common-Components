@@ -24,7 +24,7 @@ Each deliberate defect of the VHDL must make a proof fail. Each edit is a text s
 | Mutant | Defect | Property that catches it |
 | :--- | :--- | :--- |
 | `sync_short_chain` | output one stage before the last | latency of `stages` edges |
-| `sync_long_chain` | output straight from the first stage | latency of `stages` edges |
+| `sync_long_chain` | chain one stage longer | latency of `stages` edges |
 | `sync_reset_ignored` | synchronous reset ignored | output at zero after the reset |
 | `sync_reset_stage0_only` | reset clears only the first stage | output at zero after the reset |
 | `ff_enable_ignored` | always loads | value kept without enable |
@@ -32,14 +32,14 @@ Each deliberate defect of the VHDL must make a proof fail. Each edit is a text s
 | `ff_reset_to_one` | reset goes to `'1'` | output zero on reset |
 | `reg_enable_ignored` | always loads | value kept without enable |
 | `reg_reset_one_bit` | reset leaves one bit at `'1'` | output zero on reset |
-| `reg_no_hold` | loads `not i_d` | loaded value equals `i_d` |
+| `reg_no_hold` | without enable the value is inverted | value kept without enable |
 | `clr_enable_wins` | enable beats the clear | clear priority |
 | `clr_no_clear` | clear without a load | clear loads the clear value |
 | `clr_wrong_value` | clear always to zeros | clear value `'1'` |
 | `carry_lost` | carry only when the top bit of the low half is one | carry of the full low half |
 | `width_one_bit_wider` | high half one bit wider | bits above the width read zero |
 | `write_adds_one` | the write adds one to the value | written value equal to `i_wdata` |
-| `no_increment_idle` | increment only with a write | one addition per enabled cycle |
+| `no_increment_idle` | `i_inc` alone does not increment | one addition per enabled cycle |
 | `wrap_without_hi` | overflow without checking the full high half | `o_wrap` only on overflow of the whole counter |
 | `wrap_on_lo_write` | a write to the low half raises an overflow | `o_wrap` never by a write |
 | `cnt_sync_reset` | register of the halves cleared only on the clock edge | reset of `counter64` in the same cycle |

@@ -24,7 +24,7 @@ Cada defeito proposital do VHDL precisa fazer uma prova falhar. Cada edição é
 | Mutante | Defeito | Propriedade que o pega |
 | :--- | :--- | :--- |
 | `sync_short_chain` | saída um estágio antes do último | latência de `stages` bordas |
-| `sync_long_chain` | saída direto do primeiro estágio | latência de `stages` bordas |
+| `sync_long_chain` | cadeia com um estágio a mais | latência de `stages` bordas |
 | `sync_reset_ignored` | reset síncrono ignorado | saída em zero depois do reset |
 | `sync_reset_stage0_only` | reset zera só o primeiro estágio | saída em zero depois do reset |
 | `ff_enable_ignored` | carrega sempre | valor mantido sem enable |
@@ -32,14 +32,14 @@ Cada defeito proposital do VHDL precisa fazer uma prova falhar. Cada edição é
 | `ff_reset_to_one` | reset leva a `'1'` | saída zero no reset |
 | `reg_enable_ignored` | carrega sempre | valor mantido sem enable |
 | `reg_reset_one_bit` | reset deixa um bit em `'1'` | saída zero no reset |
-| `reg_no_hold` | carrega `not i_d` | valor carregado igual a `i_d` |
+| `reg_no_hold` | sem enable o valor é invertido | valor mantido sem enable |
 | `clr_enable_wins` | enable vence o clear | prioridade do clear |
 | `clr_no_clear` | clear sem carga | clear carrega o valor de limpeza |
 | `clr_wrong_value` | clear sempre em zeros | valor de limpeza `'1'` |
 | `carry_lost` | vai-um só quando o bit mais alto da metade baixa vale um | vai-um da metade baixa cheia |
 | `width_one_bit_wider` | metade alta um bit mais larga | bits acima da largura leem zero |
 | `write_adds_one` | a escrita soma um ao valor | valor escrito igual a `i_wdata` |
-| `no_increment_idle` | incremento só com escrita | uma soma por ciclo habilitado |
+| `no_increment_idle` | `i_inc` sozinho não incrementa | uma soma por ciclo habilitado |
 | `wrap_without_hi` | estouro sem conferir a metade alta cheia | `o_wrap` só no estouro do contador inteiro |
 | `wrap_on_lo_write` | uma escrita na metade baixa gera estouro | `o_wrap` nunca por escrita |
 | `cnt_sync_reset` | registrador das metades zerado só na borda do clock | reset do `counter64` no mesmo ciclo |
