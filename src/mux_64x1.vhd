@@ -158,6 +158,10 @@ architecture rtl of mux_64x1 is
 
 begin
 
+    assert data_width >= 1
+        report "mux_64x1: data_width deve ser no mínimo 1"
+        severity failure;
+
     s_array(0)  <= i_d0;
     s_array(1)  <= i_d1;
     s_array(2)  <= i_d2;

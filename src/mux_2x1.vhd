@@ -32,6 +32,10 @@ architecture rtl of mux_2x1 is
 
 begin
 
+    assert data_width >= 1
+        report "mux_2x1: data_width deve ser no mínimo 1"
+        severity failure;
+
     o_d <= i_d1 when (i_sel = '1') else
            i_d0;
 

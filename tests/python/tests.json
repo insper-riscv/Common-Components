@@ -812,6 +812,19 @@
             "--std=08"
         ]
     },
+    "GenericRanges": {
+        "toplevel": "adder",
+        "sources": [
+            "src/adder.vhd"
+        ],
+        "test_module": "tests.python.unittests.generics",
+        "build_args": [
+            "--std=08"
+        ],
+        "test_args": [
+            "--std=08"
+        ]
+    },
     "Mux16x1": {
         "toplevel": "mux_16x1",
         "sources": [

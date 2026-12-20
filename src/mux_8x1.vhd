@@ -49,6 +49,10 @@ architecture rtl of mux_8x1 is
 
 begin
 
+    assert data_width >= 1
+        report "mux_8x1: data_width deve ser no mínimo 1"
+        severity failure;
+
     with i_sel select o_d <=
         i_d0 when "000",
         i_d1 when "001",
