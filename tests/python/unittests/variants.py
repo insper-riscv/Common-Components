@@ -23,7 +23,7 @@ CONFIG_TESTBENCH = "tests/vhdl/config_pkg_tb.vhd"
 def set_constant(text: str, name: str, value: str) -> str:
     """Retorne o texto com o valor inicial de uma constante trocado."""
     pattern = rf"(constant {name}\s*:\s*[^:]+?:= )([^;]*?)(;)"
-    if name.endswith(("_END", "_BASE")) and name != "BOOT_MEMORY_BITS":
+    if name.endswith(("_END", "_BASE")):
         pattern = rf"(constant {name}\s*:\s*map_addr_st := )([^;]*?)(;)"
         value = f"resize_exact(unsigned'({value}), ADDR_BITS + 1)"
     new, count = re.subn(pattern, rf"\g<1>{value}\g<3>", text, count=1)

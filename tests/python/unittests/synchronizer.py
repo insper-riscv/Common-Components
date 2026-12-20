@@ -4,7 +4,7 @@ import cocotb
 from cocotb.clock import Clock
 from cocotb.triggers import RisingEdge, Timer
 
-from tests.python.unittests.checks import check_equal, check_true
+from tests.python.unittests.checks import check_equal
 from tests.python.unittests.dut import Dut
 
 
@@ -60,29 +60,38 @@ async def test_each_bit_is_independent(dut: Dut) -> None:
     await start(dut)
     stages = int(dut.stages.value)
     width = int(dut.data_width.value)
-    pattern = 0b1010101010101010 & ((1 << width) - 1)
-    dut.i_d.value = pattern
-    for _ in range(stages):
-        await RisingEdge(dut.i_clk)
-    await Timer(1, unit="ns")
-    check_equal(int(dut.o_d.value), pattern)
+    mask = (1 << width) - 1
+    # Alternados, o complemento deles e um bit por vez.
+    alternating = 0x5555555555555555 & mask
+    patterns = [alternating, alternating ^ mask]
+    patterns += [1 << bit for bit in range(width)]
+    for pattern in patterns:
+        dut.i_d.value = pattern
+        for _ in range(stages):
+            await RisingEdge(dut.i_clk)
+        await Timer(1, unit="ns")
+        check_equal(int(dut.o_d.value), pattern, f"padrão {pattern:#x}")
 
 
 @cocotb.test()
 async def test_a_one_cycle_pulse_is_not_lost(dut: Dut) -> None:
-    """Entrega a o_d um pulso de um período de i_clk."""
+    """Entrega a o_d um pulso de um período, só na latência certa."""
     await start(dut)
     stages = int(dut.stages.value)
-    await RisingEdge(dut.i_clk)
-    dut.i_d.value = 1
-    await RisingEdge(dut.i_clk)
-    dut.i_d.value = 0
+    mask = (1 << int(dut.data_width.value)) - 1
+    # Esvazia o que o teste anterior deixou na cadeia.
+    for _ in range(stages):
+        await RisingEdge(dut.i_clk)
+    dut.i_d.value = mask
     seen: list[int] = []
     for _ in range(stages + 2):
         await RisingEdge(dut.i_clk)
         await Timer(1, unit="ns")
         seen.append(int(dut.o_d.value))
-    check_true(sum(1 for v in seen if v) >= 1, f"o pulso se perdeu: {seen}")
+        dut.i_d.value = 0
+    expected = [0] * len(seen)
+    expected[stages - 1] = mask
+    check_equal(seen, expected, "o pulso não saiu com um período")
 
 
 @cocotb.test()
@@ -90,11 +99,12 @@ async def test_reset_clears_every_stage(dut: Dut) -> None:
     """Zera a saída na borda seguinte a i_rst = '1'."""
     await start(dut)
     stages = int(dut.stages.value)
-    dut.i_d.value = int(dut.i_d.value) | 1
+    mask = (1 << int(dut.data_width.value)) - 1
+    dut.i_d.value = mask
     for _ in range(stages + 1):
         await RisingEdge(dut.i_clk)
     await Timer(1, unit="ns")
-    check_equal(int(dut.o_d.value) & 1, 1)
+    check_equal(int(dut.o_d.value), mask)
     dut.i_rst.value = 1
     await RisingEdge(dut.i_clk)
     await Timer(1, unit="ns")
@@ -107,5 +117,5 @@ async def test_reset_clears_every_stage(dut: Dut) -> None:
     await RisingEdge(dut.i_clk)
     await Timer(1, unit="ns")
     check_equal(
-        int(dut.o_d.value) & 1, 1, "a entrada não voltou depois do reset"
+        int(dut.o_d.value), mask, "a entrada não voltou depois do reset"
     )

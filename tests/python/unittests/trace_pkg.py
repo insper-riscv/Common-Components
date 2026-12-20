@@ -27,6 +27,15 @@ VARIANTS = (
         (("DBG_TRACE", "true"), ("DBG_TRACE_DATA", "true")),
         ("exp_type_width=1",),
     ),
+    (
+        (
+            ("RV64", "true"),
+            ("ISA_ZCA", "true"),
+            ("DBG_TRACE", "true"),
+            ("DBG_TRACE_DATA", "true"),
+        ),
+        ("exp_xlen=64", "exp_iaddr_lsb=1", "exp_type_width=1"),
+    ),
 )
 
 

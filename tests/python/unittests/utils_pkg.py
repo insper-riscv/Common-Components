@@ -77,6 +77,7 @@ async def test_zero_is_not_a_power_of_two(dut: Dut) -> None:
     """Verifique que zero não é potência de dois nem tem logaritmo."""
     await apply(dut, 0)
     check_equal(int(dut.o_is_pow2.value), 0)
+    check_equal(int(dut.o_log2.value), 15)
 
 
 @cocotb.test()
