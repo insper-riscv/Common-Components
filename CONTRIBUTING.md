@@ -91,7 +91,7 @@ Todos os identificadores de código devem ser escritos em **inglês**, enquanto 
 | Tipos (`type`) | `snake_case` com sufixo `_t` | `word_array_t` |
 | Subtipos (`subtype`) | `snake_case` com sufixo `_st` | `word_st`, `addr_st` |
 | Sinais e variáveis internas | `snake_case` | `load_enable`, `load_data`, `mux_levels` |
-| Rótulos de instância | Prefixo `inst_` + `snake_case` | `inst_register`, `inst_mux_tree`, `gen_decoder` |
+| Rótulos de instância | Prefixo `inst_` + `snake_case` | `inst_register`, `inst_tree`, `inst_lo` |
 | Rótulos de generate | Prefixo `gen_` + `snake_case` | `gen_has_m`, `gen_lanes` |
 | Rótulos de processo | Prefixo `proc_` + `snake_case`, obrigatório em todo processo e repetido em `end process` | `proc_regs`, `proc_next_state`, `proc_sync_done` |
 

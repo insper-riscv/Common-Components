@@ -16,9 +16,12 @@ The following prefixes mark what a constant switches on.
 | `ISA_` | ISA extension |
 | `PRIV_` | Feature of the privileged architecture |
 | `MEM_` | Memory system |
+| `MUL_` | Multiplier circuit |
+| `DIV_` | Divider circuit |
+| `DBG_` | Debug and trace |
 | `CAP_` | Value derived from other constants, which nobody chooses |
 
-The widths (`ADDR_BITS`, `XLEN`, `REG_BITS` and `NUM_REGS`), the memory map and the composite constant `CAP_COUNTERS` carry none of these prefixes.
+The widths (`ADDR_BITS`, `XLEN`, `REG_BITS` and `NUM_REGS`) and the memory map carry none of these prefixes.
 
 ## 2. Parameters
 
@@ -191,6 +194,8 @@ Conditions that `check_config` requires.
 
 | Condition | Failure message |
 | :--- | :--- |
+| `ISA_PROFILE` empty or with the name of a profile of section 2.1 | `ISA_PROFILE desconhecido` |
+| With a profile declared, the configuration has every item of it | name of the profile, `exige` and the missing item |
 | `ISA_M` implies `ISA_ZMMUL` | `M exige Zmmul` |
 | `ISA_ZICNTR` or `ISA_ZIHPM` imply `ISA_ZICSR` | `Zicntr e Zihpm exigem Zicsr` |
 | `PRIV_M_INTERRUPTS` implies `ISA_ZICSR` | `Interrupcoes exigem Zicsr` |
@@ -212,6 +217,8 @@ Conditions that `check_config` requires.
 | Conditions of the last column of section 2.9, and `ISA_SDTRIG` implies `DBG_TRIGGERS` above 0 | name of the parameter and what it requires |
 | With `PRIV_PMP_ENTRIES` above 0, $ADDR\_BITS$ up to 34 in RV32 and 56 in RV64 | `ADDR_BITS acima do limite do PMP, 34 bits em RV32 e 56 em RV64` |
 | `MUL_RADIX`, `MUL_STAGES`, `DIV_RADIX` and `PRIV_PMP_ENTRIES` within the values of section 2.8 | name of the parameter followed by the accepted values |
+| `DBG_TRIGGERS`, `DBG_TRACE_RAM_KB`, `DBG_TRACE_RETURN_STACK`, `DBG_TRACE_BPRED_BITS`, `DBG_TRACE_JTC_BITS`, `DBG_TRACE_TIME_BITS`, `DBG_TRACE_CONTEXT_BITS` and `DBG_TRACE_PIB_WIDTH` within the values of section 2.9 | name of the parameter followed by the accepted values |
+| `DBG_TRACE_SINK` other than `SMEM` | `DBG_TRACE_SINK ainda nao aceita SMEM` |
 | Conditions of the last column of section 2.8 | name of the parameter and what it requires |
 | $ADDR\_BITS \le XLEN$ | `ADDR_BITS maior que XLEN` |
 | $BOOT\_MEMORY\_BITS < ADDR\_BITS$ | `BOOT_MEMORY_BITS deve ser menor que ADDR_BITS` |
@@ -226,7 +233,7 @@ Conditions that `check_config` requires.
 
 ## 4. Verification
 
-`config_pkg_tb` exposes the constants as ports. The entity test checks the default configuration, a copy of the package with every switch on and, with copies that change one constant, that the `check_config` conditions on extension dependencies, address width, map order and caches stop the elaboration. The formal proof swaps the file in the source list for variants (`RV64` true with `ADDR_BITS` 40, and the E base), proves the width and map relations in each and checks that the invalid configurations are rejected.
+`config_pkg_tb` exposes the constants as ports. The entity test checks the default configuration, a copy of the package with every switch on and, with copies that change one constant, that the `check_config` conditions on profiles, extension dependencies, parameter ranges, address width, map order and caches stop the elaboration. The formal proof swaps the file in the source list for variants (`RV64` true with `ADDR_BITS` 40, the E base, and `ADDR_BITS` 14 with a compact map), proves the width and map relations in each and checks that the invalid configurations are rejected.
 
 ## 5. Where it is used
 
@@ -236,7 +243,7 @@ Conditions that `check_config` requires.
 | Memory | modules of `RAM/SoC/`, `ROM/SoC/`, `cache/SoC/` and `barramento/SoC/` |
 | Peripherals | peripherals of `src/` and testbenches of `tests/vhdl/` |
 | Insper-RISC-V | map packages (`*_map_pkg.vhd`), tops of `src/` and testbenches of `tests/vhdl/`; each platform brings its own `config_pkg.vhd` |
-| Common-Components | `counter64.vhd` and `tests/vhdl/config_pkg_tb.vhd` |
+| Common-Components | `counter64.vhd`, `rhti_pkg.vhd`, `trace_stream_pkg.vhd`, `tests/vhdl/config_pkg_tb.vhd` and `tests/vhdl/trace_pkg_tb.vhd` |
 
 ---
 

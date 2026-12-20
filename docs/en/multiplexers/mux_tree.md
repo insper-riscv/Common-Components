@@ -28,7 +28,7 @@ Level 0 receives the input array. The tree has $N = \lceil S / B \rceil$ stages.
 
 $$L_{s+1}[j] = L_s\left[j \cdot 2^{c_{s+1}-c_s} + \mathrm{unsigned}\left(i\_sel[c_{s+1}-1 : c_s]\right)\right], \qquad 0 \le j < 2^{S-c_{s+1}}$$
 
-$$o\_d = L_S[0] = i\_array[\mathrm{unsigned}(i\_sel)]$$
+$$o\_d = L_N[0] = i\_array[\mathrm{unsigned}(i\_sel)]$$
 
 ## 5. Where it is used
 

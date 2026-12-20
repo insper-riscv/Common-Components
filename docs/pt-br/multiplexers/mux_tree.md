@@ -28,7 +28,7 @@ O nível 0 recebe a matriz de entrada. A árvore tem $N = \lceil S / B \rceil$ e
 
 $$L_{s+1}[j] = L_s\left[j \cdot 2^{c_{s+1}-c_s} + \mathrm{unsigned}\left(i\_sel[c_{s+1}-1 : c_s]\right)\right], \qquad 0 \le j < 2^{S-c_{s+1}}$$
 
-$$o\_d = L_S[0] = i\_array[\mathrm{unsigned}(i\_sel)]$$
+$$o\_d = L_N[0] = i\_array[\mathrm{unsigned}(i\_sel)]$$
 
 ## 5. Onde é usado
 

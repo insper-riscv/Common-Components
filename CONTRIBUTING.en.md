@@ -91,7 +91,7 @@ All code identifiers must be written in **English**, whereas all comments and fi
 | Types (`type`) | `snake_case` with `_t` suffix | `word_array_t` |
 | Subtypes (`subtype`) | `snake_case` with `_st` suffix | `word_st`, `addr_st` |
 | Internal signals and variables | `snake_case` | `load_enable`, `load_data`, `mux_levels` |
-| Instance labels | `inst_` prefix + `snake_case` | `inst_register`, `inst_mux_tree`, `gen_decoder` |
+| Instance labels | `inst_` prefix + `snake_case` | `inst_register`, `inst_tree`, `inst_lo` |
 | Generate labels | `gen_` prefix + `snake_case` | `gen_has_m`, `gen_lanes` |
 | Process labels | `proc_` prefix + `snake_case`, mandatory on every process and repeated on `end process` | `proc_regs`, `proc_next_state`, `proc_sync_done` |
 
