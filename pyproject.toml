@@ -82,8 +82,8 @@ extend-select = [
 
 
 [tool.ruff.lint.per-file-ignores]
-# O runner chama ghdl e sby, achados no PATH, com argumentos montados aqui.
-"formal/run.py" = ["S603"]
+# O formal chama ghdl e sby, achados no PATH, com argumentos montados aqui.
+"formal/prover.py" = ["S603"]
 # O teste roda o agregador, um script do repositório, com o Python atual.
 "formal/check_aggregate.py" = ["S603"]
 # O teste elabora variantes do pacote chamando o GHDL com argumentos fixos.
@@ -121,7 +121,7 @@ max-complexity-allowed = 10
 preset = "strict"
 project-includes = ["tests", "formal"]
 python-version = "3.14"
-search-path = ["."]
+search-path = [".", "formal"]
 
 [tool.pylint.main]
 ignore = [".venv", "Common-Components", "build", "sim_build"]
@@ -136,3 +136,5 @@ disable = [
 # The Python here is the cocotb tests, which deptry skips by default.
 [tool.deptry]
 exclude = ["venv", '\.venv', '\.direnv', '\.git', 'setup\.py', "sim_build", "build"]
+# Módulos que o formal/run.py importa da própria pasta.
+known_first_party = ["config_proofs", "model", "mutants", "proofs", "prover"]
