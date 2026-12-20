@@ -15,16 +15,32 @@ permissions:
   contents: read
 
 jobs:
+  # The digest of the CI image (tag latest), as ci.yml resolves it.
+  images:
+    name: "CI: Images"
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      images: ${{ steps.plan.outputs.images }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Read the image digests
+        id: plan
+        uses: insper-riscv/Infra/.github/actions/ci-plan@main
+
   # The guides of the organization for every language of this repository except Python and VHDL, which `Python: Lint`
-  # and `VHDL: Syntax` of ci.yml check. A bare `check-guides` also runs the Python guide, which refuses the
-  # [tool.*] settings that pyproject.toml overrides, so the languages are listed. One job (one checkout, one image pull)
-  # runs them all; each step reports on its own.
+  # and `VHDL: Syntax` of ci.yml check. One job (one checkout, one image pull) runs them all; each step reports on
+  # its own.
   guides:
     name: "Repository: Guides"
+    needs: images
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     container:
-      image: ghcr.io/insper-riscv/ci-vhdl:latest
+      image: ${{ fromJSON(needs.images.outputs.images)['ci-vhdl'] }}
 
     steps:
       - uses: actions/checkout@v7
