@@ -26,11 +26,11 @@ Package of auxiliary types and combinational functions, resolved at elaboration 
 
 ## 3. Behavior
 
-The vectors of `equals` and `not_equals` are read position by position from the least significant bit and must have the same width.
+The vectors of `equals` and `not_equals` are read position by position from the least significant bit and must have the same width. Different widths fail with `severity failure`.
 
 $$\mathrm{equals}(a, b) = \bigwedge_{i} (a_i \odot b_i), \qquad \mathrm{not\_equals}(a, b) = \bigvee_{i} (a_i \oplus b_i)$$
 
-The `is_equal_dynamic` function computes $\mathrm{reduce\_and}(l \odot r)$. The reductions split the vector in half at $m = \lfloor (\mathrm{high} + \mathrm{low}) / 2 \rfloor$ and combine the two halves, which yields a tree with $\lceil \log_2 n \rceil$ gate levels instead of the linear chain of the IEEE library. A one-bit vector returns the bit itself.
+The `is_equal_dynamic` function computes $\mathrm{reduce\_and}(l \odot r)$. The reductions split the vector in half at $m = \lfloor (\mathrm{high} + \mathrm{low}) / 2 \rfloor$ and combine the two halves, which yields a tree with $\lceil \log_2 n \rceil$ gate levels instead of the linear chain of the IEEE library. A one-bit vector returns the bit itself, and an empty vector returns the neutral element, `'0'` in `reduce_or` and `'1'` in `reduce_and`.
 
 The order reversal satisfies $\mathrm{result}[i] = l[\mathrm{high} + \mathrm{low} - i]$.
 

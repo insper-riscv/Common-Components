@@ -13,13 +13,13 @@ The formal proofs run in SymbiYosys on the Verilog netlist that GHDL synthesizes
 | `generic_register` | `generic_register_props.sv` | 4 bits | The same properties as `flip_flop`, for the whole vector |
 | `clearable_register` | `clearable_register_props.sv` | `clear_value` at `'0'` and at `'1'` | The clear beats the enable and loads the clear value in every bit; with enable and without clear the edge loads `i_d`; with neither the value is kept |
 | `config_pkg` | `config_pkg_props.sv` | default (RV32I with Zicclsm, 32 bits), `RV64` with `ADDR_BITS` 40, `ADDR_BITS` 14 with a compact map and the E base, swapping the `config_pkg.vhd` of the source list | The relations between `XLEN`, `NUM_REGS`, `REG_BITS` and `ADDR_BITS`, the length of the subtypes, the increasing map within $2^{ADDR\_BITS}$, the ISA name and the acceptance by `check_config`; eight invalid configurations are rejected with `assertion failure` in the synthesis |
-| `counter64` | `counter64_props.sv` | widths 1, 20, 32, 33, 63 and 64 with the 32-bit word, and 1, 33 and 64 with the 64-bit word | The pair of halves is always the ideal value, a write wins over the increment, the carry is never lost, `o_wrap` is the ideal overflow and the value does not decrease without a write |
+| `counter64` | `counter64_props.sv` | widths 1, 20, 32, 33, 63 and 64 with the 32-bit word, and 1, 33 and 64 with the 64-bit word | The pair of halves is always the ideal value, a write wins over the increment, the carry is never lost, `o_wrap` is the ideal overflow, the value does not decrease without a write and the reset clears the outputs in the same cycle |
 
 The properties of the `synchronizer` stages hold by induction, and each entity has a cover that shows the proved situation is reachable (a sample reaches the output, a reset empties the chain, a clear happens together with an enable).
 
 ## 2. Mutants
 
-Each deliberate defect of the VHDL must make a proof fail. `formal/run.py` applies each edit as a text substitution to a copy of the file and requires the `fail` verdict.
+Each deliberate defect of the VHDL must make a proof fail. Each edit is a text substitution on a copy of the file, and the proof must return the `fail` verdict. The table lives in `formal/mutants.py`. The `counter64` mutants run at the width that exposes the defect: 33 in `width_one_bit_wider` and `wrap_without_hi`, 20 in `wrap_on_lo_write` and 64 in the others.
 
 | Mutant | Defect | Property that catches it |
 | :--- | :--- | :--- |
@@ -42,6 +42,7 @@ Each deliberate defect of the VHDL must make a proof fail. `formal/run.py` appli
 | `no_increment_idle` | increment only with a write | one addition per enabled cycle |
 | `wrap_without_hi` | overflow without checking the full high half | `o_wrap` only on overflow of the whole counter |
 | `wrap_on_lo_write` | a write to the low half raises an overflow | `o_wrap` never by a write |
+| `cnt_sync_reset` | register of the halves cleared only on the clock edge | reset of `counter64` in the same cycle |
 
 ## 3. Running
 
@@ -50,13 +51,26 @@ make formal                          # default engine (bitwuzla)
 make formal FORMAL_ENGINE=yices      # another engine
 ```
 
+The verification lives in `formal/`, split by subject.
+
+| File | Contents |
+| :--- | :--- |
+| `run.py` | Entry point of `make formal`: reads the engine and runs every proof and mutant |
+| `proofs.py` | Proofs of the registers, the `synchronizer` and `counter64`, and the synthesis of `mux_tree` |
+| `config_proofs.py` | Proofs of `config_pkg` and the invalid configurations |
+| `mutants.py` | The deliberate defects |
+| `prover.py` | Calls to GHDL and SymbiYosys, warning scan and result writing |
+| `model.py` | Types, paths and text edits |
+| `aggregate.py` and `check_aggregate.py` | Decision across engines and its test |
+
+
 `abc-bmc3` skips the induction proofs and the covers, which it does not do, and answers only for the mutants.
 
 ## 4. A warning is an error
 
 Any warning from GHDL, Yosys or SymbiYosys makes `formal/run.py` fail, in the proofs and in the mutants. The script scans the output of each tool after it ends and, for every line with the word `warning` (case-insensitive, whole word or plural), prints `formal: WARNING treated as error: <file>:<line>:<text>`. Names such as `warning_count` and the Yosys summary `Warnings: 0` do not count.
 
-A warning means code outside the norm or at its limit, so the fix is in the VHDL or in the properties, never in an option that hides the warning (`-Wno-*`). Besides the proofs, the synthesis of `mux_tree`, which has no proof, goes through the same scan.
+A warning means code outside the norm or at its limit, so the fix is in the VHDL or in the properties, never in an option that hides the warning (`-Wno-*`). Besides the proofs, the synthesis of `mux_tree`, which has no proof, goes through the same scan. A run with a warning also does not close its result file (section 5).
 
 The `altera_attribute` of the `synchronizer` only annotates the signal for Quartus and GHDL does not know it, so the copy that enters the formal netlist is without it.
 
@@ -72,7 +86,7 @@ Each proof runs in one of the three SymbiYosys modes: `prove` (induction), `bmc`
 | `bitwuzla` (default) | SMT solver of the `smtbmc` engine | `prove`, `bmc` and `cover` |
 | `abc-bmc3` | bounded model checker of ABC | only `bmc` of a sequential design; in the other cases it answers `skip` |
 
-Each run writes `build/formal/result-<engine>.tsv`, with one line per proof and the columns id, expected verdict (`pass` or `fail`), engine verdict (`pass`, `fail`, `error` or `skip`), exit code of `sby`, milliseconds and label. `formal/aggregate.py` joins the files of every engine and decides each proof:
+Each run writes `build/formal/result-<engine>.tsv`, with one line per proof and the columns id, expected verdict (`pass` or `fail`), engine verdict (`pass`, `fail`, `error` or `skip`), exit code of `sby`, milliseconds and label. The last line is `end`, written only when the run reaches the end of every proof and mutant without a warning. `formal/aggregate.py` joins the files of every engine and decides each proof:
 
 | State of the proof | Result |
 | :--- | :--- |
@@ -81,7 +95,7 @@ Each run writes `build/formal/result-<engine>.tsv`, with one line per proof and 
 | The engines that answered agree and differ from the expected verdict | Fails |
 | The engines that answered agree with the expected verdict | Passes |
 
-An `error` (no verdict, from a timeout or a crash) and a `skip` (a proof the engine does not do) are not answers, so a broken engine does not fail a proof another engine decided. The aggregator prints the table of proofs by engines, appends it to `$GITHUB_STEP_SUMMARY` when the CI defines it, and exits with 0 when every proof passes and with 1 otherwise, also when there is no result file. `formal/check_aggregate.py` tests these rules with invented results.
+An `error` (no verdict, from a timeout or a crash) and a `skip` (a proof the engine does not do) are not answers, so an engine that does not answer a proof does not fail it when another decides it. The aggregator prints the table of proofs by engines, appends it to `$GITHUB_STEP_SUMMARY` when the CI defines it, and exits with 0 when every proof passes and every file ends with `end`. It exits with 1 otherwise, and also when there is no result file, when an engine has more than one file or when the engines record different expected verdicts for the same proof. An engine that stopped midway fails the whole set, even when another decided the proofs. `formal/check_aggregate.py` tests these rules with invented results.
 
 ---
 

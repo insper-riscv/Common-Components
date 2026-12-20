@@ -11,7 +11,7 @@ Single instance of Intel's `sld_virtual_jtag` megafunction, with the instance in
 | Generic | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `instance_index` | `natural` | `0` | Index of the instance the host uses to reach it. |
-| `auto_instance_index` | `string` | `"NO"` | `"YES"` lets Quartus pick the lowest free index, and `"NO"` pins the index to `instance_index`. |
+| `auto_instance_index` | `string` | `"NO"` | `"YES"` lets Quartus pick the lowest free index, and `"NO"` pins the index to `instance_index`. Any other value fails with `severity failure`. |
 | `ir_width` | `positive` | `2` | Width of the virtual instruction register, in bits. |
 
 ## 3. Ports

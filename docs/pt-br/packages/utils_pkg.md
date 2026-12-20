@@ -26,11 +26,11 @@ Pacote de tipos e funções combinacionais auxiliares, resolvidas em tempo de el
 
 ## 3. Comportamento
 
-Os vetores de `equals` e `not_equals` são lidos posição a posição a partir do bit menos significativo e têm de ter a mesma largura.
+Os vetores de `equals` e `not_equals` são lidos posição a posição a partir do bit menos significativo e têm de ter a mesma largura. Larguras diferentes falham com `severity failure`.
 
 $$\mathrm{equals}(a, b) = \bigwedge_{i} (a_i \odot b_i), \qquad \mathrm{not\_equals}(a, b) = \bigvee_{i} (a_i \oplus b_i)$$
 
-A função `is_equal_dynamic` calcula $\mathrm{reduce\_and}(l \odot r)$. As reduções dividem o vetor ao meio em $m = \lfloor (\mathrm{high} + \mathrm{low}) / 2 \rfloor$ e combinam as duas metades, o que dá uma árvore com $\lceil \log_2 n \rceil$ níveis de portas, em vez da cadeia linear da biblioteca IEEE. Um vetor de um bit devolve o próprio bit.
+A função `is_equal_dynamic` calcula $\mathrm{reduce\_and}(l \odot r)$. As reduções dividem o vetor ao meio em $m = \lfloor (\mathrm{high} + \mathrm{low}) / 2 \rfloor$ e combinam as duas metades, o que dá uma árvore com $\lceil \log_2 n \rceil$ níveis de portas, em vez da cadeia linear da biblioteca IEEE. Um vetor de um bit devolve o próprio bit, e um vetor vazio devolve o elemento neutro, `'0'` em `reduce_or` e `'1'` em `reduce_and`.
 
 A inversão de ordem satisfaz $\mathrm{result}[i] = l[\mathrm{high} + \mathrm{low} - i]$.
 

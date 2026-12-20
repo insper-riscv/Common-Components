@@ -88,10 +88,10 @@ O acesso a uma região segue a própria região: a `BOOT_MEMORY` é sempre diret
 | `MEM_DATA_ON_BUS` | `boolean` | `false` | A memória de dados é alcançada pelo barramento (verdadeiro) ou pela porta direta do núcleo (falso) | |
 | `MEM_L1I` | `boolean` | `false` | Cache de instruções | `MEM_INSTR_ON_BUS` |
 | `MEM_L1D` | `boolean` | `false` | Cache de dados | `MEM_DATA_ON_BUS` |
-| `MEM_L1I_WINDOW_BITS` | `natural` | 26 | Largura em bits da janela de tag da cache de instruções, de 26 (64 MiB) a 29 (512 MiB) | |
-| `MEM_L1D_WINDOW_BITS` | `natural` | 26 | Largura em bits da janela de tag da cache de dados, de 26 (64 MiB) a 29 (512 MiB) | |
+| `MEM_L1I_WINDOW_BITS` | `natural` | 26 | Largura em bits da janela de tag da cache de instruções, de 26 (64 MiB) a 29 (512 MiB), ou `ADDR_BITS` quando menor que 26 | |
+| `MEM_L1D_WINDOW_BITS` | `natural` | 26 | Largura em bits da janela de tag da cache de dados, de 26 (64 MiB) a 29 (512 MiB), ou `ADDR_BITS` quando menor que 26 | |
 
-A janela de tag é a região de endereços, alinhada a $2^{N}$ bytes, que a tag da cache cobre, e vale o mesmo para a cache de instruções e a de dados. Com a plataforma gerada pelo `Tools`, o valor é a menor largura de 26 a 29 em que as regiões de instruções e de dados cabem cada uma numa janela, e nunca passa de `ADDR_BITS`. O padrão 26 é o menor valor que o `soc` aceita.
+A janela de tag é a região de endereços, alinhada a $2^{N}$ bytes, que a tag da cache cobre, e vale o mesmo para a cache de instruções e a de dados. Com a plataforma gerada pelo `Tools`, o valor é a menor largura de 26 a 29 em que as regiões de instruções e de dados cabem cada uma numa janela, e nunca passa de `ADDR_BITS`. Com `ADDR_BITS` de 26 ou mais, `check_config` aceita de 26 a 29; abaixo disso, aceita também o próprio `ADDR_BITS`.
 
 ### 2.5. Mapa de memória
 
@@ -221,6 +221,7 @@ Condições que `check_config` exige.
 | `DBG_TRACE_SINK` diferente de `SMEM` | `DBG_TRACE_SINK ainda nao aceita SMEM` |
 | Condições da última coluna da seção 2.8 | nome do parâmetro e o que ele exige |
 | $ADDR\_BITS \le XLEN$ | `ADDR_BITS maior que XLEN` |
+| `MEM_L1I_WINDOW_BITS` e `MEM_L1D_WINDOW_BITS` de 26 a 29, ou iguais a `ADDR_BITS` quando ele é menor que 26 | nome da constante seguido da faixa aceita |
 | $BOOT\_MEMORY\_BITS < ADDR\_BITS$ | `BOOT_MEMORY_BITS deve ser menor que ADDR_BITS` |
 | $BOOT\_MEMORY\_BASE = 0$ | `A BOOT_MEMORY deve comecar no endereco 0` |
 | $BOOT\_MEMORY\_END \le INSTR\_BASE$ | `A memoria de instruções deve comecar depois da BOOT_MEMORY` |

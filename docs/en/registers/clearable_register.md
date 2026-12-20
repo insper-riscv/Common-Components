@@ -10,7 +10,7 @@ Parallel register with synchronous clear and load enable, without asynchronous r
 
 | Generic | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `data_width` | `natural` | `32` | Register width, in bits. |
+| `data_width` | `natural` | `32` | Register width, in bits. At least 1; zero fails with `severity failure`. |
 | `clear_value` | `std_logic` | `'0'` | Value each bit takes on clear. |
 
 ## 3. Ports

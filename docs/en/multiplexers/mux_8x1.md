@@ -10,7 +10,7 @@ Combinational multiplexer with eight inputs of equal width.
 
 | Generic | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `data_width` | `natural` | `8` | Width of each bus, in bits. |
+| `data_width` | `natural` | `8` | Width of each bus, in bits. At least 1; zero fails with `severity failure`. |
 
 ## 3. Ports
 

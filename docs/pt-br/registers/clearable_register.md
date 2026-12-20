@@ -10,7 +10,7 @@ Registrador paralelo com clear síncrono e habilitação de carga, sem reset ass
 
 | Genérico | Tipo | Padrão | Descrição |
 | :--- | :--- | :--- | :--- |
-| `data_width` | `natural` | `32` | Largura do registrador, em bits. |
+| `data_width` | `natural` | `32` | Largura do registrador, em bits. No mínimo 1; o zero falha com `severity failure`. |
 | `clear_value` | `std_logic` | `'0'` | Valor que cada bit assume no clear. |
 
 ## 3. Portas

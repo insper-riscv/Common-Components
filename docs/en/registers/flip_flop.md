@@ -18,7 +18,7 @@ The entity has no generics.
 | `o_d` | out | `std_logic` | Stored bit. Initial value `'0'`. |
 | `i_enable` | in | `std_logic` | Enables loading on the rising edge. Default value `'0'`. |
 | `i_clk` | in | `std_logic` | Clock, rising-edge sensitive. |
-| `i_rst` | in | `std_logic` | Asynchronous reset, active at `'1'`. Default value `'1'`, so an unconnected port keeps the bit at zero. |
+| `i_rst` | in | `std_logic` | Asynchronous reset, active at `'1'`. No default value, so the instance must connect it. |
 
 ## 4. Behavior
 

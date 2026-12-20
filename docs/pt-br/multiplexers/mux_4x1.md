@@ -10,7 +10,7 @@ Multiplexador combinacional de quatro entradas de mesma largura.
 
 | Genérico | Tipo | Padrão | Descrição |
 | :--- | :--- | :--- | :--- |
-| `data_width` | `natural` | `8` | Largura de cada barramento, em bits. |
+| `data_width` | `natural` | `8` | Largura de cada barramento, em bits. No mínimo 1; o zero falha com `severity failure`. |
 
 ## 3. Portas
 

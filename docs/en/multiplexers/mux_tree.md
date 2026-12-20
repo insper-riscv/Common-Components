@@ -10,8 +10,8 @@ Multiplexer with $2^{S}$ inputs organized as a balanced tree, where $S$ is the `
 
 | Generic | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `data_width` | `natural` | `8` | Width of each word, in bits. |
-| `selector_width` | `natural` | `5` | Selector width, in bits. The number of input words is $2^{S}$. |
+| `data_width` | `natural` | `8` | Width of each word, in bits. At least 1; zero fails with `severity failure`. |
+| `selector_width` | `natural range 0 to 30` | `5` | Selector width, in bits, from 1 to 30. Outside the range the elaboration fails. The number of input words is $2^{S}$. |
 | `stage_bits` | `positive` | `1` | Selector bits consumed per stage. A value greater than `selector_width` results in a single stage. Zero is rejected at elaboration. |
 
 ## 3. Ports

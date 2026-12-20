@@ -10,7 +10,7 @@ Registrador paralelo de largura configurável com habilitação de carga e reset
 
 | Genérico | Tipo | Padrão | Descrição |
 | :--- | :--- | :--- | :--- |
-| `data_width` | `natural` | `8` | Largura do registrador, em bits. |
+| `data_width` | `natural` | `8` | Largura do registrador, em bits. No mínimo 1; o zero falha com `severity failure`. |
 
 ## 3. Portas
 

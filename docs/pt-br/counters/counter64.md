@@ -58,7 +58,7 @@ $$value = o\_hi \cdot 2^{XLEN} + o\_lo$$
 
 | Prova | Arquivo | O que garante |
 | :--- | :--- | :--- |
-| `counter64` | `formal/counter64_props.sv` | O par de metades é sempre o valor ideal, a escrita vence o incremento, o vai-um nunca se perde, `o_wrap` é o estouro ideal e o valor não decresce sem escrita (indução, cover), nas larguras 1, 20, 32, 33, 63 e 64 com a palavra de 32 bits e nas larguras 1, 33 e 64 com a de 64 bits |
+| `counter64` | `formal/counter64_props.sv` | O par de metades é sempre o valor ideal, a escrita vence o incremento, o vai-um nunca se perde, `o_wrap` é o estouro ideal, o valor não decresce sem escrita e o reset zera as saídas no mesmo ciclo (indução, cover), nas larguras 1, 20, 32, 33, 63 e 64 com a palavra de 32 bits e nas larguras 1, 33 e 64 com a de 64 bits |
 
 ## 6. Onde é usado
 

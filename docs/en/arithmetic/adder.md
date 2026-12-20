@@ -10,7 +10,7 @@ Combinational unsigned adder of two operands of equal width. The sum is truncate
 
 | Generic | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `data_width` | `natural` | `32` | Width of the operands and of the output, in bits. |
+| `data_width` | `natural` | `32` | Width of the operands and of the output, in bits. At least 1; zero fails with `severity failure`. |
 
 ## 3. Ports
 

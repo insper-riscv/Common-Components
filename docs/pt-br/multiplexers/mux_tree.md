@@ -10,8 +10,8 @@ Multiplexador de $2^{S}$ entradas organizado como árvore balanceada, com $S$ ig
 
 | Genérico | Tipo | Padrão | Descrição |
 | :--- | :--- | :--- | :--- |
-| `data_width` | `natural` | `8` | Largura de cada palavra, em bits. |
-| `selector_width` | `natural` | `5` | Largura do seletor, em bits. O número de palavras de entrada é $2^{S}$. |
+| `data_width` | `natural` | `8` | Largura de cada palavra, em bits. No mínimo 1; o zero falha com `severity failure`. |
+| `selector_width` | `natural range 0 to 30` | `5` | Largura do seletor, em bits, de 1 a 30. Fora da faixa a elaboração falha. O número de palavras de entrada é $2^{S}$. |
 | `stage_bits` | `positive` | `1` | Bits do seletor consumidos por estágio. Um valor maior que `selector_width` resulta em um único estágio. Zero é recusado na elaboração. |
 
 ## 3. Portas

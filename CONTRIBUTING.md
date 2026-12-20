@@ -168,6 +168,8 @@ Qualquer alteração em código, configuração ou documentação deve passar se
 
 ```bash
 riscv-tools --root . check-vhdl-style   # Estilo VHDL (cabeçalho, portas, docstrings e nomes)
+riscv-tools --root . check-guides --lang python     # Guia de Python da organização (depois do uv sync)
+riscv-tools --root . check-guides --lang markdown   # Guia de Markdown da organização
 make check     # Verifica a sintaxe VHDL-2008 de todos os fontes em ordem topológica
 make test      # Executa os testes por entidade (cocotb + GHDL)
 make paths     # Confere os caminhos de paths.yaml e a árvore do repositório (riscv-tools check-tree)
@@ -177,11 +179,11 @@ uv run --script formal/check_aggregate.py   # Testa o agregador das provas forma
 
 Os jobs `VHDL: Formal (yices)`, `VHDL: Formal (bitwuzla)` e `VHDL: Formal (abc-bmc3)` do CI rodam as provas uma vez por engine e o job agregador `VHDL: Formal` decide a partir dos resultados: cada prova precisa ter uma resposta e os engines que responderam precisam concordar entre si e com o esperado. O nome `VHDL: Formal` é o check que o ruleset Only-PR da branch padrão exige, então renomeá-lo exige atualizar o ruleset junto; os jobs `VHDL: Formal (<engine>)` não são exigidos.
 
-Warning no formal é erro. O fluxo de verificação formal varre a saída do GHDL e os logs do Yosys e do SymbiYosys depois de cada passo, inclusive nos mutantes, e falha apontando o arquivo e a linha do aviso. A correção é sempre no código ou nas propriedades, nunca em uma opção que esconda o aviso (`-Wno-*`). Os detalhes estão em [docs/pt-br/formal/formal.md](docs/pt-br/formal/formal.md).
+Warning no formal é erro. O fluxo de verificação formal varre a saída do GHDL e os logs do Yosys e do SymbiYosys depois de cada passo, inclusive nos mutantes, e falha apontando o arquivo e a linha do aviso. A correção é sempre no código ou nas propriedades, nunca em uma opção que esconda o aviso (`-Wno-*`). Um engine só fecha o arquivo de resultados com a linha `end` quando chega ao fim de todas as provas e mutantes sem aviso, e o agregador reprova o arquivo sem ela. Os detalhes estão em [docs/pt-br/formal/formal.md](docs/pt-br/formal/formal.md).
 
-O job `Python: Lint` do CI roda `ruff`, `pycodestyle`, `pydocstyle`, `pylint`, `pyright`, `pyrefly`, `deptry`, `complexipy`, `codeclone`, `semgrep` e `uv audit` sobre os arquivos Python, e o nome do job é o check que o ruleset Only-PR da branch padrão exige, então renomeá-lo exige atualizar o ruleset junto. O `pydocstyle` roda com `--convention=numpy`, a mesma convenção de docstrings do `ruff`.
+O job `Python: Lint` do CI instala o projeto com `uv sync --locked` e roda `riscv-tools --root . check-guides --lang python`, que executa as ferramentas do guia de Python da organização com a configuração de referência. O `pyproject.toml` guarda só caminhos e exceções deste repositório, nunca um conjunto de regras. O nome do job é o check que o ruleset Only-PR da branch padrão exige, então renomeá-lo exige atualizar o ruleset junto. O job `VHDL: Unit-Test` instala as dependências com `uv sync --locked --no-dev`.
 
-Os jobs `Repository: Guides` e `Repository: Tree` rodam nos workflows `lint.yml` e `tree.yml`, sem passar pelo `CI: Reuse`, e o ruleset não os exige. O `Repository: Guides` roda o `riscv-tools check-guides` sobre o Markdown, e o `Python: Lint` segue como o job do Python. O `Repository: Tree` roda o `riscv-tools check-tree --kind common-components` (seguido do `riscv-tools check-names`, que recusa nomes antigos), que confere os arquivos padrão, o espelho entre `docs/pt-br` e `docs/en` e o `paths.yaml`. Antes do push, rode `riscv-tools --root . check-guides --lang markdown` e corrija o que aparecer, sem suprimir o aviso.
+Os jobs `Repository: Guides` e `Repository: Tree` rodam nos workflows `lint.yml` e `tree.yml`, sem passar pelo `CI: Reuse`, e o ruleset não os exige. Cada um desses workflows começa com o job `CI: Images`, que resolve o digest da imagem `ci-vhdl`. O `Repository: Guides` roda o `riscv-tools check-guides` sobre o Markdown, e o `Python: Lint` segue como o job do Python. O `Repository: Tree` roda o `riscv-tools check-tree --kind common-components` (seguido do `riscv-tools check-names`, que recusa nomes antigos), que confere os arquivos padrão, o espelho entre `docs/pt-br` e `docs/en` e o `paths.yaml`. Antes do push, rode `riscv-tools --root . check-guides --lang markdown` e corrija o que aparecer, sem suprimir o aviso.
 
 Um pull request que muda código ou configuração sobe a versão do `pyproject.toml`, e a mesma no `uv.lock`, acima da versão da `main`; o job `Repository: Version-Bump` confere. Fica isento o que muda só documentação, `LICENSE`, `AUTHORS`, `CITATION.cff`, `codeclone.baseline.json`, `.github/` ou ponteiros de submódulo.
 

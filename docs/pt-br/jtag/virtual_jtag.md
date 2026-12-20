@@ -11,7 +11,7 @@ Instância única do megafunction `sld_virtual_jtag` da Intel, com o índice da 
 | Genérico | Tipo | Padrão | Descrição |
 | :--- | :--- | :--- | :--- |
 | `instance_index` | `natural` | `0` | Índice da instância que o hospedeiro usa para alcançá-la. |
-| `auto_instance_index` | `string` | `"NO"` | `"YES"` deixa o Quartus escolher o índice livre mais baixo, e `"NO"` fixa o índice em `instance_index`. |
+| `auto_instance_index` | `string` | `"NO"` | `"YES"` deixa o Quartus escolher o índice livre mais baixo, e `"NO"` fixa o índice em `instance_index`. Outro valor falha com `severity failure`. |
 | `ir_width` | `positive` | `2` | Largura do registrador de instrução virtual, em bits. |
 
 ## 3. Portas

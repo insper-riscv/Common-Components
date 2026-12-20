@@ -10,7 +10,7 @@ Parallel register of configurable width with load enable and an asynchronous res
 
 | Generic | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `data_width` | `natural` | `8` | Register width, in bits. |
+| `data_width` | `natural` | `8` | Register width, in bits. At least 1; zero fails with `severity failure`. |
 
 ## 3. Ports
 

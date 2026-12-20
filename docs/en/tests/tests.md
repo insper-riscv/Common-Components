@@ -6,6 +6,8 @@
 
 Every block of `src/`, except `virtual_jtag`, has an entity test in cocotb, simulated with GHDL. `virtual_jtag` depends on the `altera_mf` library of Intel and stays out of simulation.
 
+Generics out of range have their own tests. The `GenericRanges` target of the catalog elaborates the adder, the registers, the multiplexers and the `synchronizer` with an invalid value and requires the failure, and checks that a `flip_flop` with `i_rst` unconnected is rejected. `onehot_decoder` and `config_pkg` check their own ranges in their targets.
+
 | Path | Contents |
 | :--- | :--- |
 | `tests/python/unittests/` | The tests of each block. |
@@ -19,6 +21,8 @@ uv sync
 make test              # every target of the catalog
 make test TEST=Adder   # one target of the catalog
 ```
+
+Each target compiles and simulates in its own folder, `tests/python/sim_build/<target>`, which holds its `results.xml` and `waves.ghw`. `make clean` removes these folders.
 
 The tools come from the `ci-vhdl` image of the [Infra](https://github.com/insper-riscv/Infra) repository, the same one in which continuous integration runs.
 

@@ -10,7 +10,7 @@ Combinational multiplexer with 16 inputs of equal width, built on `mux_tree` wit
 
 | Generic | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `data_width` | `natural` | `8` | Width of each bus, in bits. |
+| `data_width` | `natural` | `8` | Width of each bus, in bits. At least 1; zero fails with `severity failure`. |
 
 ## 3. Ports
 
