@@ -91,7 +91,7 @@ All code identifiers must be written in **English**, whereas all comments and fi
 | Types (`type`) | `snake_case` with `_t` suffix | `word_array_t` |
 | Subtypes (`subtype`) | `snake_case` with `_st` suffix | `word_st`, `addr_st` |
 | Internal signals and variables | `snake_case` | `load_enable`, `load_data`, `mux_levels` |
-| Instance labels | `inst_` prefix + `snake_case` | `inst_register`, `inst_mux_tree`, `gen_decoder` |
+| Instance labels | `inst_` prefix + `snake_case` | `inst_register`, `inst_tree`, `inst_lo` |
 | Generate labels | `gen_` prefix + `snake_case` | `gen_has_m`, `gen_lanes` |
 | Process labels | `proc_` prefix + `snake_case`, mandatory on every process and repeated on `end process` | `proc_regs`, `proc_next_state`, `proc_sync_done` |
 
@@ -120,7 +120,7 @@ Every individual `generic`, `port`, `constant`, `subtype`, `type`, `signal`, `al
 entity mux_2x1 is
     generic(
         -- Largura em bits dos barramentos de entrada e saída
-        data_width : natural := 32
+        data_width : natural := 8
     );
     port(
         -- Entrada selecionada quando i_sel vale '0'
@@ -130,7 +130,7 @@ entity mux_2x1 is
         -- Bit seletor entre i_d0 ('0') e i_d1 ('1')
         i_sel : in  std_logic;
         -- Saída multiplexada resultante
-        o_out : out std_logic_vector(data_width - 1 downto 0)
+        o_d   : out std_logic_vector(data_width - 1 downto 0)
     );
 end entity mux_2x1;
 ```
@@ -168,6 +168,8 @@ Any change to code, configuration, or documentation must pass the commands below
 
 ```bash
 riscv-tools --root . check-vhdl-style   # VHDL style (header, ports, docstrings, and naming)
+riscv-tools --root . check-guides --lang python     # Python guide of the organization (after uv sync)
+riscv-tools --root . check-guides --lang markdown   # Markdown guide of the organization
 make check     # Check the VHDL-2008 syntax of all sources in topological order
 make test      # Run the per-entity tests (cocotb + GHDL)
 make paths     # Verify the paths of paths.yaml and the repository tree (riscv-tools check-tree)
@@ -177,11 +179,11 @@ uv run --script formal/check_aggregate.py   # Test the aggregator of the formal 
 
 The `VHDL: Formal (yices)`, `VHDL: Formal (bitwuzla)`, and `VHDL: Formal (abc-bmc3)` CI jobs run the proofs once per engine and the aggregator job `VHDL: Formal` decides from the results: every proof must have an answer, and the engines that answered must agree with each other and with the expected result. The name `VHDL: Formal` is the check the default-branch Only-PR ruleset requires, so renaming it means updating the ruleset too; the `VHDL: Formal (<engine>)` jobs are not required.
 
-A warning in the formal run is an error. The formal flow scans the GHDL output and the Yosys and SymbiYosys logs after every step, including on the mutants, and fails pointing at the file and line of the warning. The fix is always in the code or in the properties, never in an option that hides the warning (`-Wno-*`). The details are in [docs/en/formal/formal.md](docs/en/formal/formal.md).
+A warning in the formal run is an error. The formal flow scans the GHDL output and the Yosys and SymbiYosys logs after every step, including on the mutants, and fails pointing at the file and line of the warning. The fix is always in the code or in the properties, never in an option that hides the warning (`-Wno-*`). An engine closes its result file with the `end` line only when it reaches the end of every proof and mutant without a warning, and the aggregator rejects a file without it. The details are in [docs/en/formal/formal.md](docs/en/formal/formal.md).
 
-The `Python: Lint` CI job runs `ruff`, `pycodestyle`, `pydocstyle`, `pylint`, `pyright`, `pyrefly`, `deptry`, `complexipy`, `codeclone`, `semgrep` and `uv audit` over the Python files, and the job name is the check the default-branch Only-PR ruleset requires, so renaming it means updating the ruleset too. `pydocstyle` runs with `--convention=numpy`, the same docstring convention as `ruff`.
+The `Python: Lint` CI job installs the project with `uv sync --locked` and runs `riscv-tools --root . check-guides --lang python`, which executes the tools of the organization Python guide with its reference configuration. `pyproject.toml` holds only paths and exceptions of this repository, never a rule set. The job name is the check the default-branch Only-PR ruleset requires, so renaming it means updating the ruleset too. The `VHDL: Unit-Test` job installs the dependencies with `uv sync --locked --no-dev`.
 
-The `Repository: Guides` and `Repository: Tree` jobs run in the `lint.yml` and `tree.yml` workflows, without going through `CI: Reuse`, and the ruleset does not require them yet. `Repository: Guides` runs `riscv-tools check-guides` over the Markdown, and `Python: Lint` stays the Python job. `Repository: Tree` runs `riscv-tools check-tree --kind common-components` (followed by `riscv-tools check-names`, which rejects old names), which checks the standard files, the mirror between `docs/pt-br` and `docs/en` and `paths.yaml`. Before the push, run `riscv-tools --root . check-guides --lang markdown` and fix whatever shows up, without suppressing the warning.
+The `Repository: Guides` and `Repository: Tree` jobs run in the `lint.yml` and `tree.yml` workflows, without going through `CI: Reuse`, and the ruleset does not require them. Each of these workflows starts with the `CI: Images` job, which resolves the digest of the `ci-vhdl` image. `Repository: Guides` runs `riscv-tools check-guides` over the Markdown, and `Python: Lint` stays the Python job. `Repository: Tree` runs `riscv-tools check-tree --kind common-components` (followed by `riscv-tools check-names`, which rejects old names), which checks the standard files, the mirror between `docs/pt-br` and `docs/en` and `paths.yaml`. Before the push, run `riscv-tools --root . check-guides --lang markdown` and fix whatever shows up, without suppressing the warning.
 
 A pull request that changes code or configuration raises the version of `pyproject.toml`, and the same one in `uv.lock`, above the version on `main`; the `Repository: Version-Bump` job checks it. One that changes only documentation, `LICENSE`, `AUTHORS`, `CITATION.cff`, `codeclone.baseline.json`, `.github/`, or submodule pointers is exempt.
 

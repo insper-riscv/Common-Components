@@ -10,7 +10,7 @@ Somador combinacional sem sinal de dois operandos de mesma largura. A soma é tr
 
 | Genérico | Tipo | Padrão | Descrição |
 | :--- | :--- | :--- | :--- |
-| `data_width` | `natural` | `32` | Largura dos operandos e da saída, em bits. |
+| `data_width` | `natural` | `32` | Largura dos operandos e da saída, em bits. No mínimo 1; o zero falha com `severity failure`. |
 
 ## 3. Portas
 

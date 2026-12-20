@@ -10,8 +10,8 @@ Multiplexer with $2^{S}$ inputs organized as a balanced tree, where $S$ is the `
 
 | Generic | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `data_width` | `natural` | `8` | Width of each word, in bits. |
-| `selector_width` | `natural` | `5` | Selector width, in bits. The number of input words is $2^{S}$. |
+| `data_width` | `natural` | `8` | Width of each word, in bits. At least 1; zero fails with `severity failure`. |
+| `selector_width` | `natural range 0 to 30` | `5` | Selector width, in bits, from 1 to 30. Outside the range the elaboration fails. The number of input words is $2^{S}$. |
 | `stage_bits` | `positive` | `1` | Selector bits consumed per stage. A value greater than `selector_width` results in a single stage. Zero is rejected at elaboration. |
 
 ## 3. Ports
@@ -28,7 +28,7 @@ Level 0 receives the input array. The tree has $N = \lceil S / B \rceil$ stages.
 
 $$L_{s+1}[j] = L_s\left[j \cdot 2^{c_{s+1}-c_s} + \mathrm{unsigned}\left(i\_sel[c_{s+1}-1 : c_s]\right)\right], \qquad 0 \le j < 2^{S-c_{s+1}}$$
 
-$$o\_d = L_S[0] = i\_array[\mathrm{unsigned}(i\_sel)]$$
+$$o\_d = L_N[0] = i\_array[\mathrm{unsigned}(i\_sel)]$$
 
 ## 5. Where it is used
 
@@ -39,7 +39,7 @@ $$o\_d = L_S[0] = i\_array[\mathrm{unsigned}(i\_sel)]$$
 
 ## 6. Placement in Common-Components
 
-Outside this repository, the block is used only by the Core. Being a generic multiplexer with no dependency on the ISA or on a peripheral, it stays in Common-Components (rule 7 of section 5 of `CONTRIBUTING.md`). A repository that needs an $N$-input selection imports this block through the `src/common` submodule instead of writing its own tree.
+Outside this repository, the block is used only by the Core. Being a generic multiplexer with no dependency on the ISA or on a peripheral, it stays in Common-Components (rule 7 of section 5 of `CONTRIBUTING.en.md`). A repository that needs an $N$-input selection imports this block through the `src/common` submodule instead of writing its own tree.
 
 ---
 

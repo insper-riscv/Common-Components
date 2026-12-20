@@ -53,7 +53,8 @@ module props (input clk);
     // 5. O check_config aceitou, e o nome da ISA começa com a base.
     assert (isa_ok);
     assert (isa[127:96] == (`RV64 ? "rv64" : "rv32"));
-    // 6. No padrão não há multiplicação, caches nem barramento, e a regra estrita de cache vale.
+    // 6. Nenhuma variante provada liga os contadores (CAP_COUNTERS), e cada cache só existe com o barramento
+    // do mesmo lado.
     assert (!cap_counters);
     assert (!mem_l1i || mem_instr_on_bus);
     assert (!mem_l1d || mem_data_on_bus);

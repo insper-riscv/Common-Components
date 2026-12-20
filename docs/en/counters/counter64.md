@@ -58,7 +58,7 @@ $$value = o\_hi \cdot 2^{XLEN} + o\_lo$$
 
 | Proof | File | What it guarantees |
 | :--- | :--- | :--- |
-| `counter64` | `formal/counter64_props.sv` | The pair of halves is always the ideal value, a write wins over the increment, the carry is never lost, `o_wrap` is the ideal overflow and the value does not decrease without a write (induction, cover), at widths 1, 20, 32, 33, 63 and 64 and with the 32-bit and the 64-bit word |
+| `counter64` | `formal/counter64_props.sv` | The pair of halves is always the ideal value, a write wins over the increment, the carry is never lost, `o_wrap` is the ideal overflow, the value does not decrease without a write and the reset clears the outputs in the same cycle (induction, cover), at widths 1, 20, 32, 33, 63 and 64 with the 32-bit word and at widths 1, 33 and 64 with the 64-bit word |
 
 ## 6. Where it is used
 

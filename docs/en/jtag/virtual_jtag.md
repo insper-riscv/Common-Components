@@ -11,7 +11,7 @@ Single instance of Intel's `sld_virtual_jtag` megafunction, with the instance in
 | Generic | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `instance_index` | `natural` | `0` | Index of the instance the host uses to reach it. |
-| `auto_instance_index` | `string` | `"NO"` | `"YES"` lets Quartus pick the lowest free index, and `"NO"` pins the index to `instance_index`. |
+| `auto_instance_index` | `string` | `"NO"` | `"YES"` lets Quartus pick the lowest free index, and `"NO"` pins the index to `instance_index`. Any other value fails with `severity failure`. |
 | `ir_width` | `positive` | `2` | Width of the virtual instruction register, in bits. |
 
 ## 3. Ports
@@ -40,7 +40,7 @@ The entity only forwards the megafunction's ports. The megafunction's `ir_out` r
 
 ## 6. Placement in Common-Components
 
-The block is used by the Memory and the Peripherals. Being the single wrapper of the Altera `sld_virtual_jtag`, it stays in Common-Components, and the `*_jtag_shell` modules of each repository instantiate it instead of repeating the primitive instance (rule 7 of section 5 of `CONTRIBUTING.md`).
+The block is used by the Memory and the Peripherals. Being the single wrapper of the Altera `sld_virtual_jtag`, it stays in Common-Components, and the `*_jtag_shell` modules of each repository instantiate it instead of repeating the primitive instance (rule 7 of section 5 of `CONTRIBUTING.en.md`).
 
 ---
 

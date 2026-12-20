@@ -10,7 +10,7 @@ Combinational unsigned adder of two operands of equal width. The sum is truncate
 
 | Generic | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `data_width` | `natural` | `32` | Width of the operands and of the output, in bits. |
+| `data_width` | `natural` | `32` | Width of the operands and of the output, in bits. At least 1; zero fails with `severity failure`. |
 
 ## 3. Ports
 
@@ -35,7 +35,7 @@ $$o\_d = (i\_a + i\_b) \bmod 2^{W}$$
 
 ## 6. Placement in Common-Components
 
-The block is used by the Core and the Peripherals. Being shared between repositories, it stays in Common-Components, and neither repository defines its own adder (rule 7 of section 5 of `CONTRIBUTING.md`).
+The block is used by the Core and the Peripherals. Being shared between repositories, it stays in Common-Components, and neither repository defines its own adder (rule 7 of section 5 of `CONTRIBUTING.en.md`).
 
 ---
 

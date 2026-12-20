@@ -2,8 +2,8 @@
 -- Virtual JTAG da Intel (sld_virtual_jtag) com índice de instância e largura de
 -- IR por generic
 --
--- Única instância do megafunction sld_virtual_jtag do projeto: os invólucros de
--- A memória de instruções, a JTAG UART, o display e a SDRAM instanciam esta entidade em vez de repetir o
+-- Única instância do megafunction sld_virtual_jtag do projeto: os invólucros da
+-- memória de instruções, da JTAG UART, do display e da SDRAM instanciam esta entidade em vez de repetir o
 -- generic map e o mapa de portas da Intel. Exclusiva da FPGA (precisa da
 -- biblioteca altera_mf), então não é analisada pelo GHDL da imagem de
 -- ferramentas; nas simulações o testbench faz o papel desta entidade e dirige o
@@ -62,6 +62,10 @@ architecture rtl of virtual_jtag is
     signal unused_cir  : std_logic;
 
 begin
+
+    assert auto_instance_index = "YES" or auto_instance_index = "NO"
+        report "virtual_jtag: auto_instance_index aceita YES ou NO"
+        severity failure;
 
     inst_vjtag : component sld_virtual_jtag
         generic map (

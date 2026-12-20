@@ -51,6 +51,10 @@ INVALID = (
         'x"00008000"',
         "A memoria de dados deve ter tamanho positivo",
     ),
+    ("MEM_L1I_WINDOW_BITS", "25", "MEM_L1I_WINDOW_BITS aceita"),
+    ("MEM_L1I_WINDOW_BITS", "30", "MEM_L1I_WINDOW_BITS aceita"),
+    ("MEM_L1D_WINDOW_BITS", "25", "MEM_L1D_WINDOW_BITS aceita"),
+    ("MEM_L1D_WINDOW_BITS", "30", "MEM_L1D_WINDOW_BITS aceita"),
     ("MEM_L1I", "true", "exige MEM_INSTR_ON_BUS"),
     ("MEM_L1D", "true", "exige MEM_DATA_ON_BUS"),
     ("ISA_C", "true", "C exige Zca"),
@@ -66,6 +70,45 @@ INVALID = (
     ("DBG_TRACE_RAM_KB", "3", "DBG_TRACE_RAM_KB aceita"),
     ("DBG_TRACE_CONTEXT_BITS", "16", "DBG_TRACE_CONTEXT_BITS aceita"),
     ("DBG_TRACE_CONTEXT_BITS", "32", "fora do padrao exige DBG_TRACE"),
+    ("ISA_B", "true", "B exige Zba, Zbb e Zbs"),
+    ("ISA_ZBC", "true", "Zbc exige Zbkc"),
+    ("ISA_ZCB", "true", "Zcb, Zcmp, Zcmt e Zcmop exigem Zca"),
+    ("ISA_ZCMP", "true", "Zcb, Zcmp, Zcmt e Zcmop exigem Zca"),
+    ("ISA_ZCMT", "true", "Zcb, Zcmp, Zcmt e Zcmop exigem Zca"),
+    ("ISA_ZCMOP", "true", "Zcb, Zcmp, Zcmt e Zcmop exigem Zca"),
+    ("ISA_ZCE", "true", "Zce exige Zca, Zcb, Zcmp e Zcmt"),
+    ("ISA_U", "true", "Modo U exige Zicsr"),
+    ("ISA_SMRNMI", "true", "Smrnmi exige Zicsr"),
+    ("ISA_SDTRIG", "true", "Sdtrig exige Zicsr"),
+    ("MUL_RADIX", "3", "MUL_RADIX aceita"),
+    ("MUL_RADIX", "4", "MUL_RADIX 4 exige MUL_IMPL"),
+    ("MUL_STAGES", "5", "MUL_STAGES aceita"),
+    ("MUL_STAGES", "3", "MUL_STAGES diferente de 2 exige MUL_IMPL"),
+    ("DIV_RADIX", "3", "DIV_RADIX aceita"),
+    ("PRIV_PMP_ENTRIES", "32", "PRIV_PMP_ENTRIES aceita"),
+    ("PRIV_PMP_ENTRIES", "16", "diferente de 0 exige ISA_ZICSR"),
+    ("DBG_TRACE_RETURN_STACK", "8", "DBG_TRACE_RETURN_STACK aceita"),
+    ("DBG_TRACE_BPRED_BITS", "8", "DBG_TRACE_BPRED_BITS aceita"),
+    ("DBG_TRACE_JTC_BITS", "8", "DBG_TRACE_JTC_BITS aceita"),
+    ("DBG_TRACE_TIME_BITS", "8", "DBG_TRACE_TIME_BITS aceita"),
+    ("DBG_TRACE_PIB_WIDTH", "3", "DBG_TRACE_PIB_WIDTH aceita"),
+    *(
+        # O fim de linha separa da mensagem "exige DBG_TRACE_FORMAT".
+        (name, value, f"{name} fora do padrao exige DBG_TRACE\n")
+        for name, value in (
+            ("DBG_TRACE_SINK", "PIB"),
+            ("DBG_TRACE_RAM_KB", "8"),
+            ("DBG_TRACE_RETURN_MODE", "FULL"),
+            ("DBG_TRACE_RETURN_STACK", "1"),
+            ("DBG_TRACE_BPRED_BITS", "1"),
+            ("DBG_TRACE_JTC_BITS", "1"),
+            ("DBG_TRACE_TIME_BITS", "16"),
+            ("DBG_TRACE_DATA", "true"),
+            ("DBG_TRACE_PIB_WIDTH", "1"),
+            ("DBG_TRACE_NTRACE_MODE", "HTM"),
+            ("DBG_TRACE_CONNECTOR", "MIPI20"),
+        )
+    ),
 )
 
 # Trace ligado, base das combinações inválidas de mais de uma constante.
@@ -106,6 +149,35 @@ INVALID_SETS = (
         "CONTEXT_BITS diferente de 0 exige",
     ),
     ((*TRACE, ("DBG_TRACE_NTRACE_MODE", "HTM")), "exige DBG_TRACE_FORMAT"),
+    ((*NTRACE, ("DBG_TRACE_JTC_BITS", "1")), "JTC_BITS diferente de 0 exige"),
+    ((("ISA_ZCA", "true"), ("ISA_ZCMT", "true")), "Zcmt exige Zicsr"),
+    # O Zclsd exige o Zilsd, cuja asserção de RV64 dispara primeiro.
+    (
+        (
+            ("RV64", "true"),
+            ("ISA_ZCA", "true"),
+            ("ISA_ZILSD", "true"),
+            ("ISA_ZCLSD", "true"),
+        ),
+        "so existe em RV32",
+    ),
+)
+
+# Trace em combinações que o check_config aceita.
+VALID_TRACE_SETS = (
+    TRACE,
+    (*TRACE, ("DBG_TRACE_SINK", "ATB")),
+    (*TRACE, ("DBG_TRACE_SINK", "PIB"), ("DBG_TRACE_PIB_WIDTH", "0")),
+    (*NTRACE, ("DBG_TRACE_NTRACE_MODE", "HTM")),
+    (*NTRACE, ("DBG_TRACE_NTRACE_MODE", "BTM")),
+    (
+        *TRACE,
+        ("DBG_TRACE_RETURN_MODE", "FULL"),
+        ("DBG_TRACE_RETURN_STACK", "7"),
+        ("DBG_TRACE_BPRED_BITS", "7"),
+        ("DBG_TRACE_JTC_BITS", "7"),
+        ("DBG_TRACE_TIME_BITS", "48"),
+    ),
 )
 
 # Depuração e trace ligados numa combinação que o check_config aceita.
@@ -150,6 +222,21 @@ SWITCHES = (
     "ISA_ZCA",
     "ISA_C",
     "ISA_SDEXT",
+    "ISA_B",
+    "ISA_ZBA",
+    "ISA_ZBB",
+    "ISA_ZBS",
+    "ISA_ZBC",
+    "ISA_ZBKB",
+    "ISA_ZBKC",
+    "ISA_ZBKX",
+    "ISA_ZCB",
+    "ISA_ZCMP",
+    "ISA_ZCMT",
+    "ISA_ZCMOP",
+    "ISA_ZCE",
+    "ISA_U",
+    "ISA_SMRNMI",
 )
 
 
@@ -158,7 +245,7 @@ async def test_default_widths(dut: Dut) -> None:
     """Cheque XLEN, REG_BITS, NUM_REGS, ADDR_BITS e os subtipos."""
     await Timer(1, unit="ns")
     for name, expected in DEFAULT_WIDTHS.items():
-        check_equal(int(getattr(dut, f"o_{name}").value), expected, name)
+        check_equal(int(dut[f"o_{name}"].value), expected, name)
     check_equal(int(dut.o_rv64.value), 0)
     check_equal(int(dut.o_rve.value), 0)
     check_equal(int(dut.o_isa_ok.value), 1)
@@ -190,7 +277,7 @@ async def test_default_composites_and_map(dut: Dut) -> None:
         "data_end": 0x40000000,
     }
     for name, value in expected.items():
-        check_equal(int(getattr(dut, f"o_{name}").value), value, name)
+        check_equal(int(dut[f"o_{name}"].value), value, name)
 
 
 @cocotb.test()
@@ -252,11 +339,20 @@ async def test_invalid_combinations_fail(dut: Dut) -> None:
 
 
 @cocotb.test()
-async def test_debug_and_traceelaborate(dut: Dut) -> None:
+async def test_debug_and_trace_elaborate(dut: Dut) -> None:
     """Cheque que depuração e trace juntos passam no check_config."""
     del dut
     status, output = elaborate(DEBUG_AND_TRACE)
     check_equal(status, 0, output)
+
+
+@cocotb.test()
+async def test_trace_options_elaborate(dut: Dut) -> None:
+    """Cheque cada formato e destino de trace aceito."""
+    del dut
+    for overrides in VALID_TRACE_SETS:
+        status, output = elaborate(overrides)
+        check_equal(status, 0, f"{overrides}: {output}")
 
 
 @cocotb.test()
@@ -359,3 +455,18 @@ async def test_riscv_profile(dut: Dut) -> None:
         status, output = elaborate((profile, change))
         check_true(status != 0, f"{profile[1]} with {change} was accepted")
         check_true(message in output, f"{change}: {output}")
+
+
+@cocotb.test()
+async def test_cache_window_follows_a_narrow_address(dut: Dut) -> None:
+    """Aceite a janela igual a ADDR_BITS só abaixo de 26 bits."""
+    del dut
+    narrow = (
+        ("MEM_L1I_WINDOW_BITS", "14"),
+        ("MEM_L1D_WINDOW_BITS", "14"),
+    )
+    status, output = elaborate((*COMPACT, *narrow))
+    check_equal(status, 0, output)
+    status, output = elaborate((*COMPACT, ("MEM_L1I_WINDOW_BITS", "13")))
+    check_true(status != 0, "a window other than ADDR_BITS was accepted")
+    check_true("MEM_L1I_WINDOW_BITS aceita" in output, output)

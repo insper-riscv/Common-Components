@@ -1,6 +1,7 @@
 """Execute os testes cocotb do tests.json, uma simulação por entidade.
 
-Cada entrada do tests.json vira uma compilação e uma simulação.
+Cada entrada do tests.json vira uma compilação e uma simulação, numa
+pasta de build própria, com o nome da entrada.
 """
 
 import argparse
@@ -10,7 +11,7 @@ import subprocess
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import cast
 
 # O cocotb 2.0 moveu a API do runner de testes Python do pacote
 # principal cocotb para o cocotb-tools, importado como
@@ -20,19 +21,29 @@ from cocotb_tools.runner import get_runner
 
 TESTS_ROOT = Path(__file__).resolve().parents[1]
 REPO_ROOT = Path(__file__).resolve().parents[2]
-CONFIG_KEYS = (
-    "toplevel",
-    "sources",
-    "test_module",
-    "parameters",
-    "build_args",
-    "test_args",
-)
 
 
 @dataclass
 class TestConfig:
-    """Represente uma entrada do tests.json, o que compilar e rodar."""
+    """Represente uma entrada do tests.json, o que compilar e rodar.
+
+    Parameters
+    ----------
+    toplevel : str
+        Entidade de topo.
+    sources : list of str
+        Fontes VHDL, relativos ao repositório.
+    test_module : str
+        Módulo Python com os testes.
+    parameters : dict of str to bool, int or str, or None, optional
+        Generics do topo, por padrão nenhum.
+    build_args : list of str, optional
+        Argumentos extras da compilação.
+    test_args : list of str, optional
+        Argumentos extras da simulação.
+    skip_reason : str or None, optional
+        Motivo para pular a entrada; None faz o teste rodar.
+    """
 
     __test__ = False
 
@@ -42,20 +53,38 @@ class TestConfig:
     parameters: dict[str, bool | int | str] | None = None
     build_args: list[str] = field(default_factory=list[str])
     test_args: list[str] = field(default_factory=list[str])
+    skip_reason: str | None = None
 
 
-def build_directory(config: TestConfig) -> Path:
-    """Retorne o diretório de build de um teste, conforme o grupo."""
-    module = config.test_module
-    if ".instructions." in module:
-        leaf = module.split(".")[-1]
-        return TESTS_ROOT / "python/sim_build/instructions" / leaf
-    group = "entities" if ".entities." in module else "misc"
-    return TESTS_ROOT / "python/sim_build" / group / config.toplevel
+def build_directory(name: str) -> Path:
+    """Retorne o diretório de build de uma entrada do tests.json.
+
+    Parameters
+    ----------
+    name : str
+        Nome da entrada no tests.json.
+
+    Returns
+    -------
+    Path
+        A pasta de build da entrada.
+    """
+    return TESTS_ROOT / "python/sim_build" / name
 
 
 def resolve_parameter(value: bool | int | str) -> str:
-    """Converta um generic do tests.json em texto para o simulador."""
+    """Converta um generic do tests.json em texto para o simulador.
+
+    Parameters
+    ----------
+    value : bool, int or str
+        Valor do generic.
+
+    Returns
+    -------
+    str
+        O texto, com o caminho de um arquivo absoluto.
+    """
     if isinstance(value, bool):
         return "true" if value else "false"
     if isinstance(value, int):
@@ -67,11 +96,23 @@ def resolve_parameter(value: bool | int | str) -> str:
     return value
 
 
-def run_cocotb_test(config: TestConfig) -> None:
-    """Compile e simule uma entidade, falhando se um teste falhar."""
-    sys.path.append(str(REPO_ROOT))
+def run_cocotb_test(name: str, config: TestConfig) -> None:
+    """Compile e simule uma entidade, falhando se um teste falhar.
+
+    Parameters
+    ----------
+    name : str
+        Nome da entrada no tests.json.
+    config : TestConfig
+        O que compilar e rodar.
+
+    Raises
+    ------
+    RuntimeError
+        Quando um teste cocotb falha.
+    """
     runner = get_runner(os.getenv("SIM", "ghdl"))
-    build_dir = build_directory(config)
+    build_dir = build_directory(name)
     build_dir.mkdir(parents=True, exist_ok=True)
     parameters = {
         key: resolve_parameter(value)
@@ -105,38 +146,205 @@ def run_cocotb_test(config: TestConfig) -> None:
         raise RuntimeError(f"{failed} of {total} cocotb tests failed")
 
 
-def load_configs() -> dict[str, dict[str, Any]]:
-    """Leia o tests.json, encerrando com mensagem se ele falhar."""
+def as_object(value: object, what: str) -> dict[str, object]:
+    """Exija um objeto JSON e o devolva com chaves de texto.
+
+    Parameters
+    ----------
+    value : object
+        Valor lido do JSON.
+    what : str
+        Nome do valor na mensagem de erro.
+
+    Returns
+    -------
+    dict of str to object
+        O próprio objeto.
+
+    Raises
+    ------
+    TypeError
+        Quando o valor não é um objeto.
+    """
+    if not isinstance(value, dict):
+        raise TypeError(f"{what} deve ser um objeto")
+    return cast("dict[str, object]", value)
+
+
+def text_field(entry: dict[str, object], key: str) -> str:
+    """Retorne o campo obrigatório ``key``, um texto.
+
+    Parameters
+    ----------
+    entry : dict of str to object
+        Uma entrada do tests.json.
+    key : str
+        Nome do campo.
+
+    Returns
+    -------
+    str
+        O texto do campo.
+
+    Raises
+    ------
+    TypeError
+        Quando o campo falta ou não é um texto.
+    """
+    value = entry.get(key)
+    if not isinstance(value, str):
+        raise TypeError(f"'{key}' deve ser um texto")
+    return value
+
+
+def list_field(entry: dict[str, object], key: str) -> list[str]:
+    """Retorne o campo ``key``, uma lista de textos, vazia se faltar.
+
+    Parameters
+    ----------
+    entry : dict of str to object
+        Uma entrada do tests.json.
+    key : str
+        Nome do campo.
+
+    Returns
+    -------
+    list of str
+        A lista do campo.
+
+    Raises
+    ------
+    TypeError
+        Quando o campo não é uma lista de textos.
+    """
+    value = entry.get(key, [])
+    if isinstance(value, list):
+        items = cast("list[object]", value)
+        if all(isinstance(item, str) for item in items):
+            return cast("list[str]", items)
+    raise TypeError(f"'{key}' deve ser uma lista de textos")
+
+
+def parameters_field(
+    entry: dict[str, object],
+) -> dict[str, bool | int | str] | None:
+    """Retorne os generics da entrada, ou None se não houver.
+
+    Parameters
+    ----------
+    entry : dict of str to object
+        Uma entrada do tests.json.
+
+    Returns
+    -------
+    dict of str to bool, int or str, or None
+        Os generics da entrada.
+
+    Raises
+    ------
+    TypeError
+        Quando um generic tem tipo não aceito.
+    """
+    value = entry.get("parameters")
+    if value is None:
+        return None
+    parameters = as_object(value, "'parameters'")
+    for key, item in parameters.items():
+        if not isinstance(item, (bool, int, str)):
+            raise TypeError(f"o generic '{key}' tem um tipo não aceito")
+    return cast("dict[str, bool | int | str]", parameters)
+
+
+def to_config(value: object) -> TestConfig:
+    """Monte um TestConfig de uma entrada, conferindo cada campo.
+
+    Parameters
+    ----------
+    value : object
+        Uma entrada lida do tests.json.
+
+    Returns
+    -------
+    TestConfig
+        A configuração do teste.
+
+    Raises
+    ------
+    TypeError
+        Quando um campo é inválido.
+    """
+    entry = as_object(value, "a entrada")
+    if not entry.get("sources"):
+        raise TypeError("'sources' é obrigatório")
+    reason = None
+    if entry.get("skip"):
+        reason = str(entry.get("skip_reason", "no reason given"))
+    return TestConfig(
+        toplevel=text_field(entry, "toplevel"),
+        sources=list_field(entry, "sources"),
+        test_module=text_field(entry, "test_module"),
+        parameters=parameters_field(entry),
+        build_args=list_field(entry, "build_args"),
+        test_args=list_field(entry, "test_args"),
+        skip_reason=reason,
+    )
+
+
+def load_configs() -> dict[str, TestConfig]:
+    """Leia o tests.json, encerrando com mensagem se ele falhar.
+
+    Returns
+    -------
+    dict of str to TestConfig
+        Entradas do tests.json pelo nome.
+
+    Raises
+    ------
+    SystemExit
+        Quando o arquivo falta ou tem conteúdo inválido.
+    """
     json_path = TESTS_ROOT / "python/tests.json"
+    name = None
     try:
         with json_path.open() as handle:
-            configs: dict[str, dict[str, Any]] = json.load(handle)
-            return configs
+            data: object = json.load(handle)
+        configs: dict[str, TestConfig] = {}
+        for name, entry in as_object(data, "a raiz").items():
+            configs[name] = to_config(entry)
     except FileNotFoundError:
         sys.exit(f"Erro: Arquivo '{json_path}' não encontrado.")
     except json.JSONDecodeError:
         sys.exit(f"Erro: O arquivo JSON '{json_path}' está mal formatado.")
+    except TypeError as error:
+        where = f"{json_path}, entrada '{name}'" if name else str(json_path)
+        sys.exit(f"Erro em {where}: {error}.")
+    return configs
 
 
-def to_config(entry: dict[str, Any]) -> TestConfig:
-    """Monte um TestConfig de uma entrada, sem as chaves de skip."""
-    return TestConfig(**{k: v for k, v in entry.items() if k in CONFIG_KEYS})
+def run_all(configs: dict[str, TestConfig]) -> None:
+    """Rode todo teste não pulado e saia com 1 se algum falhar.
 
+    Parameters
+    ----------
+    configs : dict of str to TestConfig
+        Entradas do tests.json pelo nome.
 
-def run_all(configs: dict[str, dict[str, Any]]) -> None:
-    """Rode todo teste não pulado e saia com 1 se algum falhar."""
+    Raises
+    ------
+    SystemExit
+        Quando algum teste falha.
+    """
     print("Executando TODOS os testes definidos em tests.json...")
     failures: list[str] = []
-    for name, entry in configs.items():
+    for name, config in configs.items():
         banner = "=" * 20
-        if entry.get("skip"):
-            reason = entry.get("skip_reason", "no reason given")
+        if config.skip_reason is not None:
             print(f"\n{banner} PULANDO TESTE: {name.upper()} {banner}")
-            print(f"[SKIP] {reason}")
+            print(f"[SKIP] {config.skip_reason}")
             continue
         print(f"\n{banner} INICIANDO TESTE: {name.upper()} {banner}")
         try:
-            run_cocotb_test(to_config(entry))
+            run_cocotb_test(name, config)
         except (RuntimeError, OSError, subprocess.SubprocessError) as error:
             failures.append(name)
             print(f"[ERRO] O teste '{name}' falhou: {error}")
@@ -147,19 +355,42 @@ def run_all(configs: dict[str, dict[str, Any]]) -> None:
         sys.exit(f"[ERRO] {len(failures)} falharam: {', '.join(failures)}")
 
 
-def run_one(name: str, entry: dict[str, Any]) -> None:
-    """Rode um teste pelo nome, mesmo que o tests.json o marque skip."""
+def run_one(name: str, config: TestConfig) -> None:
+    """Rode um teste pelo nome, mesmo que o tests.json o marque skip.
+
+    Parameters
+    ----------
+    name : str
+        Nome da entrada no tests.json.
+    config : TestConfig
+        O que compilar e rodar.
+
+    Raises
+    ------
+    RuntimeError
+        Quando um teste cocotb falha.
+    """
     print(f"Executando teste específico: {name}")
-    if entry.get("skip"):
-        reason = entry.get("skip_reason", "no reason given")
-        print(f"[AVISO] '{name}' está marcado como skip ({reason});")
-        print("rodando mesmo assim, por ter sido pedido explicitamente.")
-    run_cocotb_test(to_config(entry))
+    if config.skip_reason is not None:
+        print(f"[AVISO] '{name}' está marcado como skip")
+        print(f"({config.skip_reason}); rodando mesmo assim, por ter sido")
+        print("pedido explicitamente.")
+    run_cocotb_test(name, config)
     print(f"\nTeste {name} finalizado.")
 
 
 def main() -> None:
-    """Interprete a linha de comando e rode um teste ou todos."""
+    """Interprete a linha de comando e rode um teste ou todos.
+
+    Raises
+    ------
+    SystemExit
+        Quando o nome não existe ou um teste falha.
+    """
+    # O runner do cocotb passa o sys.path ao simulador, que importa os
+    # módulos de teste a partir da raiz do repositório.
+    if str(REPO_ROOT) not in sys.path:
+        sys.path.append(str(REPO_ROOT))
     configs = load_configs()
     options = [*configs, "all"]
     parser = argparse.ArgumentParser(

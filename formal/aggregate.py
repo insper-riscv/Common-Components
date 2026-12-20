@@ -12,9 +12,10 @@ Roda de qualquer pasta::
 Cada engine grava result-<engine>.tsv (veja formal/run.py): uma linha
 por prova, com o id, o veredito esperado (pass ou fail), o veredito do
 engine (pass, fail, error ou skip), o código de saída do sby, os
-milissegundos e o rótulo. Um error (sem veredito: tempo esgotado,
-queda) e um skip (prova que o engine não faz) não são respostas. Para
-cada prova:
+milissegundos e o rótulo. A última linha é ``end``, que só uma
+execução que passou por todas as provas e mutantes grava. Um error (sem
+veredito: tempo esgotado, queda) e um skip (prova que o engine não faz)
+não são respostas. Para cada prova:
 
     nenhum engine respondeu                    -> FAIL (ninguém decidiu)
     um engine disse pass e outro fail          -> FAIL (os engines
@@ -24,8 +25,11 @@ cada prova:
 
 A tabela de provas por engines vai para a saída padrão e, quando
 definida, para $GITHUB_STEP_SUMMARY. O código de saída é 0 quando toda
-prova está ok e 1 caso contrário, também quando não há arquivo de
-resultado.
+prova está ok e 1 caso contrário. Também é 1 quando não há arquivo de
+resultado, quando um arquivo não termina em ``end`` (o engine parou no
+meio da execução), quando um engine tem mais de um arquivo ou quando
+os engines registram vereditos esperados diferentes para a mesma
+prova.
 """
 
 import os
@@ -36,8 +40,14 @@ from pathlib import Path
 
 USAGE = "usage: aggregate.py <directory>"
 ARGS_WITH_FOLDER = 2
+# Última linha de um arquivo de execução completa (formal/run.py).
+END_ROW = ["end"]
 NO_ENGINE = "no engine answered"
 DISAGREE = "the engines disagree"
+
+
+class ResultError(Exception):
+    """Arquivos de resultado que não se podem juntar."""
 
 
 @dataclass
@@ -50,10 +60,14 @@ class Proof:
 
 @dataclass
 class Table:
-    """Provas na ordem em que aparecem e os engines que responderam."""
+    """Provas na ordem em que aparecem e os engines com arquivo.
+
+    ``incomplete`` guarda os engines cuja execução parou antes do fim.
+    """
 
     engines: list[str] = field(default_factory=list[str])
     proofs: dict[str, Proof] = field(default_factory=dict[str, Proof])
+    incomplete: list[str] = field(default_factory=list[str])
 
 
 def engine_of(path: Path) -> str:
@@ -89,19 +103,33 @@ def field_of(row: list[str], number: int) -> str:
     return row[number - 1] if len(row) >= number else ""
 
 
+def record(table: Table, engine: str, row: list[str]) -> None:
+    """Acrescente à tabela o que uma linha de resultado diz."""
+    proof_id, wanted = field_of(row, 1), field_of(row, 2)
+    proof = table.proofs.setdefault(proof_id, Proof(wanted))
+    if proof.wanted != wanted:
+        raise ResultError(
+            f"proof {proof_id}: the engines record different wanted "
+            f"verdicts ({proof.wanted} and {wanted})"
+        )
+    proof.verdicts[engine] = field_of(row, 3)
+
+
 def load(files: list[Path]) -> Table:
     """Leia todos os arquivos de resultado numa só tabela."""
     table = Table()
     for path in files:
-        rows = records(path)
-        if not rows:
-            continue
         engine = engine_of(path)
+        if engine in table.engines:
+            raise ResultError(f"engine {engine} has two result files")
         table.engines.append(engine)
+        rows = records(path)
+        if rows[-1:] == [END_ROW]:
+            rows.pop()
+        else:
+            table.incomplete.append(engine)
         for row in rows:
-            proof = table.proofs.setdefault(field_of(row, 1), Proof())
-            proof.wanted = field_of(row, 2)
-            proof.verdicts[engine] = field_of(row, 3)
+            record(table, engine, row)
     return table
 
 
@@ -162,15 +190,32 @@ def main(argv: list[str]) -> int:
             file=sys.stderr,
         )
         return 1
-    report, failed = render(load(files))
+    try:
+        table = load(files)
+    except ResultError as error:
+        print(f"formal: FAILED ({error})", file=sys.stderr)
+        return 1
+    report, failed = render(table)
     sys.stdout.write(report)
     write_summary(report)
+    return conclude(table.incomplete, failed)
+
+
+def conclude(incomplete: list[str], failed: int) -> int:
+    """Diga por que o conjunto falhou, se falhou, e devolva o código."""
+    for engine in incomplete:
+        print(
+            f"formal: FAILED (the result file of engine {engine} does not "
+            "end with the end line, so its run stopped before the last proof)",
+            file=sys.stderr,
+        )
     if failed:
         print(
             "formal: FAILED (some proof has no answer, or the engines "
             "disagree, or they differ from the wanted verdict)",
             file=sys.stderr,
         )
+    if failed or incomplete:
         return 1
     print("formal: every proof was decided and agrees with what is wanted")
     return 0

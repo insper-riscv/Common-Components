@@ -17,6 +17,8 @@ import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
+from prover import close_results
+
 AGGREGATE = Path(__file__).resolve().parent / "aggregate.py"
 
 
@@ -37,15 +39,43 @@ class Suite:
         name: str,
         wanted: int,
         results: dict[str, list[tuple[str, str, str]]],
+        truncated: tuple[str, ...] = (),
     ) -> None:
-        """Escreva os resultados do caso, rode o agregador e confira."""
+        """Escreva os resultados do caso, rode o agregador e confira.
+
+        A chave de ``results`` é o engine, com uma subpasta opcional à
+        frente (``a/yices``). O arquivo de uma chave em ``truncated``
+        fica sem a linha "end", como o de uma execução interrompida.
+        """
         folder = self.work / name
         folder.mkdir()
-        for engine, rows in results.items():
+        for key, rows in results.items():
+            *parents, engine = key.split("/")
+            target = folder.joinpath(*parents)
+            target.mkdir(exist_ok=True)
             text = "".join(row(*each) for each in rows)
-            (folder / f"result-{engine}.tsv").write_text(
+            if key not in truncated:
+                text += "end\n"
+            (target / f"result-{engine}.tsv").write_text(
                 text, encoding="utf-8"
             )
+        self.decide(name, wanted, folder)
+
+    def warned(self, name: str, wanted: int, warnings: list[str]) -> None:
+        """Feche um resultado como o run.py faz e rode o agregador.
+
+        Todas as provas do arquivo dão o esperado; ``warnings`` são os
+        avisos da execução.
+        """
+        folder = self.work / name
+        folder.mkdir()
+        results = folder / "result-yices.tsv"
+        results.write_text(row("p1", "pass", "pass"), encoding="utf-8")
+        close_results(results, warnings)
+        self.decide(name, wanted, folder)
+
+    def decide(self, name: str, wanted: int, folder: Path) -> None:
+        """Rode o agregador na pasta e confira o código de saída."""
         done = subprocess.run(
             [sys.executable, str(AGGREGATE), str(folder)],
             capture_output=True,
@@ -119,11 +149,53 @@ def run_cases(suite: Suite) -> None:
     suite.case("no result file at all", 1, {})
 
 
+def run_broken_cases(suite: Suite) -> None:
+    """Rode os casos em que os arquivos de resultado estão errados."""
+    safe = ("p1", "pass", "pass")
+    suite.case(
+        "every engine stopped after only some proofs",
+        1,
+        {"yices": [safe], "bitwuzla": [safe]},
+        truncated=("yices", "bitwuzla"),
+    )
+    suite.case(
+        "one engine stopped early and another finished",
+        1,
+        {"yices": [safe], "bitwuzla": [safe]},
+        truncated=("yices",),
+    )
+    suite.case(
+        "every result file is empty",
+        1,
+        {"yices": []},
+        truncated=("yices",),
+    )
+    suite.case(
+        "one engine wrote an empty result file",
+        1,
+        {"bitwuzla": [safe], "yices": []},
+        truncated=("yices",),
+    )
+    suite.case(
+        "two result files for one engine",
+        1,
+        {"first/yices": [safe], "second/yices": [safe]},
+    )
+    suite.case(
+        "the engines record different wanted verdicts",
+        1,
+        {"bitwuzla": [("p1", "fail", "pass")], "yices": [safe]},
+    )
+    suite.warned("a run without warnings is complete", 0, [])
+    suite.warned("a run with a warning is refused", 1, ["WARNING"])
+
+
 def main() -> int:
     """Rode todos os casos e devolva 1 se algum falhar."""
     with tempfile.TemporaryDirectory() as folder:
         suite = Suite(Path(folder))
         run_cases(suite)
+        run_broken_cases(suite)
     if suite.failures == 0:
         print("aggregate: all tests passed")
         return 0

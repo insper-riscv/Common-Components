@@ -93,14 +93,28 @@ begin
               (2 * exp_xlen, exp_iaddr_lsb, exp_type_width));
         check("registro de instrucoes",
               (RHTI_INSTR_NONE.iaddr'length, RHTI_INSTR_NONE.tval'length, RHTI_INSTR_NONE.itype'length,
-               RHTI_INSTR_NONE.cause'length, RHTI_INSTR_NONE.priv'length, RHTI_INSTR_NONE.timestamp'length),
-              (exp_xlen, exp_xlen, 4, 5, 2, 48));
+               RHTI_INSTR_NONE.cause'length, RHTI_INSTR_NONE.priv'length, RHTI_INSTR_NONE.timestamp'length,
+               RHTI_INSTR_NONE.ctx'length, RHTI_INSTR_NONE.ctype'length, RHTI_INSTR_NONE.trigger'length,
+               RHTI_INSTR_NONE.trcstate'length),
+              (exp_xlen, exp_xlen, 4, 5, 2, 48, 32, 2, 3, 2));
         check("registro de dados",
               (RHTI_DATA_NONE.daddr'length, RHTI_DATA_NONE.data'length, RHTI_DATA_NONE.dtype'length,
                RHTI_DATA_NONE.dsize'length),
               (exp_xlen, 2 * exp_xlen, 4, 2));
         assert RHTI_INSTR_NONE.iretire = '0' and RHTI_DATA_NONE.dretire = '0'
             report "registros parados com retirada"
+            severity failure;
+        -- Em repouso: modo máquina, sem inibição do trace e o resto zerado.
+        assert RHTI_INSTR_NONE.ilastsize = '0' and RHTI_INSTR_NONE.itype = "0000" and RHTI_INSTR_NONE.priv = "11"
+               and RHTI_INSTR_NONE.sijump = '0' and RHTI_INSTR_NONE.ctype = "00" and RHTI_INSTR_NONE.trcstate = "00"
+               and RHTI_INSTR_NONE.trigger = "000" and unsigned(RHTI_INSTR_NONE.iaddr) = 0
+               and unsigned(RHTI_INSTR_NONE.tval) = 0 and unsigned(RHTI_INSTR_NONE.cause) = 0
+               and unsigned(RHTI_INSTR_NONE.ctx) = 0 and unsigned(RHTI_INSTR_NONE.timestamp) = 0
+            report "registro de instrucoes parado com valor"
+            severity failure;
+        assert RHTI_DATA_NONE.dtype = "0000" and unsigned(RHTI_DATA_NONE.daddr) = 0
+               and unsigned(RHTI_DATA_NONE.dsize) = 0 and unsigned(RHTI_DATA_NONE.data) = 0
+            report "registro de dados parado com valor"
             severity failure;
 
         check("itype",
@@ -131,6 +145,10 @@ begin
               (4, 32, 32, 2));
         assert TRACE_STREAM_NONE.valid = '0' and sources(1).valid = '0'
             report "fluxo parado com valid"
+            severity failure;
+        assert TRACE_STREAM_NONE.last = '0' and unsigned(TRACE_STREAM_NONE.bytes) = 0
+               and unsigned(TRACE_STREAM_NONE.data) = 0
+            report "fluxo parado com valor"
             severity failure;
         check("envelope",
               (TRACE_ENCAP_LENGTH_WIDTH, TRACE_ENCAP_MAX_PAYLOAD, TRACE_ENCAP_FLOW_LSB, TRACE_ENCAP_FLOW_MSB,

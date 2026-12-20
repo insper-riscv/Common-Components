@@ -32,8 +32,9 @@ use ieee.std_logic_1164.all;
 
 entity synchronizer is
     generic (
-        -- Número de flip-flops em série (no mínimo 2).
-        stages     : natural := 2;
+        -- Número de flip-flops em série (no mínimo 2). O subtipo recusa o zero antes de a cadeia ser declarada, e o
+        -- 1 é recusado pelo assert da arquitetura.
+        stages     : positive := 2;
         -- Largura de i_d e o_d (em bits); cada bit é sincronizado sozinho.
         data_width : natural := 1
     );
@@ -60,13 +61,17 @@ architecture rtl of synchronizer is
     -- Marca a cadeia como sincronizador e preserva os registradores no Quartus.
     attribute altera_attribute : string;
     attribute altera_attribute of chain : signal is
-		"-name SYNCHRONIZER_IDENTIFICATION ""FORCED IF ASYNCHRONOUS""; " &
-		"-name DONT_MERGE_REGISTER ON; -name PRESERVE_REGISTER ON";
+        "-name SYNCHRONIZER_IDENTIFICATION ""FORCED IF ASYNCHRONOUS""; " &
+        "-name DONT_MERGE_REGISTER ON; -name PRESERVE_REGISTER ON";
 
 begin
 
     assert stages >= 2
         report "synchronizer: stages deve ser no mínimo 2"
+        severity failure;
+
+    assert data_width >= 1
+        report "synchronizer: data_width deve ser no mínimo 1"
         severity failure;
 
     -- Cada borda de i_clk empurra a cadeia um estágio adiante; o reset zera todos os estágios.

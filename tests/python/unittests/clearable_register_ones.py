@@ -24,3 +24,9 @@ async def test_clear_fills_with_ones(dut: Dut) -> None:
     await RisingEdge(dut.i_clk)
     await Timer(1, unit="ns")
     check_equal(int(dut.o_d.value), 0x0000, "the write after the clear failed")
+    # O clear também vale sem a habilitação de escrita.
+    dut.i_enable.value = 0
+    dut.i_clear.value = 1
+    await RisingEdge(dut.i_clk)
+    await Timer(1, unit="ns")
+    check_equal(int(dut.o_d.value), 0xFFFF, "the clear needed the enable")

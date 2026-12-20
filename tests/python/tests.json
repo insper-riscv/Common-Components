@@ -555,6 +555,7 @@
     "OnehotDecoder": {
         "toplevel": "onehot_decoder",
         "sources": [
+            "src/utils_pkg.vhd",
             "src/onehot_decoder.vhd"
         ],
         "test_module": "tests.python.unittests.onehot_decoder",
@@ -804,6 +805,19 @@
         "parameters": {
             "width": 63
         },
+        "build_args": [
+            "--std=08"
+        ],
+        "test_args": [
+            "--std=08"
+        ]
+    },
+    "GenericRanges": {
+        "toplevel": "adder",
+        "sources": [
+            "src/adder.vhd"
+        ],
+        "test_module": "tests.python.unittests.generics",
         "build_args": [
             "--std=08"
         ],

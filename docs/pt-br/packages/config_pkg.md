@@ -16,9 +16,12 @@ Os prefixos a seguir marcam o que uma constante liga.
 | `ISA_` | Extensão da ISA |
 | `PRIV_` | Recurso da arquitetura privilegiada |
 | `MEM_` | Sistema de memória |
+| `MUL_` | Circuito do multiplicador |
+| `DIV_` | Circuito do divisor |
+| `DBG_` | Depuração e trace |
 | `CAP_` | Valor derivado de outras constantes, que ninguém escolhe |
 
-Ficam sem esses prefixos as larguras (`ADDR_BITS`, `XLEN`, `REG_BITS` e `NUM_REGS`), o mapa de memória e a constante composta `CAP_COUNTERS`.
+Ficam sem esses prefixos as larguras (`ADDR_BITS`, `XLEN`, `REG_BITS` e `NUM_REGS`) e o mapa de memória.
 
 ## 2. Parâmetros
 
@@ -85,10 +88,10 @@ O acesso a uma região segue a própria região: a `BOOT_MEMORY` é sempre diret
 | `MEM_DATA_ON_BUS` | `boolean` | `false` | A memória de dados é alcançada pelo barramento (verdadeiro) ou pela porta direta do núcleo (falso) | |
 | `MEM_L1I` | `boolean` | `false` | Cache de instruções | `MEM_INSTR_ON_BUS` |
 | `MEM_L1D` | `boolean` | `false` | Cache de dados | `MEM_DATA_ON_BUS` |
-| `MEM_L1I_WINDOW_BITS` | `natural` | 26 | Largura em bits da janela de tag da cache de instruções, de 26 (64 MiB) a 29 (512 MiB) | |
-| `MEM_L1D_WINDOW_BITS` | `natural` | 26 | Largura em bits da janela de tag da cache de dados, de 26 (64 MiB) a 29 (512 MiB) | |
+| `MEM_L1I_WINDOW_BITS` | `natural` | 26 | Largura em bits da janela de tag da cache de instruções, de 26 (64 MiB) a 29 (512 MiB), ou `ADDR_BITS` quando menor que 26 | |
+| `MEM_L1D_WINDOW_BITS` | `natural` | 26 | Largura em bits da janela de tag da cache de dados, de 26 (64 MiB) a 29 (512 MiB), ou `ADDR_BITS` quando menor que 26 | |
 
-A janela de tag é a região de endereços, alinhada a $2^{N}$ bytes, que a tag da cache cobre, e vale o mesmo para a cache de instruções e a de dados. Com a plataforma gerada pelo `Tools`, o valor é a menor largura de 26 a 29 em que as regiões de instruções e de dados cabem cada uma numa janela, e nunca passa de `ADDR_BITS`. O padrão 26 é o menor valor que o `soc` aceita.
+A janela de tag é a região de endereços, alinhada a $2^{N}$ bytes, que a tag da cache cobre, e vale o mesmo para a cache de instruções e a de dados. Com a plataforma gerada pelo `Tools`, o valor é a menor largura de 26 a 29 em que as regiões de instruções e de dados cabem cada uma numa janela, e nunca passa de `ADDR_BITS`. Com `ADDR_BITS` de 26 ou mais, `check_config` aceita de 26 a 29; abaixo disso, aceita também o próprio `ADDR_BITS`.
 
 ### 2.5. Mapa de memória
 
@@ -191,6 +194,8 @@ Condições que `check_config` exige.
 
 | Condição | Mensagem de falha |
 | :--- | :--- |
+| `ISA_PROFILE` vazio ou com o nome de um perfil da seção 2.1 | `ISA_PROFILE desconhecido` |
+| Com um perfil declarado, a configuração tem cada item dele | nome do perfil, `exige` e o item que falta |
 | `ISA_M` implica `ISA_ZMMUL` | `M exige Zmmul` |
 | `ISA_ZICNTR` ou `ISA_ZIHPM` implicam `ISA_ZICSR` | `Zicntr e Zihpm exigem Zicsr` |
 | `PRIV_M_INTERRUPTS` implica `ISA_ZICSR` | `Interrupcoes exigem Zicsr` |
@@ -212,8 +217,11 @@ Condições que `check_config` exige.
 | Condições da última coluna da seção 2.9, e `ISA_SDTRIG` implica `DBG_TRIGGERS` maior que 0 | nome do parâmetro e o que ele exige |
 | Com `PRIV_PMP_ENTRIES` maior que 0, $ADDR\_BITS$ até 34 em RV32 e 56 em RV64 | `ADDR_BITS acima do limite do PMP, 34 bits em RV32 e 56 em RV64` |
 | `MUL_RADIX`, `MUL_STAGES`, `DIV_RADIX` e `PRIV_PMP_ENTRIES` dentro dos valores da seção 2.8 | nome do parâmetro seguido dos valores aceitos |
+| `DBG_TRIGGERS`, `DBG_TRACE_RAM_KB`, `DBG_TRACE_RETURN_STACK`, `DBG_TRACE_BPRED_BITS`, `DBG_TRACE_JTC_BITS`, `DBG_TRACE_TIME_BITS`, `DBG_TRACE_CONTEXT_BITS` e `DBG_TRACE_PIB_WIDTH` dentro dos valores da seção 2.9 | nome do parâmetro seguido dos valores aceitos |
+| `DBG_TRACE_SINK` diferente de `SMEM` | `DBG_TRACE_SINK ainda nao aceita SMEM` |
 | Condições da última coluna da seção 2.8 | nome do parâmetro e o que ele exige |
 | $ADDR\_BITS \le XLEN$ | `ADDR_BITS maior que XLEN` |
+| `MEM_L1I_WINDOW_BITS` e `MEM_L1D_WINDOW_BITS` de 26 a 29, ou iguais a `ADDR_BITS` quando ele é menor que 26 | nome da constante seguido da faixa aceita |
 | $BOOT\_MEMORY\_BITS < ADDR\_BITS$ | `BOOT_MEMORY_BITS deve ser menor que ADDR_BITS` |
 | $BOOT\_MEMORY\_BASE = 0$ | `A BOOT_MEMORY deve comecar no endereco 0` |
 | $BOOT\_MEMORY\_END \le INSTR\_BASE$ | `A memoria de instruções deve comecar depois da BOOT_MEMORY` |
@@ -226,7 +234,7 @@ Condições que `check_config` exige.
 
 ## 4. Verificação
 
-O `config_pkg_tb` expõe as constantes como portas. O teste de entidade confere a configuração padrão, uma cópia do pacote com todas as chaves ligadas e, com cópias de uma constante alterada, que as condições de `check_config` sobre dependências entre extensões, largura do endereço, ordem do mapa e caches interrompem a elaboração. A prova formal troca o arquivo na lista de fontes por variantes (`RV64` verdadeiro com `ADDR_BITS` 40, e base E), prova as relações de largura e de mapa em cada uma e confere que as configurações inválidas são recusadas.
+O `config_pkg_tb` expõe as constantes como portas. O teste de entidade confere a configuração padrão, uma cópia do pacote com todas as chaves ligadas e, com cópias de uma constante alterada, que as condições de `check_config` sobre perfis, dependências entre extensões, faixas dos parâmetros, largura do endereço, ordem do mapa e caches interrompem a elaboração. A prova formal troca o arquivo na lista de fontes por variantes (`RV64` verdadeiro com `ADDR_BITS` 40, base E, e `ADDR_BITS` 14 com um mapa compacto), prova as relações de largura e de mapa em cada uma e confere que as configurações inválidas são recusadas.
 
 ## 5. Onde é usado
 
@@ -236,7 +244,7 @@ O `config_pkg_tb` expõe as constantes como portas. O teste de entidade confere 
 | Memory | módulos de `RAM/SoC/`, `ROM/SoC/`, `cache/SoC/` e `barramento/SoC/` |
 | Peripherals | periféricos de `src/` e testbenches de `tests/vhdl/` |
 | Insper-RISC-V | pacotes de mapa (`*_map_pkg.vhd`), topos de `src/` e testbenches de `tests/vhdl/`; cada plataforma traz o seu próprio `config_pkg.vhd` |
-| Common-Components | `counter64.vhd` e `tests/vhdl/config_pkg_tb.vhd` |
+| Common-Components | `counter64.vhd`, `rhti_pkg.vhd`, `trace_stream_pkg.vhd`, `tests/vhdl/config_pkg_tb.vhd` e `tests/vhdl/trace_pkg_tb.vhd` |
 
 ---
 

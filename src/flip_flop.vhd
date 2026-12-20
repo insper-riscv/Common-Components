@@ -23,7 +23,7 @@ entity flip_flop is
         -- Sinal de clock.
         i_clk    : in    std_logic;
         -- Sinal de reset assíncrono ativo em '1'.
-        i_rst    : in    std_logic := '1'
+        i_rst    : in    std_logic
     );
 end entity flip_flop;
 

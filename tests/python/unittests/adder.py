@@ -17,7 +17,22 @@ CORNERS = [
 
 
 async def add(dut: Dut, a: int, b: int) -> int:
-    """Aplique os dois operandos e retorne a soma lida de o_d."""
+    """Aplique os dois operandos e retorne a soma lida de o_d.
+
+    Parameters
+    ----------
+    dut : Dut
+        Projeto sob teste.
+    a : int
+        Primeiro operando.
+    b : int
+        Segundo operando.
+
+    Returns
+    -------
+    int
+        A soma lida de o_d.
+    """
     dut.i_a.value = a
     dut.i_b.value = b
     await Timer(1, unit="ns")

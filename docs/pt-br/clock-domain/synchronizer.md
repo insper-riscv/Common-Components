@@ -10,8 +10,8 @@ Sincronizador de cruzamento de domínios de clock, formado por uma cadeia de fli
 
 | Genérico | Tipo | Padrão | Descrição |
 | :--- | :--- | :--- | :--- |
-| `stages` | `natural` | `2` | Número de flip-flops em série, no mínimo 2. Um valor menor aborta a elaboração com `severity failure`. |
-| `data_width` | `natural` | `1` | Largura de `i_d` e `o_d`, em bits. Cada bit é sincronizado de forma independente. |
+| `stages` | `positive` | `2` | Número de flip-flops em série, no mínimo 2. O zero é recusado pelo tipo e o 1 falha com `severity failure`. |
+| `data_width` | `natural` | `1` | Largura de `i_d` e `o_d`, em bits, no mínimo 1. O zero falha com `severity failure`. Cada bit é sincronizado de forma independente. |
 
 ## 3. Portas
 

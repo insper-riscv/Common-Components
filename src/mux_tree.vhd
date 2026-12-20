@@ -23,8 +23,9 @@ entity mux_tree is
     generic (
         -- Largura de cada palavra de dados (em bits).
         data_width     : natural  := 8;
-        -- Largura do seletor binário (2^selector_width palavras de entrada).
-        selector_width : natural  := 5;
+        -- Largura do seletor binário (2^selector_width palavras de entrada), de 1 a 30. O subtipo recusa o que passa
+        -- de 30 antes de i_array ser declarado, e o zero é recusado pelo assert da arquitetura.
+        selector_width : natural range 0 to 30 := 5;
         -- Bits do seletor consumidos por estágio (1 = estágios 2x1, 2 = 4x1, 3 = 8x1). Um valor acima de
         -- selector_width resulta em um único estágio. Zero é recusado na elaboração (subtipo positive).
         stage_bits     : positive := 1
@@ -61,12 +62,19 @@ architecture rtl of mux_tree is
 
     -- Tipo de array para os estagios intermediarios da arvore de muxes
     type mux_tree_t is array(STAGE_COUNT downto 0) of
-		word_array_t(((2 ** selector_width) - 1) downto 0)((data_width - 1) downto 0);
+        word_array_t(((2 ** selector_width) - 1) downto 0)((data_width - 1) downto 0);
 
     -- Sinais para cada estagio da arvore de muxes
     signal mux_levels : mux_tree_t;
 
 begin
+
+    assert data_width >= 1
+        report "mux_tree: data_width deve ser no mínimo 1"
+        severity failure;
+    assert selector_width >= 1
+        report "mux_tree: selector_width deve ser no mínimo 1"
+        severity failure;
 
     mux_levels(0) <= i_array;
 

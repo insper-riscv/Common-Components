@@ -1,5 +1,7 @@
 SHELL := /bin/bash
-GHDL  := ghdl
+# Uma falha em qualquer parte de um comando ou pipe para a receita.
+.SHELLFLAGS := -euo pipefail -c
+GHDL := ghdl
 STD   := --std=08
 WDIR  := build/ghdl
 
@@ -11,7 +13,9 @@ VHDL := $(sort $(wildcard src/*.vhd))
 # minimum and maximum functions, which Quartus Lite refuses and GHDL accepts.
 check:
 	@mkdir -p $(WDIR)
-	@$(GHDL) -a $(STD) --work=work --workdir=$(WDIR) $$(riscv-tools vhdl-sort $(VHDL))
+	@# A lista vem antes: dentro dos argumentos, a falha do vhdl-sort se perderia.
+	@sorted=$$(riscv-tools vhdl-sort $(VHDL)); \
+	$(GHDL) -a $(STD) --work=work --workdir=$(WDIR) $$sorted
 	@if grep -nE '\b(minimum|maximum)[[:space:]]*\(' $(VHDL) | grep -v '^[^:]*:[0-9]*:[[:space:]]*--'; then \
 		echo "minimum/maximum (VHDL-2008) is refused by Quartus Lite (error 10482): use a local function"; exit 1; fi
 	@echo "VHDL syntax check passed"
@@ -19,8 +23,10 @@ check:
 	riscv-tools --root . extensions
 
 # Per-entity cocotb tests; `make test TEST=Adder` for one entry of tests/python/tests.json.
+# O nome chega ao shell pelo ambiente, sem ser interpretado por ele.
+export TEST
 test:
-	uv run python tests/python/runner.py $(TEST)
+	uv run tests/python/runner.py $${TEST:+"$$TEST"}
 
 # Every path the configuration lists exists.
 paths:
@@ -36,5 +42,5 @@ formal:
 	FORMAL_ENGINE=$(FORMAL_ENGINE) uv run --script formal/run.py
 
 clean:
-	rm -rf build
+	rm -rf build tests/python/sim_build
 	find . -type f \( -name '*.vcd' -o -name '*.ghw' \) -print -delete

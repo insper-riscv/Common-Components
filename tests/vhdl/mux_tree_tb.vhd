@@ -15,8 +15,8 @@ entity mux_tree_tb is
     generic (
         -- Largura de cada palavra de dados (em bits).
         data_width     : natural  := 4;
-        -- Largura do seletor binário (2^selector_width palavras de entrada).
-        selector_width : natural  := 3;
+        -- Largura do seletor binário (2^selector_width palavras de entrada), de 1 a 30.
+        selector_width : natural range 0 to 30 := 3;
         -- Bits do seletor consumidos por estágio do mux_tree.
         stage_bits     : positive := 1
     );
@@ -36,6 +36,13 @@ architecture rtl of mux_tree_tb is
     signal words : word_array_t(((2 ** selector_width) - 1) downto 0)((data_width - 1) downto 0);
 
 begin
+
+    assert data_width >= 1
+        report "mux_tree_tb: data_width deve ser no mínimo 1"
+        severity failure;
+    assert selector_width >= 1
+        report "mux_tree_tb: selector_width deve ser no mínimo 1"
+        severity failure;
 
     gen_words : for i in 0 to ((2 ** selector_width) - 1) generate
         words(i) <= i_flat(((data_width * i) + data_width - 1) downto (data_width * i));

@@ -10,8 +10,8 @@ Clock domain crossing synchronizer, made of a chain of flip-flops in series in t
 
 | Generic | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `stages` | `natural` | `2` | Number of flip-flops in series, at least 2. A smaller value aborts elaboration with `severity failure`. |
-| `data_width` | `natural` | `1` | Width of `i_d` and `o_d`, in bits. Each bit is synchronized independently. |
+| `stages` | `positive` | `2` | Number of flip-flops in series, at least 2. The type rejects zero and 1 fails with `severity failure`. |
+| `data_width` | `natural` | `1` | Width of `i_d` and `o_d`, in bits, at least 1. Zero fails with `severity failure`. Each bit is synchronized independently. |
 
 ## 3. Ports
 
@@ -41,7 +41,7 @@ In Quartus, the `altera_attribute` on the chain signal marks it as a synchronize
 
 ## 6. Placement in Common-Components
 
-The block is used by the Memory and the Peripherals. Being shared between repositories, it stays in Common-Components. Every signal that crosses from one clock domain to another, or that enters from an asynchronous pin, goes through this block, and no repository writes its own synchronization chain (rule 7 of section 5 of `CONTRIBUTING.md`).
+The block is used by the Memory and the Peripherals. Being shared between repositories, it stays in Common-Components. Every signal that crosses from one clock domain to another, or that enters from an asynchronous pin, goes through this block, and no repository writes its own synchronization chain (rule 7 of section 5 of `CONTRIBUTING.en.md`).
 
 ---
 

@@ -36,6 +36,10 @@ architecture rtl of generic_register is
 
 begin
 
+    assert data_width >= 1
+        report "generic_register: data_width deve ser no mínimo 1"
+        severity failure;
+
     proc_register : process (i_rst, i_clk) is
     begin
 

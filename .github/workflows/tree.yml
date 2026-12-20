@@ -7,22 +7,39 @@ on:
   pull_request:
 
 concurrency:
-  group: tree-${{ github.ref }}
-  cancel-in-progress: true
+  group: tree-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
 
 jobs:
+  # The digest of the CI image (tag latest), as ci.yml resolves it.
+  images:
+    name: "CI: Images"
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      images: ${{ steps.plan.outputs.images }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Read the image digests
+        id: plan
+        uses: insper-riscv/Infra/.github/actions/ci-plan@main
+
   # Checks the tree of the repository against the rules of the Capstone (riscv-tools check-tree): standard files, the
   # mirror between docs/pt-br and docs/en, the position of the VHDL files and the paths.yaml manifest. The same
   # command is in `make paths`, which `VHDL: Syntax` runs after the submodules; this job needs none, so it is quick.
   tree:
     name: "Repository: Tree"
+    needs: images
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     container:
-      image: ghcr.io/insper-riscv/ci-vhdl:latest
+      image: ${{ fromJSON(needs.images.outputs.images)['ci-vhdl'] }}
 
     steps:
       - uses: actions/checkout@v7
@@ -34,6 +51,4 @@ jobs:
         run: riscv-tools --root . check-tree --kind common-components
 
       - name: Old names (riscv-tools check-names)
-        run: |
-          git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          riscv-tools --root . check-names
+        run: riscv-tools --root . check-names

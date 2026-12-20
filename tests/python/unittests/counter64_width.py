@@ -7,8 +7,14 @@ largura vem da entrada do tests.json.
 
 import cocotb
 
-from tests.python.unittests.checks import Prng, check_equal
-from tests.python.unittests.counter64 import MASK32, start, step, value
+from tests.python.unittests.checks import Prng, check_equal, check_true
+from tests.python.unittests.counter64 import (
+    MASK32,
+    check_wrap_pulse,
+    start,
+    step,
+    value,
+)
 from tests.python.unittests.dut import Dut
 
 
@@ -30,8 +36,7 @@ async def test_the_value_wraps_at_the_width(dut: Dut) -> None:
     if hi_mask:
         await step(dut, we_hi=hi_mask)
     check_equal(value(dut), full)
-    check_equal(await step(dut, inc=1), 0, "the counter wraps to zero")
-    check_equal(await step(dut), 0)
+    await check_wrap_pulse(dut)
 
 
 @cocotb.test()
@@ -49,8 +54,8 @@ def _next_value(
     inc: int,
     we_lo: int | None,
     we_hi: int | None,
-) -> int:
-    """Retorne o contador ideal depois de um clock."""
+) -> tuple[int, int]:
+    """Retorne o contador ideal depois de um clock e o o_wrap."""
     lo_mask, hi_mask = masks
     low, high = model & MASK32, model >> 32
     if we_hi is not None:
@@ -59,18 +64,27 @@ def _next_value(
         low = we_lo & lo_mask
     elif inc:
         if low == lo_mask:
+            # Estoura quando a metade alta, se existe, está cheia.
+            wrap = int(high == hi_mask)
             high = (high + 1) & hi_mask
-        low = (low + 1) & lo_mask
-    return (high << 32) | low
+            return high << 32, wrap
+        low += 1
+    return (high << 32) | low, 0
 
 
-def _stimulus(prng: Prng, lo_mask: int) -> tuple[int, int | None, int | None]:
+def _stimulus(
+    prng: Prng, masks: tuple[int, int]
+) -> tuple[int, int | None, int | None]:
     """Sorteie as entradas de um clock, que escreve só uma metade."""
+    lo_mask, hi_mask = masks
     inc = prng.getrandbits(1)
     we_lo = prng.getrandbits(32) if prng.getrandbits(3) == 0 else None
     if we_lo is not None and prng.getrandbits(1):
         we_lo = prng.choice((lo_mask, lo_mask - 1, 0))
     we_hi = prng.getrandbits(32) if prng.getrandbits(4) == 0 else None
+    # Sem forçar a metade alta cheia, larguras grandes nunca estouram.
+    if we_hi is not None and prng.getrandbits(1):
+        we_hi = hi_mask
     return inc, we_lo, (None if we_lo is not None else we_hi)
 
 
@@ -79,9 +93,14 @@ async def test_random_traffic_matches_the_ideal_counter(dut: Dut) -> None:
     """Cheque tráfego aleatório contra o contador ideal da largura."""
     await start(dut)
     width, lo_mask, hi_mask = _masks(dut)
+    masks = (lo_mask, hi_mask)
     prng = Prng(width + 7)
     model = 0
+    wraps = 0
     for _ in range(3000):
-        inc, we_lo, we_hi = _stimulus(prng, lo_mask)
-        model = _next_value(model, (lo_mask, hi_mask), inc, we_lo, we_hi)
+        inc, we_lo, we_hi = _stimulus(prng, masks)
+        model, wrap = _next_value(model, masks, inc, we_lo, we_hi)
         check_equal(await step(dut, inc, we_lo, we_hi), model, width)
+        check_equal(int(dut.o_wrap.value), wrap, f"o_wrap, width {width}")
+        wraps += wrap
+    check_true(wraps > 0, "the random traffic never wrapped")

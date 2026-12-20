@@ -10,7 +10,7 @@ Decodificador de um índice binário de $N$ bits para um vetor one-hot de $2^{N}
 
 | Genérico | Tipo | Padrão | Descrição |
 | :--- | :--- | :--- | :--- |
-| `num_inputs` | `natural` | `3` | Largura do índice binário de entrada, em bits. O nome é histórico, pois o valor é uma largura e não uma contagem de entradas. |
+| `num_inputs` | `natural range 0 to 30` | `3` | Largura do índice binário de entrada, em bits, de 1 a 30. Fora da faixa a elaboração falha. O nome é histórico, pois o valor é uma largura e não uma contagem de entradas. |
 
 ## 3. Portas
 
@@ -25,7 +25,7 @@ Cada bit de saída é um E de $N$ literais de `i_d`, direto para os bits em que 
 
 $$o\_d[k] = \bigwedge_{j=0}^{N-1} \begin{cases} i\_d[j] & k_j = 1 \\ \overline{i\_d[j]} & k_j = 0 \end{cases}$$
 
-O bit $k_j$ é o bit $j$ de $k$ em binário. Em consequência, $o\_d[k] = 1$ se e somente se $\mathrm{unsigned}(i\_d) = k$.
+O E é feito pela redução em árvore do pacote `utils_pkg`, que precisa ser compilado antes do bloco. O bit $k_j$ é o bit $j$ de $k$ em binário. Em consequência, $o\_d[k] = 1$ se e somente se $\mathrm{unsigned}(i\_d) = k$.
 
 ## 5. Onde é usado
 

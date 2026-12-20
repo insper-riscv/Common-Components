@@ -9,7 +9,22 @@ from tests.python.unittests.harness import start_register
 
 
 async def clock_in(dut: Dut, value: int, enable: int) -> int:
-    """Aplique as entradas por uma borda e retorne o_d depois dela."""
+    """Aplique as entradas por uma borda e retorne o_d depois dela.
+
+    Parameters
+    ----------
+    dut : Dut
+        Projeto sob teste.
+    value : int
+        Valor de i_d.
+    enable : int
+        Valor de i_enable.
+
+    Returns
+    -------
+    int
+        O valor de o_d depois da borda.
+    """
     dut.i_d.value = value
     dut.i_enable.value = enable
     await RisingEdge(dut.i_clk)

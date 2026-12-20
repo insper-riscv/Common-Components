@@ -18,7 +18,7 @@ A entidade não possui genéricos.
 | `o_d` | out | `std_logic` | Bit armazenado. Valor inicial `'0'`. |
 | `i_enable` | in | `std_logic` | Habilita a carga na borda de subida. Valor padrão `'0'`. |
 | `i_clk` | in | `std_logic` | Clock, sensível à borda de subida. |
-| `i_rst` | in | `std_logic` | Reset assíncrono ativo em `'1'`. Valor padrão `'1'`, de modo que uma porta deixada sem ligação mantém o bit em zero. |
+| `i_rst` | in | `std_logic` | Reset assíncrono ativo em `'1'`. Sem valor padrão, então a instância precisa ligá-lo. |
 
 ## 4. Comportamento
 

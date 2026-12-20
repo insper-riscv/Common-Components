@@ -11,7 +11,13 @@ MASK32 = 0xFFFFFFFF
 
 
 async def start(dut: Dut) -> None:
-    """Inicie o clock e solte o reset depois de duas bordas."""
+    """Inicie o clock e solte o reset depois de duas bordas.
+
+    Parameters
+    ----------
+    dut : Dut
+        Projeto sob teste.
+    """
     cocotb.start_soon(Clock(dut.i_clk, 10, unit="ns").start())
     dut.i_inc.value = 0
     dut.i_we_lo.value = 0
@@ -25,7 +31,18 @@ async def start(dut: Dut) -> None:
 
 
 def value(dut: Dut) -> int:
-    """Retorne o valor de 64 bits mostrado pelas duas metades."""
+    """Retorne o valor de 64 bits mostrado pelas duas metades.
+
+    Parameters
+    ----------
+    dut : Dut
+        Projeto sob teste.
+
+    Returns
+    -------
+    int
+        A metade alta seguida da baixa.
+    """
     return (int(dut.o_hi.value) << 32) | int(dut.o_lo.value)
 
 
@@ -35,7 +52,24 @@ async def step(
     we_lo: int | None = None,
     we_hi: int | None = None,
 ) -> int:
-    """Aplique uma borda de clock e retorne o valor de 64 bits."""
+    """Aplique uma borda de clock e retorne o valor de 64 bits.
+
+    Parameters
+    ----------
+    dut : Dut
+        Projeto sob teste.
+    inc : int, optional
+        Valor de i_inc, por padrão 0.
+    we_lo : int or None, optional
+        Escrita na metade baixa; None não escreve.
+    we_hi : int or None, optional
+        Escrita na metade alta; None não escreve.
+
+    Returns
+    -------
+    int
+        O valor de 64 bits depois da borda.
+    """
     dut.i_inc.value = inc
     dut.i_we_lo.value = int(we_lo is not None)
     dut.i_we_hi.value = int(we_hi is not None)
@@ -46,6 +80,26 @@ async def step(
     dut.i_we_lo.value = 0
     dut.i_we_hi.value = 0
     return value(dut)
+
+
+async def check_wrap_pulse(dut: Dut) -> None:
+    """Estoure um contador cheio e cheque o pulso de um ciclo.
+
+    Parameters
+    ----------
+    dut : Dut
+        Projeto sob teste.
+
+    Raises
+    ------
+    AssertionError
+        Quando a checagem falha.
+    """
+    check_equal(int(dut.o_wrap.value), 0, "o_wrap before the sum")
+    check_equal(await step(dut, inc=1), 0, "the counter wraps to zero")
+    check_equal(int(dut.o_wrap.value), 1, "no pulse on the wrap")
+    check_equal(await step(dut), 0)
+    check_equal(int(dut.o_wrap.value), 0, "the pulse lasted two cycles")
 
 
 @cocotb.test()
@@ -136,3 +190,34 @@ async def test_reset_clears_both_halves_and_the_carry(dut: Dut) -> None:
     dut.i_rst.value = 0
     check_equal(value(dut), 0)
     check_equal(await step(dut), 0)
+
+
+@cocotb.test()
+async def test_the_full_width_wrap_pulses_once(dut: Dut) -> None:
+    """Cheque o pulso de o_wrap no estouro dos 64 bits."""
+    await start(dut)
+    await step(dut, we_lo=MASK32)
+    await step(dut, we_hi=MASK32)
+    await check_wrap_pulse(dut)
+
+
+@cocotb.test()
+async def test_a_low_half_carry_is_not_a_wrap(dut: Dut) -> None:
+    """Cheque que só o vai-um da metade baixa não pulsa o_wrap."""
+    await start(dut)
+    await step(dut, we_lo=MASK32)
+    check_equal(await step(dut, inc=1), 1 << 32)
+    check_equal(int(dut.o_wrap.value), 0)
+
+
+@cocotb.test()
+async def test_a_write_of_zero_is_not_a_wrap(dut: Dut) -> None:
+    """Cheque que zerar o contador por escrita não pulsa o_wrap."""
+    await start(dut)
+    await step(dut, we_lo=MASK32)
+    await step(dut, we_hi=MASK32)
+    await step(dut, inc=1, we_lo=0)
+    check_equal(int(dut.o_wrap.value), 0, "pulse on the low write")
+    await step(dut, inc=1, we_hi=0)
+    check_equal(value(dut), 1)
+    check_equal(int(dut.o_wrap.value), 0, "pulse on the high write")
