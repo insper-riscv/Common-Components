@@ -53,7 +53,7 @@ INVALID: tuple[tuple[str, tuple[str, ...], str, str], ...] = (
         "synchronizer",
         ("src/synchronizer.vhd",),
         "stages=0",
-        "stages deve ser no mínimo 2",
+        "not in range",
     ),
     (
         "synchronizer",

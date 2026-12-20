@@ -32,8 +32,9 @@ use ieee.std_logic_1164.all;
 
 entity synchronizer is
     generic (
-        -- Número de flip-flops em série (no mínimo 2).
-        stages     : natural := 2;
+        -- Número de flip-flops em série (no mínimo 2). O subtipo recusa o zero antes de a cadeia ser declarada, e o
+        -- 1 é recusado pelo assert da arquitetura.
+        stages     : positive := 2;
         -- Largura de i_d e o_d (em bits); cada bit é sincronizado sozinho.
         data_width : natural := 1
     );
@@ -51,25 +52,8 @@ end entity synchronizer;
 
 architecture rtl of synchronizer is
 
-    -- Número de estágios declarados: stages, ou 2 quando stages é inválido, para que a cadeia exista e o assert
-    -- abaixo responda no lugar de um erro de índice.
-
-    function chain_length return positive is
-    begin
-
-        if stages < 2 then
-            return 2;
-        end if;
-
-        return stages;
-
-    end function chain_length;
-
-    -- Quantidade de estágios da cadeia.
-    constant CHAIN_STAGES : positive := chain_length;
-
     -- Vetor de uma palavra de data_width bits por estágio.
-    type chain_t is array(0 to CHAIN_STAGES - 1) of std_logic_vector((data_width - 1) downto 0);
+    type chain_t is array(0 to stages - 1) of std_logic_vector((data_width - 1) downto 0);
 
     -- Cadeia de estágios; o índice 0 amostra i_d e o último alimenta o_d.
     signal chain : chain_t := (others => (others => '0'));
@@ -100,7 +84,7 @@ begin
             else
                 chain(0) <= i_d;
 
-                for i in 1 to CHAIN_STAGES - 1 loop
+                for i in 1 to stages - 1 loop
 
                     chain(i) <= chain(i - 1);
 
@@ -111,6 +95,6 @@ begin
 
     end process proc_chain;
 
-    o_d <= chain(CHAIN_STAGES - 1);
+    o_d <= chain(stages - 1);
 
 end architecture rtl;
