@@ -29,6 +29,10 @@ architecture rtl of adder is
 
 begin
 
+    assert data_width >= 1
+        report "adder: data_width deve ser no mínimo 1"
+        severity failure;
+
     o_d <= std_logic_vector(unsigned(i_a) + unsigned(i_b));
 
 end architecture rtl;

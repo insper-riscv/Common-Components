@@ -4,15 +4,19 @@
 -- Converte um índice binário de largura num_inputs em um vetor one-hot de
 -- 2^num_inputs bits, onde apenas o bit correspondente ao valor numérico de
 -- i_d vale '1' e todos os demais valem '0'.
+--
+-- num_inputs vai de 1 a 30: com 31 ou mais, 2 ** num_inputs estoura o integer.
 -- =============================================================================
 
 library ieee;
 use ieee.std_logic_1164.all;
+use work.utils_pkg.all;
 
 entity onehot_decoder is
     generic (
-        -- Largura do endereço binário de entrada (em bits).
-        num_inputs : natural := 3
+        -- Largura do endereço binário de entrada (em bits), de 1 a 30. O subtipo recusa o que passa de 30 antes
+        -- de o_d ser declarado, e o zero é recusado pelo assert da arquitetura.
+        num_inputs : natural range 0 to 30 := 3
     );
     port (
         -- Endereço binário de entrada.
@@ -29,6 +33,10 @@ architecture rtl of onehot_decoder is
 
 begin
 
+    assert num_inputs >= 1
+        report "onehot_decoder: num_inputs deve ser no mínimo 1"
+        severity failure;
+
     -- Gera as versoes invertidas de cada bit de entrada
     not_d <= not i_d;
 
@@ -39,9 +47,6 @@ begin
         -- Sinal temporario para a saida da porta AND
         signal and_gate_out : std_logic_vector(num_inputs - 1 downto 0);
 
-        -- Sinal para a cadeia de reducao AND
-        signal and_reduction_chain : std_logic_vector(num_inputs - 1 downto 0);
-
     begin
 
         -- Logica para cada bit do AND:
@@ -50,17 +55,8 @@ begin
             and_gate_out(j) <= i_d(j) when (((i / (2 ** j)) mod 2) = 1) else not_d(j);
         end generate gen_and_inputs;
 
-        -- Inicia a cadeia AND com o primeiro bit
-        and_reduction_chain(0) <= and_gate_out(0);
-
-        -- Reduz o vetor 'and_gate_out' a um unico bit
-
-        gen_and_reduction : for j in 1 to (num_inputs - 1) generate
-            and_reduction_chain(j) <= and_reduction_chain(j - 1) and and_gate_out(j);
-        end generate gen_and_reduction;
-
-        -- A saida do decoder e o resultado final da cadeia de reducao
-        o_d(i) <= and_reduction_chain(num_inputs - 1);
+        -- A saida do decoder e a reducao AND, em arvore, dos bits selecionados
+        o_d(i) <= reduce_and(and_gate_out);
 
     end generate gen_decoder;
 

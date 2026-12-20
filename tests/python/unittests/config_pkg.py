@@ -51,6 +51,10 @@ INVALID = (
         'x"00008000"',
         "A memoria de dados deve ter tamanho positivo",
     ),
+    ("MEM_L1I_WINDOW_BITS", "25", "MEM_L1I_WINDOW_BITS aceita"),
+    ("MEM_L1I_WINDOW_BITS", "30", "MEM_L1I_WINDOW_BITS aceita"),
+    ("MEM_L1D_WINDOW_BITS", "25", "MEM_L1D_WINDOW_BITS aceita"),
+    ("MEM_L1D_WINDOW_BITS", "30", "MEM_L1D_WINDOW_BITS aceita"),
     ("MEM_L1I", "true", "exige MEM_INSTR_ON_BUS"),
     ("MEM_L1D", "true", "exige MEM_DATA_ON_BUS"),
     ("ISA_C", "true", "C exige Zca"),
@@ -359,3 +363,18 @@ async def test_riscv_profile(dut: Dut) -> None:
         status, output = elaborate((profile, change))
         check_true(status != 0, f"{profile[1]} with {change} was accepted")
         check_true(message in output, f"{change}: {output}")
+
+
+@cocotb.test()
+async def test_cache_window_follows_a_narrow_address(dut: Dut) -> None:
+    """Aceite a janela igual a ADDR_BITS só abaixo de 26 bits."""
+    del dut
+    narrow = (
+        ("MEM_L1I_WINDOW_BITS", "14"),
+        ("MEM_L1D_WINDOW_BITS", "14"),
+    )
+    status, output = elaborate((*COMPACT, *narrow))
+    check_equal(status, 0, output)
+    status, output = elaborate((*COMPACT, ("MEM_L1I_WINDOW_BITS", "13")))
+    check_true(status != 0, "a window other than ADDR_BITS was accepted")
+    check_true("MEM_L1I_WINDOW_BITS aceita" in output, output)
