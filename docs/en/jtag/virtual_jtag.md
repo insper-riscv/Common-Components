@@ -40,7 +40,7 @@ The entity only forwards the megafunction's ports. The megafunction's `ir_out` r
 
 ## 6. Placement in Common-Components
 
-The block is used by the Memory and the Peripherals. Being the single wrapper of the Altera `sld_virtual_jtag`, it stays in Common-Components, and the `*_jtag_shell` modules of each repository instantiate it instead of repeating the primitive instance (rule 7 of section 5 of `CONTRIBUTING.md`).
+The block is used by the Memory and the Peripherals. Being the single wrapper of the Altera `sld_virtual_jtag`, it stays in Common-Components, and the `*_jtag_shell` modules of each repository instantiate it instead of repeating the primitive instance (rule 7 of section 5 of `CONTRIBUTING.en.md`).
 
 ---
 

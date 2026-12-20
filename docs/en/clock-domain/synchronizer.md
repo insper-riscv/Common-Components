@@ -41,7 +41,7 @@ In Quartus, the `altera_attribute` on the chain signal marks it as a synchronize
 
 ## 6. Placement in Common-Components
 
-The block is used by the Memory and the Peripherals. Being shared between repositories, it stays in Common-Components. Every signal that crosses from one clock domain to another, or that enters from an asynchronous pin, goes through this block, and no repository writes its own synchronization chain (rule 7 of section 5 of `CONTRIBUTING.md`).
+The block is used by the Memory and the Peripherals. Being shared between repositories, it stays in Common-Components. Every signal that crosses from one clock domain to another, or that enters from an asynchronous pin, goes through this block, and no repository writes its own synchronization chain (rule 7 of section 5 of `CONTRIBUTING.en.md`).
 
 ---
 

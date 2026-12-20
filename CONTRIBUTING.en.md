@@ -120,7 +120,7 @@ Every individual `generic`, `port`, `constant`, `subtype`, `type`, `signal`, `al
 entity mux_2x1 is
     generic(
         -- Largura em bits dos barramentos de entrada e saída
-        data_width : natural := 32
+        data_width : natural := 8
     );
     port(
         -- Entrada selecionada quando i_sel vale '0'
@@ -130,7 +130,7 @@ entity mux_2x1 is
         -- Bit seletor entre i_d0 ('0') e i_d1 ('1')
         i_sel : in  std_logic;
         -- Saída multiplexada resultante
-        o_out : out std_logic_vector(data_width - 1 downto 0)
+        o_d   : out std_logic_vector(data_width - 1 downto 0)
     );
 end entity mux_2x1;
 ```
@@ -181,7 +181,7 @@ A warning in the formal run is an error. The formal flow scans the GHDL output a
 
 The `Python: Lint` CI job runs `ruff`, `pycodestyle`, `pydocstyle`, `pylint`, `pyright`, `pyrefly`, `deptry`, `complexipy`, `codeclone`, `semgrep` and `uv audit` over the Python files, and the job name is the check the default-branch Only-PR ruleset requires, so renaming it means updating the ruleset too. `pydocstyle` runs with `--convention=numpy`, the same docstring convention as `ruff`.
 
-The `Repository: Guides` and `Repository: Tree` jobs run in the `lint.yml` and `tree.yml` workflows, without going through `CI: Reuse`, and the ruleset does not require them yet. `Repository: Guides` runs `riscv-tools check-guides` over the Markdown, and `Python: Lint` stays the Python job. `Repository: Tree` runs `riscv-tools check-tree --kind common-components` (followed by `riscv-tools check-names`, which rejects old names), which checks the standard files, the mirror between `docs/pt-br` and `docs/en` and `paths.yaml`. Before the push, run `riscv-tools --root . check-guides --lang markdown` and fix whatever shows up, without suppressing the warning.
+The `Repository: Guides` and `Repository: Tree` jobs run in the `lint.yml` and `tree.yml` workflows, without going through `CI: Reuse`, and the ruleset does not require them. `Repository: Guides` runs `riscv-tools check-guides` over the Markdown, and `Python: Lint` stays the Python job. `Repository: Tree` runs `riscv-tools check-tree --kind common-components` (followed by `riscv-tools check-names`, which rejects old names), which checks the standard files, the mirror between `docs/pt-br` and `docs/en` and `paths.yaml`. Before the push, run `riscv-tools --root . check-guides --lang markdown` and fix whatever shows up, without suppressing the warning.
 
 A pull request that changes code or configuration raises the version of `pyproject.toml`, and the same one in `uv.lock`, above the version on `main`; the `Repository: Version-Bump` job checks it. One that changes only documentation, `LICENSE`, `AUTHORS`, `CITATION.cff`, `codeclone.baseline.json`, `.github/`, or submodule pointers is exempt.
 

@@ -35,7 +35,7 @@ Bit $k_j$ is bit $j$ of $k$ in binary. As a consequence, $o\_d[k] = 1$ if and on
 
 ## 6. Placement in Common-Components
 
-The block is used only by the Core. Being a generic decoder with no dependency on the ISA, it stays in Common-Components (rule 7 of section 5 of `CONTRIBUTING.md`). A repository that needs a one-hot decoder imports it through the `src/common` submodule.
+The block is used only by the Core. Being a generic decoder with no dependency on the ISA, it stays in Common-Components (rule 7 of section 5 of `CONTRIBUTING.en.md`). A repository that needs a one-hot decoder imports it through the `src/common` submodule.
 
 ---
 

@@ -32,7 +32,7 @@ The symbol Z denotes high impedance.
 
 ## 6. Placement in Common-Components
 
-The block is used only by the Peripherals, on bidirectional pins. Being a generic high-impedance output primitive, it stays in Common-Components (rule 7 of section 5 of `CONTRIBUTING.md`).
+The block is used only by the Peripherals, on bidirectional pins. Being a generic high-impedance output primitive, it stays in Common-Components (rule 7 of section 5 of `CONTRIBUTING.en.md`).
 
 ---
 

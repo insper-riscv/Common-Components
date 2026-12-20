@@ -39,7 +39,7 @@ $$o\_d = L_N[0] = i\_array[\mathrm{unsigned}(i\_sel)]$$
 
 ## 6. Placement in Common-Components
 
-Outside this repository, the block is used only by the Core. Being a generic multiplexer with no dependency on the ISA or on a peripheral, it stays in Common-Components (rule 7 of section 5 of `CONTRIBUTING.md`). A repository that needs an $N$-input selection imports this block through the `src/common` submodule instead of writing its own tree.
+Outside this repository, the block is used only by the Core. Being a generic multiplexer with no dependency on the ISA or on a peripheral, it stays in Common-Components (rule 7 of section 5 of `CONTRIBUTING.en.md`). A repository that needs an $N$-input selection imports this block through the `src/common` submodule instead of writing its own tree.
 
 ---
 

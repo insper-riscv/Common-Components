@@ -35,7 +35,7 @@ $$o\_d = (i\_a + i\_b) \bmod 2^{W}$$
 
 ## 6. Placement in Common-Components
 
-The block is used by the Core and the Peripherals. Being shared between repositories, it stays in Common-Components, and neither repository defines its own adder (rule 7 of section 5 of `CONTRIBUTING.md`).
+The block is used by the Core and the Peripherals. Being shared between repositories, it stays in Common-Components, and neither repository defines its own adder (rule 7 of section 5 of `CONTRIBUTING.en.md`).
 
 ---
 

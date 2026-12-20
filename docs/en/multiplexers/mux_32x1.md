@@ -8,7 +8,7 @@ Combinational multiplexer with 32 inputs of equal width, built on `mux_tree` wit
 
 ## 2. Generics
 
-| Generic | Tipo | Default | Description |
+| Generic | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `data_width` | `natural` | `8` | Width of each bus, in bits. |
 
@@ -59,7 +59,7 @@ $$o\_d = i\_d_k, \quad k = \mathrm{unsigned}(i\_sel) \in \{0, 1, \dots, 31\}$$
 
 ## 5. Placement in Common-Components
 
-Being a generic multiplexer with no dependency on a peripheral, the block stays in Common-Components (rule 7 of section 5 of `CONTRIBUTING.md`). A repository that needs a 32-input multiplexer imports it through the `src/common` submodule.
+Being a generic multiplexer with no dependency on a peripheral, the block stays in Common-Components (rule 7 of section 5 of `CONTRIBUTING.en.md`). A repository that needs a 32-input multiplexer imports it through the `src/common` submodule.
 
 ---
 

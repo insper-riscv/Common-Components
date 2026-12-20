@@ -41,7 +41,7 @@ $$o\_d = i\_d_k, \quad k = \mathrm{unsigned}(i\_sel) \in \{0, 1, \dots, 7\}$$
 
 ## 6. Placement in Common-Components
 
-The block is used only by the Peripherals. Being a generic multiplexer with no dependency on a peripheral, it stays in Common-Components (rule 7 of section 5 of `CONTRIBUTING.md`). A repository that needs an 8-input multiplexer imports it through the `src/common` submodule.
+The block is used only by the Peripherals. Being a generic multiplexer with no dependency on a peripheral, it stays in Common-Components (rule 7 of section 5 of `CONTRIBUTING.en.md`). A repository that needs an 8-input multiplexer imports it through the `src/common` submodule.
 
 ---
 

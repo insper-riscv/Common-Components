@@ -39,7 +39,7 @@ The inner entity receives enable $i\_clear \vee i\_enable$ and data $C$ on clear
 
 ## 6. Placement in Common-Components
 
-The block is used only by the Peripherals. Being a generic register with clear and no dependency on a peripheral, it stays in Common-Components with the other registers (rule 7 of section 5 of `CONTRIBUTING.md`). A repository that needs a register with clear imports it through the `src/common` submodule.
+The block is used only by the Peripherals. Being a generic register with clear and no dependency on a peripheral, it stays in Common-Components with the other registers (rule 7 of section 5 of `CONTRIBUTING.en.md`). A repository that needs a register with clear imports it through the `src/common` submodule.
 
 ---
 
