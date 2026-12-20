@@ -38,12 +38,19 @@ class Suite:
         wanted: int,
         results: dict[str, list[tuple[str, str, str]]],
     ) -> None:
-        """Escreva os resultados do caso, rode o agregador e confira."""
+        """Escreva os resultados do caso, rode o agregador e confira.
+
+        A chave de ``results`` é o engine, com uma subpasta opcional à
+        frente (``a/yices``).
+        """
         folder = self.work / name
         folder.mkdir()
-        for engine, rows in results.items():
+        for key, rows in results.items():
+            *parents, engine = key.split("/")
+            target = folder.joinpath(*parents)
+            target.mkdir(exist_ok=True)
             text = "".join(row(*each) for each in rows)
-            (folder / f"result-{engine}.tsv").write_text(
+            (target / f"result-{engine}.tsv").write_text(
                 text, encoding="utf-8"
             )
         done = subprocess.run(
@@ -119,11 +126,33 @@ def run_cases(suite: Suite) -> None:
     suite.case("no result file at all", 1, {})
 
 
+def run_broken_cases(suite: Suite) -> None:
+    """Rode os casos em que os arquivos de resultado estão errados."""
+    safe = ("p1", "pass", "pass")
+    suite.case("every result file is empty", 1, {"yices": []})
+    suite.case(
+        "one engine wrote an empty result file",
+        1,
+        {"bitwuzla": [safe], "yices": []},
+    )
+    suite.case(
+        "two result files for one engine",
+        1,
+        {"first/yices": [safe], "second/yices": [safe]},
+    )
+    suite.case(
+        "the engines record different wanted verdicts",
+        1,
+        {"bitwuzla": [("p1", "fail", "pass")], "yices": [safe]},
+    )
+
+
 def main() -> int:
     """Rode todos os casos e devolva 1 se algum falhar."""
     with tempfile.TemporaryDirectory() as folder:
         suite = Suite(Path(folder))
         run_cases(suite)
+        run_broken_cases(suite)
     if suite.failures == 0:
         print("aggregate: all tests passed")
         return 0
