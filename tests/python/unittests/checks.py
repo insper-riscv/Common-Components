@@ -43,6 +43,28 @@ def check_true(condition: object, message: object = "") -> None:
         raise AssertionError(message)
 
 
+MASK64 = (1 << 64) - 1
+
+
+def xorshift64(state: int) -> int:
+    """Retorne o estado seguinte do xorshift64.
+
+    Parameters
+    ----------
+    state : int
+        Estado atual, diferente de zero e de 64 bits.
+
+    Returns
+    -------
+    int
+        O estado seguinte, de 64 bits.
+    """
+    state ^= (state << 13) & MASK64
+    state ^= state >> 7
+    state ^= (state << 17) & MASK64
+    return state
+
+
 def pseudo_random(seed: int, count: int, bits: int) -> list[int]:
     """Retorne count inteiros determinísticos com a largura dada.
 
@@ -64,12 +86,9 @@ def pseudo_random(seed: int, count: int, bits: int) -> list[int]:
         Os valores, na ordem em que saem.
     """
     state = seed or 1
-    mask64 = (1 << 64) - 1
     values: list[int] = []
     for _ in range(count):
-        state ^= (state << 13) & mask64
-        state ^= state >> 7
-        state ^= (state << 17) & mask64
+        state = xorshift64(state)
         values.append(state & ((1 << bits) - 1))
     return values
 
@@ -86,7 +105,7 @@ class Prng:
     state: int
 
     def __init__(self, seed: int) -> None:
-        self.state = (seed & ((1 << 64) - 1)) or 1
+        self.state = (seed & MASK64) or 1
 
     def getrandbits(self, bits: int) -> int:
         """Retorne um inteiro com a largura de bits dada.
@@ -101,10 +120,7 @@ class Prng:
         int
             O próximo valor da sequência.
         """
-        mask64 = (1 << 64) - 1
-        self.state ^= (self.state << 13) & mask64
-        self.state ^= self.state >> 7
-        self.state ^= (self.state << 17) & mask64
+        self.state = xorshift64(self.state)
         return (self.state >> (64 - bits)) if bits else 0
 
     def choice(self, sequence: tuple[int, ...]) -> int:
