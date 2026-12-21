@@ -1,6 +1,8 @@
 cff-version: 1.2.0
 message: "Se você usar este software, cite-o com os metadados abaixo. / If you use this software, please cite it using the metadata below."
 type: software
+version: "0.10.1"
+date-released: "2026-12-21"
 title: "Common-Components: blocos genéricos de VHDL-2008 do SoC RISC-V RV32"
 abstract: >-
   Blocos genéricos de VHDL-2008 (somador, flip-flop, registradores,
