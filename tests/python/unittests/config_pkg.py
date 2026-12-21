@@ -403,8 +403,9 @@ INVALID_PROFILES = (
     (("ISA_PROFILE", '"RVA23U64"'), ("RVE", "false"), "desconhecido"),
 )
 
-# O RVI20U32 não obriga nenhuma extensão (RISC-V Profiles, seção 4.1.2): M, C, Zifencei, Zicntr e
-# Zihpm são opcionais, então a base I pura o cumpre.
+# O RVI20U32 não obriga nenhuma extensão (RISC-V Profiles, seção
+# 4.1.2): M, C, Zifencei, Zicntr e Zihpm são opcionais, então a base
+# I pura o cumpre.
 RVI20U32: tuple[tuple[str, str], ...] = ()
 # O que o MC100-32 obriga, sobre a configuração padrão (com Zicclsm).
 MC_BASE = tuple(
