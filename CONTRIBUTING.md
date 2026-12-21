@@ -55,27 +55,9 @@ A metodologia de projeto para reuso de blocos de hardware segue o livro *Reuse M
 }
 ```
 
-## 2. Norma C e Programas de Teste
+## 2. Código C
 
-Todo código em C do projeto, onde quer que esteja (programas de teste, runtime e código de inicialização das plataformas), é escrito sob a norma **ISO/IEC 9899:2024 (C23)** e compilado com a flag `-std=c23`. O C é a linguagem dos programas que exercitam o processador, e é por meio deles que os módulos de hardware são verificados na simulação e na placa.
-
-| Regra | Especificação |
-| :--- | :--- |
-| Norma da linguagem | C23 (`-std=c23`) em todos os arquivos `.c` e `.h` |
-| Extensões do compilador | Não utilizar extensões GNU quando houver equivalente na norma |
-| Biblioteca padrão | picolibc, conforme a imagem de toolchain do Infra |
-
-A norma de referência é a [ISO/IEC 9899:2024, Programming languages: C](https://www.iso.org/standard/82075.html). Em trabalhos acadêmicos, cite-a com a entrada BibTeX abaixo:
-
-```bibtex
-@misc{iso9899,
-  title        = {Programming languages --- C},
-  author       = {{ISO/IEC}},
-  year         = {2024},
-  note         = {ISO/IEC 9899:2024},
-  howpublished = {\url{https://www.iso.org/standard/82075.html}}
-}
-```
+O código em C do projeto segue o guia [c.md](https://github.com/insper-riscv/.github/blob/main/contributing/pt-br/c.md) da organização, sem regras adicionais neste repositório.
 
 ## 3. Nomenclatura e Prefixos Obrigatórios em VHDL
 
@@ -158,7 +140,7 @@ As regras de Python e Markdown são as dos guias da organização, mantidos em [
 | Python (runner e testes em `tests/python/` e scripts em `formal/`) | [python.md](https://github.com/insper-riscv/.github/blob/main/contributing/pt-br/python.md) |
 | Markdown (`README`, `CONTRIBUTING`, `AUTHORS` e `docs/`) | [markdown.md](https://github.com/insper-riscv/.github/blob/main/contributing/pt-br/markdown.md) |
 | VHDL | [vhdl.md](https://github.com/insper-riscv/.github/blob/main/contributing/pt-br/vhdl.md), junto com as seções 1, 3, 4 e 5 deste documento |
-| C | [c.md](https://github.com/insper-riscv/.github/blob/main/contributing/pt-br/c.md), junto com a seção 2 deste documento |
+| C | [c.md](https://github.com/insper-riscv/.github/blob/main/contributing/pt-br/c.md) |
 
 `README`, `CONTRIBUTING` e `AUTHORS` mantêm versões espelhadas em português (`*.md`) e em inglês (`*.en.md`), e a documentação em `docs/` mantém as pastas espelhadas `docs/pt-br/` e `docs/en/`.
 

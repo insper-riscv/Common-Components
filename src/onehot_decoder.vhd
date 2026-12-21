@@ -28,7 +28,7 @@ end entity onehot_decoder;
 
 architecture rtl of onehot_decoder is
 
-    -- Sinal para as entradas e suas versoes invertidas
+    -- Sinal para as entradas e suas versões invertidas
     signal not_d : std_logic_vector((num_inputs - 1) downto 0);
 
 begin
@@ -37,25 +37,25 @@ begin
         report "onehot_decoder: num_inputs deve ser no mínimo 1"
         severity failure;
 
-    -- Gera as versoes invertidas de cada bit de entrada
+    -- Gera as versões invertidas de cada bit de entrada
     not_d <= not i_d;
 
-    -- Para cada saida 'i', cria uma porta AND
+    -- Para cada saída 'i', cria uma porta AND
 
     gen_decoder : for i in 0 to ((2 ** num_inputs) - 1) generate
 
-        -- Sinal temporario para a saida da porta AND
+        -- Sinal temporário para a saída da porta AND
         signal and_gate_out : std_logic_vector(num_inputs - 1 downto 0);
 
     begin
 
-        -- Logica para cada bit do AND:
+        -- Lógica para cada bit do AND:
 
         gen_and_inputs : for j in 0 to (num_inputs - 1) generate
             and_gate_out(j) <= i_d(j) when (((i / (2 ** j)) mod 2) = 1) else not_d(j);
         end generate gen_and_inputs;
 
-        -- A saida do decoder e a reducao AND, em arvore, dos bits selecionados
+        -- A saída do decoder é a redução AND, em árvore, dos bits selecionados
         o_d(i) <= reduce_and(and_gate_out);
 
     end generate gen_decoder;

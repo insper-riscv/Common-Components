@@ -10,7 +10,7 @@ Decoder from a binary index of $N$ bits to a one-hot vector of $2^{N}$ bits, whe
 
 | Generic | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `num_inputs` | `natural range 0 to 30` | `3` | Width of the binary input index, in bits, from 1 to 30. Outside the range the elaboration fails. The name is historical, since the value is a width and not an input count. |
+| `num_inputs` | `natural range 0 to 30` | `3` | Width of the binary input index, in bits, from 1 to 30. Outside the range the elaboration fails. The value is a width, not an input count. |
 
 ## 3. Ports
 

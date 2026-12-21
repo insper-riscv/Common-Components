@@ -60,11 +60,11 @@ architecture rtl of mux_tree is
 
     end function consumed_bits;
 
-    -- Tipo de array para os estagios intermediarios da arvore de muxes
+    -- Tipo de array para os estágios intermediários da árvore de muxes
     type mux_tree_t is array(STAGE_COUNT downto 0) of
         word_array_t(((2 ** selector_width) - 1) downto 0)((data_width - 1) downto 0);
 
-    -- Sinais para cada estagio da arvore de muxes
+    -- Sinais para cada estágio da árvore de muxes
     signal mux_levels : mux_tree_t;
 
 begin
@@ -78,7 +78,7 @@ begin
 
     mux_levels(0) <= i_array;
 
-    -- Gera os estagios da arvore de muxes
+    -- Gera os estágios da árvore de muxes
 
     gen_mux_tree : for s in 0 to (STAGE_COUNT - 1) generate
 
@@ -118,7 +118,7 @@ begin
 
     end generate gen_mux_tree;
 
-    -- A saida e o resultado do ultimo estagio
+    -- A saída é o resultado do último estágio
     o_d <= mux_levels(STAGE_COUNT)(0);
 
 end architecture rtl;
