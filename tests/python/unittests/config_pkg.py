@@ -403,8 +403,11 @@ INVALID_PROFILES = (
     (("ISA_PROFILE", '"RVA23U64"'), ("RVE", "false"), "desconhecido"),
 )
 
-# O que os perfis obrigam, sobre a configuração padrão (com Zicclsm).
-RVI20U32 = tuple(
+# O RVI20U32 não obriga nenhuma extensão (RISC-V Profiles, seção 4.1.2): M, C, Zifencei, Zicntr e
+# Zihpm são opcionais, então a base I pura o cumpre.
+RVI20U32: tuple[tuple[str, str], ...] = ()
+# O que o MC100-32 obriga, sobre a configuração padrão (com Zicclsm).
+MC_BASE = tuple(
     (name, "true")
     for name in (
         "ISA_M",
@@ -418,7 +421,7 @@ RVI20U32 = tuple(
     )
 )
 MC100 = (
-    *RVI20U32,
+    *MC_BASE,
     ("PRIV_M_INTERRUPTS", "true"),
     ("PRIV_ACCESS_FAULTS", "true"),
     ("PRIV_PMP_ENTRIES", "16"),
@@ -449,6 +452,8 @@ async def test_riscv_profile(dut: Dut) -> None:
         chosen = ("ISA_PROFILE", f'"{name}"')
         status, output = elaborate((chosen, *needed))
         check_equal(status, 0, output)
+        if not needed:
+            continue
         status, output = elaborate((chosen, *needed[:-1]))
         check_true(status != 0, f"{name} without {needed[-1][0]} accepted")
         check_true(f"{name} exige" in output, output)

@@ -42,7 +42,7 @@ $$XLEN = \begin{cases} 64 & RV64 \\ 32 & \text{otherwise} \end{cases} \qquad REG
 
 The core has no MMU or paging: the address of an access is a register plus an immediate, computed in `XLEN` bits. The physical bus can be narrower than `XLEN`, so `ADDR_BITS` goes up to `XLEN` with no fixed minimum: the memory map has to fit in $2^{ADDR\_BITS}$ bytes, and a 40-bit physical address only exists on the 64-bit base. An access above `ADDR_BITS` belongs to no region and is never cut down to an address that exists. In the hand-written map, each base and end goes through `resize_exact`, from `utils_pkg`, which stops the elaboration when the value does not fit.
 
-`ISA_PROFILE` takes the name of a RISC-V profile, `RVI20U32`, `MC100-32` or `MC200-32` (all RV32 with the I base). With a name declared, `check_config` fails the elaboration when an item of the profile is missing, with the name of the item, and also when the name is unknown. Empty, the default, checks no profile.
+`ISA_PROFILE` takes the name of a RISC-V profile, `RVI20U32`, `MC100-32` or `MC200-32` (all RV32 with the I base). `RVI20U32` requires only the I base, and M, C, Zifencei, Zicntr and Zihpm are optional in it; `MC100-32` and `MC200-32` require the extensions of the extensions table. With a name declared, `check_config` fails the elaboration when an item that the profile requires is missing, with the name of the item, and also when the name is unknown. Empty, the default, checks no profile.
 
 ### 2.2. Subtypes
 
@@ -185,7 +185,7 @@ The table marks them all as `planned`, and the Tools accept them in no platform 
 
 | Function | Return | Description |
 | :--- | :--- | :--- |
-| `isa_string` | `string` | Name of the configured ISA in the canonical order of the extensions, such as `rv32im_zicclsm` |
+| `isa_string` | `string` | Name of the configured ISA in the naming order of the specification (letters, `Z` extensions by category and then alphabetically, and then `S`), such as `rv32im_zicclsm`. The C extension appears as `_zca` |
 | `check_config` | `boolean` | Checks the dependencies and ranges below, fails the elaboration with `severity failure` when one does not hold, and returns `true` |
 
 The top entity of the chain calls `check_config` once, in the `generate` (`if check_config generate`), and prints `isa_string` in a `report`. The call is not placed in a constant of the package, because GHDL warns that the function is called before its body is elaborated.
