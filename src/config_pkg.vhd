@@ -713,22 +713,22 @@ package body config_pkg is
             report "BOOT_MEMORY_BITS deve ser menor que ADDR_BITS"
             severity failure;
         assert BOOT_MEMORY_BASE = 0
-            report "A BOOT_MEMORY deve comecar no endereco 0"
+            report "A BOOT_MEMORY deve começar no endereço 0"
             severity failure;
         assert BOOT_MEMORY_END <= INSTR_BASE
-            report "A memoria de instruções deve comecar depois da BOOT_MEMORY"
+            report "A memória de instruções deve começar depois da BOOT_MEMORY"
             severity failure;
         assert INSTR_BASE < INSTR_END
-            report "A memoria de instruções deve ter tamanho positivo"
+            report "A memória de instruções deve ter tamanho positivo"
             severity failure;
         assert INSTR_END <= DATA_BASE
-            report "A memoria de instruções deve terminar antes da memoria de dados"
+            report "A memória de instruções deve terminar antes da memória de dados"
             severity failure;
         assert DATA_BASE < DATA_END
-            report "A memoria de dados deve ter tamanho positivo"
+            report "A memória de dados deve ter tamanho positivo"
             severity failure;
         assert DATA_END <= SPACE_END
-            report "A memoria de dados deve caber no espaço de endereços fisico"
+            report "A memória de dados deve caber no espaço de endereços físico"
             severity failure;
         assert not MEM_L1I or MEM_INSTR_ON_BUS
             report "Cache de instruções exige MEM_INSTR_ON_BUS"

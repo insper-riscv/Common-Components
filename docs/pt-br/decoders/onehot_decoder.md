@@ -10,7 +10,7 @@ Decodificador de um índice binário de $N$ bits para um vetor one-hot de $2^{N}
 
 | Genérico | Tipo | Padrão | Descrição |
 | :--- | :--- | :--- | :--- |
-| `num_inputs` | `natural range 0 to 30` | `3` | Largura do índice binário de entrada, em bits, de 1 a 30. Fora da faixa a elaboração falha. O nome é histórico, pois o valor é uma largura e não uma contagem de entradas. |
+| `num_inputs` | `natural range 0 to 30` | `3` | Largura do índice binário de entrada, em bits, de 1 a 30. Fora da faixa a elaboração falha. O valor é uma largura, não uma contagem de entradas. |
 
 ## 3. Portas
 
