@@ -50,6 +50,10 @@ begin
         report "clearable_register: data_width deve ser no mínimo 1"
         severity failure;
 
+    assert clear_value = '0' or clear_value = '1'
+        report "clearable_register: clear_value deve ser '0' ou '1'"
+        severity failure;
+
     load_enable <= i_clear or i_enable;
     load_data   <= (others => clear_value) when i_clear = '1' else i_d;
 
