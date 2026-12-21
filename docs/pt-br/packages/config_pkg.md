@@ -171,7 +171,7 @@ A tabela marca todos como `planned`, e o Tools não os aceita em nenhuma platafo
 | `DBG_TRACE_SINK` | `RAM`, `SMEM`, `PIB`, `ATB` | `RAM` | Destino; o `check_config` recusa `SMEM` | `DBG_TRACE`; `PIB` com largura 0 é o modo serial |
 | `DBG_TRACE_RAM_KB` | 0 ou potência de 2 até 1024 | 4 | RAM de trace em KiB | `DBG_TRACE`; maior que 0 com destino `RAM` |
 | `DBG_TRACE_RETURN_MODE` | `NONE`, `COUNTER`, `PARTIAL`, `FULL` | `NONE` | Retorno implícito | `DBG_TRACE` e `DBG_TRACE_RETURN_STACK` maior que 0 |
-| `DBG_TRACE_RETURN_STACK` | 0 a 7 | 0 | Expoente da pilha ou contador de retorno | `DBG_TRACE`; até 5 com `NTRACE` e retorno implícito |
+| `DBG_TRACE_RETURN_STACK` | 0 a 7 | 0 | Expoente da pilha ou contador de retorno | `DBG_TRACE` e `DBG_TRACE_RETURN_MODE` diferente de `NONE` quando maior que 0; até 5 com `NTRACE` e retorno implícito |
 | `DBG_TRACE_BPRED_BITS` | 0 a 7 | 0 | Preditor de desvios | `DBG_TRACE` e `ETRACE` |
 | `DBG_TRACE_JTC_BITS` | 0 a 7 | 0 | Cache de destinos de salto | `DBG_TRACE` e `ETRACE` |
 | `DBG_TRACE_TIME_BITS` | 0, 16, 32, 48 | 0 | Carimbo de tempo | `DBG_TRACE` |

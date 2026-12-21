@@ -171,7 +171,7 @@ The table marks them all as `planned`, and the Tools accept them in no platform 
 | `DBG_TRACE_SINK` | `RAM`, `SMEM`, `PIB`, `ATB` | `RAM` | Sink; `check_config` refuses `SMEM` | `DBG_TRACE`; `PIB` with width 0 is the serial mode |
 | `DBG_TRACE_RAM_KB` | 0 or a power of 2 up to 1024 | 4 | Trace RAM in KiB | `DBG_TRACE`; above 0 with the `RAM` sink |
 | `DBG_TRACE_RETURN_MODE` | `NONE`, `COUNTER`, `PARTIAL`, `FULL` | `NONE` | Implicit return | `DBG_TRACE` and `DBG_TRACE_RETURN_STACK` above 0 |
-| `DBG_TRACE_RETURN_STACK` | 0 to 7 | 0 | Exponent of the return stack or counter | `DBG_TRACE`; up to 5 with `NTRACE` and implicit return |
+| `DBG_TRACE_RETURN_STACK` | 0 to 7 | 0 | Exponent of the return stack or counter | `DBG_TRACE` and `DBG_TRACE_RETURN_MODE` other than `NONE` when above 0; up to 5 with `NTRACE` and implicit return |
 | `DBG_TRACE_BPRED_BITS` | 0 to 7 | 0 | Branch predictor | `DBG_TRACE` and `ETRACE` |
 | `DBG_TRACE_JTC_BITS` | 0 to 7 | 0 | Jump target cache | `DBG_TRACE` and `ETRACE` |
 | `DBG_TRACE_TIME_BITS` | 0, 16, 32, 48 | 0 | Timestamp | `DBG_TRACE` |
