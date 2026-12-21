@@ -116,7 +116,7 @@ Os endereços são `map_addr_st`, em bytes. O mapa é crescente e cabe no espaç
 
 ### 2.7. Manipulação de bits, instruções comprimidas e modo privilegiado
 
-São `boolean` e falsas por padrão. A tabela de extensões do `riscv-tools` marca como `planned` as sem hardware (`ISA_ZILSD`, `ISA_ZCLSD`, `ISA_SMEPMP`, `ISA_SDTRIG` e `ISA_SDEXT`), e o Tools não as liga em nenhuma plataforma ou variante.
+São `boolean` e falsas por padrão.
 
 | Constante | Significado | Exige |
 | :--- | :--- | :--- |
@@ -146,7 +146,7 @@ São `boolean` e falsas por padrão. A tabela de extensões do `riscv-tools` mar
 
 ### 2.8. Parâmetros de circuito e de tamanho
 
-A tabela marca todos como `planned`, e o `--set` do Tools não os aceita.
+Os valores vêm da tabela de extensões do `riscv-tools`.
 
 | Constante | Valores | Padrão | Significado | Um valor diferente do padrão exige |
 | :--- | :--- | :--- | :--- | :--- |
@@ -159,7 +159,7 @@ A tabela marca todos como `planned`, e o `--set` do Tools não os aceita.
 
 ### 2.9. Parâmetros de depuração e trace
 
-A tabela marca todos como `planned`, e o Tools não os aceita em nenhuma plataforma nem variante. A coluna de exigência vale para um valor diferente do padrão.
+A coluna de exigência vale para um valor diferente do padrão.
 
 | Constante | Valores | Padrão | Significado | Exige |
 | :--- | :--- | :--- | :--- | :--- |
@@ -223,12 +223,12 @@ Condições que `check_config` exige.
 | $ADDR\_BITS \le XLEN$ | `ADDR_BITS maior que XLEN` |
 | `MEM_L1I_WINDOW_BITS` e `MEM_L1D_WINDOW_BITS` de 26 a 29, ou iguais a `ADDR_BITS` quando ele é menor que 26 | nome da constante seguido da faixa aceita |
 | $BOOT\_MEMORY\_BITS < ADDR\_BITS$ | `BOOT_MEMORY_BITS deve ser menor que ADDR_BITS` |
-| $BOOT\_MEMORY\_BASE = 0$ | `A BOOT_MEMORY deve comecar no endereco 0` |
-| $BOOT\_MEMORY\_END \le INSTR\_BASE$ | `A memoria de instruções deve comecar depois da BOOT_MEMORY` |
-| $INSTR\_BASE < INSTR\_END$ | `A memoria de instruções deve ter tamanho positivo` |
-| $INSTR\_END \le DATA\_BASE$ | `A memoria de instruções deve terminar antes da memoria de dados` |
-| $DATA\_BASE < DATA\_END$ | `A memoria de dados deve ter tamanho positivo` |
-| $DATA\_END \le 2^{ADDR\_BITS}$ | `A memoria de dados deve caber no espaço de endereços fisico` |
+| $BOOT\_MEMORY\_BASE = 0$ | `A BOOT_MEMORY deve começar no endereço 0` |
+| $BOOT\_MEMORY\_END \le INSTR\_BASE$ | `A memória de instruções deve começar depois da BOOT_MEMORY` |
+| $INSTR\_BASE < INSTR\_END$ | `A memória de instruções deve ter tamanho positivo` |
+| $INSTR\_END \le DATA\_BASE$ | `A memória de instruções deve terminar antes da memória de dados` |
+| $DATA\_BASE < DATA\_END$ | `A memória de dados deve ter tamanho positivo` |
+| $DATA\_END \le 2^{ADDR\_BITS}$ | `A memória de dados deve caber no espaço de endereços físico` |
 | `MEM_L1I` implica `MEM_INSTR_ON_BUS` | `Cache de instruções exige MEM_INSTR_ON_BUS` |
 | `MEM_L1D` implica `MEM_DATA_ON_BUS` | `Cache de dados exige MEM_DATA_ON_BUS` |
 

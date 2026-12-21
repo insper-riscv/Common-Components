@@ -257,7 +257,7 @@ package body utils_pkg is
     begin
 
         assert is_power_of_two(arg)
-            report "log2_exact: " & integer'image(arg) & " is not a power of two"
+            report "log2_exact: " & integer'image(arg) & " não é potência de dois"
             severity failure;
 
         return log2_ceil(arg);
@@ -310,7 +310,7 @@ package body utils_pkg is
         for i in bits'range loop
 
             assert i < width or bits(i) /= '1'
-                report "resize_exact: o valor nao cabe em " & integer'image(width) & " bits"
+                report "resize_exact: o valor não cabe em " & integer'image(width) & " bits"
                 severity failure;
 
         end loop;
