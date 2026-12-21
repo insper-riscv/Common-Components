@@ -195,6 +195,19 @@ When adding, renaming, or removing any versioned file, immediately update:
 
 The CI runs these checks on every pull request and on every push to `main`. On a pull request from someone outside the project, it starts only after a member who can merge approves the run in the pull request page.
 
+## 8. Versions and Compatibility
+
+The Core, Memory, Peripherals and Insper-RISC-V repositories consume this repository as a submodule, so the version number says what a new pointer can break. While the version is `0.x`, the second number changes when the interface breaks and the third when it does not.
+
+| Change | Number that goes up |
+| :--- | :--- |
+| Renaming, removing, or changing the type, the default or the order of a port, a generic, an entity, a package or a public constant | Second number (`0.x.0`) |
+| Changing the observable behavior of a block, including the accepted range of a generic | Second number (`0.x.0`) |
+| Adding an entity, a port with a default, a generic with a default or a function | Third number (`0.x.y`) |
+| Fixing a defect without changing the interface, and changing only a comment, a message text, documentation or a test | Third number (`0.x.y`) |
+
+A change that breaks the interface is announced in `CHANGELOG.md`, with what to use instead, before it enters `main`. Each published version gets the tag `vX.Y.Z` on the commit that introduced it, `CITATION.cff` gets its `version` and `date-released`, and `CHANGELOG.md` moves the changes from "Não publicado" to the section of the version.
+
 ---
 
 Copyright 2026 Insper. Licensed under the [Apache License, Version 2.0](LICENSE).

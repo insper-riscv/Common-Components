@@ -195,6 +195,19 @@ Ao adicionar, renomear ou remover qualquer arquivo versionado, atualize imediata
 
 O CI roda essas verificações em cada pull request e em cada push na `main`. Num pull request de alguém de fora do projeto, ele só começa depois que um membro que pode fazer o merge aprova a execução na página do pull request.
 
+## 8. Versões e Compatibilidade
+
+Os repositórios Core, Memory, Peripherals e Insper-RISC-V consomem este repositório como submódulo, então o número da versão diz o que um ponteiro novo pode quebrar. Enquanto a versão for `0.x`, o segundo número muda quando a interface quebra e o terceiro quando não quebra.
+
+| Mudança | Número que sobe |
+| :--- | :--- |
+| Renomear, remover ou mudar o tipo, o padrão ou a ordem de uma porta, de um generic, de uma entidade, de um pacote ou de uma constante pública | Segundo número (`0.x.0`) |
+| Mudar o comportamento observável de um bloco, inclusive a faixa aceita de um generic | Segundo número (`0.x.0`) |
+| Acrescentar uma entidade, uma porta com padrão, um generic com padrão ou uma função | Terceiro número (`0.x.y`) |
+| Corrigir um defeito sem mudar a interface, e mudar só comentário, texto de mensagem, documentação ou teste | Terceiro número (`0.x.y`) |
+
+Uma mudança que quebra a interface é anunciada no `CHANGELOG.md`, com o que usar no lugar, antes de entrar na `main`. Cada versão publicada ganha a tag `vX.Y.Z` no commit que a introduziu, o `CITATION.cff` recebe a `version` e a `date-released` dela, e o `CHANGELOG.md` move as mudanças de "Não publicado" para a seção da versão.
+
 ---
 
 Copyright 2026 Insper. Licenciado sob a [Apache License, Version 2.0](LICENSE).
