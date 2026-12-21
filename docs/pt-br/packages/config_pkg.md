@@ -42,7 +42,7 @@ $$XLEN = \begin{cases} 64 & RV64 \\ 32 & \text{caso contrário} \end{cases} \qqu
 
 O núcleo não tem MMU nem paginação: o endereço de um acesso é a soma de um registrador com um imediato, calculada em `XLEN` bits. O barramento físico pode ser menor que `XLEN`, e por isso `ADDR_BITS` vai até `XLEN`, sem mínimo fixo: o mapa de memória precisa caber em $2^{ADDR\_BITS}$ bytes, e um endereço físico de 40 bits só existe na base de 64 bits. Um acesso acima de `ADDR_BITS` não pertence a região nenhuma e nunca é cortado para um endereço que existe. No mapa escrito à mão, cada base e cada fim passam por `resize_exact`, do `utils_pkg`, que interrompe a elaboração quando o valor não cabe.
 
-`ISA_PROFILE` recebe o nome de um perfil RISC-V, `RVI20U32`, `MC100-32` ou `MC200-32` (todos RV32 com a base I). Com o nome declarado, `check_config` falha na elaboração quando falta um item do perfil, com o nome do item, e também quando o nome é desconhecido. Vazio, o padrão, não confere perfil.
+`ISA_PROFILE` recebe o nome de um perfil RISC-V, `RVI20U32`, `MC100-32` ou `MC200-32` (todos RV32 com a base I). O `RVI20U32` só obriga a base I, e M, C, Zifencei, Zicntr e Zihpm são opcionais nele; o `MC100-32` e o `MC200-32` obrigam as extensões da tabela de extensões. Com o nome declarado, `check_config` falha na elaboração quando falta um item que o perfil obriga, com o nome do item, e também quando o nome é desconhecido. Vazio, o padrão, não confere perfil.
 
 ### 2.2. Subtipos
 
@@ -185,7 +185,7 @@ A tabela marca todos como `planned`, e o Tools não os aceita em nenhuma platafo
 
 | Função | Retorno | Descrição |
 | :--- | :--- | :--- |
-| `isa_string` | `string` | Nome da ISA configurada na ordem canônica das extensões, como `rv32im_zicclsm` |
+| `isa_string` | `string` | Nome da ISA configurada na ordem de nomenclatura da especificação (letras, extensões `Z` por categoria e depois em ordem alfabética, e então `S`), como `rv32im_zicclsm`. A extensão C aparece como `_zca` |
 | `check_config` | `boolean` | Confere as dependências e as faixas abaixo, falha na elaboração com `severity failure` quando alguma não vale e devolve `true` |
 
 A entidade de topo da cadeia chama `check_config` uma vez, no `generate` (`if check_config generate`), e imprime `isa_string` num `report`. A chamada não fica em constante do pacote, porque o GHDL avisa que a função é chamada antes de o corpo ser elaborado.
