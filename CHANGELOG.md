@@ -12,6 +12,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). C
 
 - `config_pkg`: o perfil `RVI20U32` deixa de exigir extensões, conforme a seção 4.1.2 do RISC-V Profiles, e `isa_string` passa a seguir a ordem de nomenclatura da especificação.
 - `utils_pkg`, `config_pkg`: mensagens de `report` com acentuação correta; a mensagem de `log2_exact` passa para português.
+- `clearable_register`: `clear_value` diferente de `'0'` ou `'1'` é recusado na elaboração.
 
 ## 2. Versão 0.10.1
 
