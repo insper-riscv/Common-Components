@@ -134,6 +134,7 @@ INVALID_SETS = (
     ((*TRACE, ("DBG_TRACE_RAM_KB", "0")), "destino RAM"),
     ((*TRACE, ("DBG_TRACE_PIB_WIDTH", "8")), "MICTOR38"),
     ((*TRACE, ("DBG_TRACE_RETURN_MODE", "FULL")), "RETURN_STACK maior"),
+    ((*TRACE, ("DBG_TRACE_RETURN_STACK", "1")), "RETURN_MODE diferente"),
     (
         (
             *NTRACE,

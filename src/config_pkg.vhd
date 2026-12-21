@@ -693,6 +693,9 @@ package body config_pkg is
         assert DBG_TRACE_RETURN_MODE = NONE or DBG_TRACE_RETURN_STACK /= 0
             report "DBG_TRACE_RETURN_MODE exige DBG_TRACE_RETURN_STACK maior que 0"
             severity failure;
+        assert DBG_TRACE_RETURN_STACK = 0 or DBG_TRACE_RETURN_MODE /= NONE
+            report "DBG_TRACE_RETURN_STACK diferente de 0 exige DBG_TRACE_RETURN_MODE diferente de NONE"
+            severity failure;
         assert (DBG_TRACE_RETURN_STACK /= 6 and DBG_TRACE_RETURN_STACK /= 7) or DBG_TRACE_FORMAT /= NTRACE
             or DBG_TRACE_RETURN_MODE = NONE
             report "NTRACE com retorno implicito aceita DBG_TRACE_RETURN_STACK ate 5"
