@@ -35,21 +35,21 @@ INVALID = (
     ("ISA_SSCOFPMF", "true", "Sscofpmf exige Zihpm e interrupcoes"),
     ("PRIV_ACCESS_FAULTS", "true", "Falhas de acesso exigem Zicsr"),
     ("ADDR_BITS", "40", "ADDR_BITS maior que XLEN"),
-    ("ADDR_BITS", "8", "resize_exact: o valor nao cabe em 9 bits"),
-    ("ADDR_BITS", "24", "resize_exact: o valor nao cabe em 25 bits"),
+    ("ADDR_BITS", "8", "resize_exact: o valor não cabe em 9 bits"),
+    ("ADDR_BITS", "24", "resize_exact: o valor não cabe em 25 bits"),
     ("ADDR_BITS", "65", "ADDR_BITS maior que XLEN"),
     ("BOOT_MEMORY_BITS", "32", "BOOT_MEMORY_BITS deve ser menor"),
-    ("INSTR_BASE", 'x"00000800"', "deve comecar depois da BOOT_MEMORY"),
+    ("INSTR_BASE", 'x"00000800"', "deve começar depois da BOOT_MEMORY"),
     (
         "INSTR_END",
         'x"00001000"',
-        "A memoria de instruções deve ter tamanho positivo",
+        "A memória de instruções deve ter tamanho positivo",
     ),
-    ("INSTR_END", 'x"00009000"', "deve terminar antes da memoria de dados"),
+    ("INSTR_END", 'x"00009000"', "deve terminar antes da memória de dados"),
     (
         "DATA_END",
         'x"00008000"',
-        "A memoria de dados deve ter tamanho positivo",
+        "A memória de dados deve ter tamanho positivo",
     ),
     ("MEM_L1I_WINDOW_BITS", "25", "MEM_L1I_WINDOW_BITS aceita"),
     ("MEM_L1I_WINDOW_BITS", "30", "MEM_L1I_WINDOW_BITS aceita"),
@@ -403,8 +403,12 @@ INVALID_PROFILES = (
     (("ISA_PROFILE", '"RVA23U64"'), ("RVE", "false"), "desconhecido"),
 )
 
-# O que os perfis obrigam, sobre a configuração padrão (com Zicclsm).
-RVI20U32 = tuple(
+# O RVI20U32 não obriga nenhuma extensão (RISC-V Profiles, seção
+# 4.1.2): M, C, Zifencei, Zicntr e Zihpm são opcionais, então a base
+# I pura o cumpre.
+RVI20U32: tuple[tuple[str, str], ...] = ()
+# O que o MC100-32 obriga, sobre a configuração padrão (com Zicclsm).
+MC_BASE = tuple(
     (name, "true")
     for name in (
         "ISA_M",
@@ -418,7 +422,7 @@ RVI20U32 = tuple(
     )
 )
 MC100 = (
-    *RVI20U32,
+    *MC_BASE,
     ("PRIV_M_INTERRUPTS", "true"),
     ("PRIV_ACCESS_FAULTS", "true"),
     ("PRIV_PMP_ENTRIES", "16"),
@@ -449,6 +453,8 @@ async def test_riscv_profile(dut: Dut) -> None:
         chosen = ("ISA_PROFILE", f'"{name}"')
         status, output = elaborate((chosen, *needed))
         check_equal(status, 0, output)
+        if not needed:
+            continue
         status, output = elaborate((chosen, *needed[:-1]))
         check_true(status != 0, f"{name} without {needed[-1][0]} accepted")
         check_true(f"{name} exige" in output, output)

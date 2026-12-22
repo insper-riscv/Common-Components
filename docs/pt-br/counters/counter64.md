@@ -19,7 +19,7 @@ Contador de até 64 bits guardado em duas metades, com vai-um registrado. A meta
 | Porta | Sentido | Tipo | Descrição |
 | :--- | :--- | :--- | :--- |
 | `i_clk` | in | `std_logic` | Clock, sensível à borda de subida |
-| `i_rst` | in | `std_logic` | Reset ativo em `'1'`, que zera as duas metades e o vai-um |
+| `i_rst` | in | `std_logic` | Reset assíncrono, ativo em `'1'`, que zera as duas metades e o vai-um |
 | `i_inc` | in | `std_logic` | Soma 1 ao contador neste ciclo quando `'1'` |
 
 ### 3.2. Escrita

@@ -345,20 +345,6 @@ package body config_pkg is
         -- extensions:begin isa_string
         add_if(ISA_M, "m");
         add_if(CAP_B, "b");
-        add_if(ISA_ZBA and not CAP_B, "_zba");
-        add_if(ISA_ZBB and not CAP_B, "_zbb");
-        add_if(ISA_ZBC, "_zbc");
-        add_if(ISA_ZBKB, "_zbkb");
-        add_if(ISA_ZBKC and not ISA_ZBC, "_zbkc");
-        add_if(ISA_ZBKX, "_zbkx");
-        add_if(ISA_ZBS and not CAP_B, "_zbs");
-        add_if(ISA_ZCA and not ISA_ZCE, "_zca");
-        add_if(ISA_ZCB and not ISA_ZCE, "_zcb");
-        add_if(ISA_ZCE, "_zce");
-        add_if(ISA_ZCLSD, "_zclsd");
-        add_if(ISA_ZCMOP, "_zcmop");
-        add_if(ISA_ZCMP and not ISA_ZCE, "_zcmp");
-        add_if(ISA_ZCMT and not ISA_ZCE, "_zcmt");
         add_if(ISA_ZICCLSM, "_zicclsm");
         add_if(ISA_ZICNTR, "_zicntr");
         add_if(ISA_ZICOND, "_zicond");
@@ -370,12 +356,26 @@ package body config_pkg is
         add_if(ISA_ZILSD, "_zilsd");
         add_if(ISA_ZIMOP, "_zimop");
         add_if(ISA_ZMMUL and not ISA_M, "_zmmul");
+        add_if(ISA_ZCA and not ISA_ZCE, "_zca");
+        add_if(ISA_ZCB and not ISA_ZCE, "_zcb");
+        add_if(ISA_ZCE, "_zce");
+        add_if(ISA_ZCLSD, "_zclsd");
+        add_if(ISA_ZCMOP, "_zcmop");
+        add_if(ISA_ZCMP and not ISA_ZCE, "_zcmp");
+        add_if(ISA_ZCMT and not ISA_ZCE, "_zcmt");
+        add_if(ISA_ZBA and not CAP_B, "_zba");
+        add_if(ISA_ZBB and not CAP_B, "_zbb");
+        add_if(ISA_ZBC, "_zbc");
+        add_if(ISA_ZBKB, "_zbkb");
+        add_if(ISA_ZBKC and not ISA_ZBC, "_zbkc");
+        add_if(ISA_ZBKX, "_zbkx");
+        add_if(ISA_ZBS and not CAP_B, "_zbs");
         add_if(ISA_ZTSO, "_ztso");
-        add_if(ISA_SDEXT, "_sdext");
-        add_if(ISA_SDTRIG, "_sdtrig");
+        add_if(ISA_SSCOFPMF, "_sscofpmf");
         add_if(ISA_SMEPMP, "_smepmp");
         add_if(ISA_SMRNMI, "_smrnmi");
-        add_if(ISA_SSCOFPMF, "_sscofpmf");
+        add_if(ISA_SDEXT, "_sdext");
+        add_if(ISA_SDTRIG, "_sdtrig");
         -- extensions:end isa_string
         return text(1 to count);
 
@@ -449,30 +449,6 @@ package body config_pkg is
             severity failure;
         assert ISA_PROFILE /= "RVI20U32" or not RVE
             report "RVI20U32 exige a base I"
-            severity failure;
-        assert ISA_PROFILE /= "RVI20U32" or ISA_M
-            report "RVI20U32 exige M"
-            severity failure;
-        assert ISA_PROFILE /= "RVI20U32" or ISA_ZCA
-            report "RVI20U32 exige Zca"
-            severity failure;
-        assert ISA_PROFILE /= "RVI20U32" or ISA_ZICSR
-            report "RVI20U32 exige Zicsr"
-            severity failure;
-        assert ISA_PROFILE /= "RVI20U32" or ISA_ZICNTR
-            report "RVI20U32 exige Zicntr"
-            severity failure;
-        assert ISA_PROFILE /= "RVI20U32" or ISA_ZIHPM
-            report "RVI20U32 exige Zihpm"
-            severity failure;
-        assert ISA_PROFILE /= "RVI20U32" or ISA_ZIFENCEI
-            report "RVI20U32 exige Zifencei"
-            severity failure;
-        assert ISA_PROFILE /= "RVI20U32" or ISA_ZICCLSM
-            report "RVI20U32 exige Zicclsm"
-            severity failure;
-        assert ISA_PROFILE /= "RVI20U32" or ISA_ZTSO
-            report "RVI20U32 exige Ztso"
             severity failure;
         assert ISA_PROFILE /= "MC100-32" or not RV64
             report "MC100-32 exige XLEN 32"
@@ -737,22 +713,22 @@ package body config_pkg is
             report "BOOT_MEMORY_BITS deve ser menor que ADDR_BITS"
             severity failure;
         assert BOOT_MEMORY_BASE = 0
-            report "A BOOT_MEMORY deve comecar no endereco 0"
+            report "A BOOT_MEMORY deve começar no endereço 0"
             severity failure;
         assert BOOT_MEMORY_END <= INSTR_BASE
-            report "A memoria de instruções deve comecar depois da BOOT_MEMORY"
+            report "A memória de instruções deve começar depois da BOOT_MEMORY"
             severity failure;
         assert INSTR_BASE < INSTR_END
-            report "A memoria de instruções deve ter tamanho positivo"
+            report "A memória de instruções deve ter tamanho positivo"
             severity failure;
         assert INSTR_END <= DATA_BASE
-            report "A memoria de instruções deve terminar antes da memoria de dados"
+            report "A memória de instruções deve terminar antes da memória de dados"
             severity failure;
         assert DATA_BASE < DATA_END
-            report "A memoria de dados deve ter tamanho positivo"
+            report "A memória de dados deve ter tamanho positivo"
             severity failure;
         assert DATA_END <= SPACE_END
-            report "A memoria de dados deve caber no espaço de endereços fisico"
+            report "A memória de dados deve caber no espaço de endereços físico"
             severity failure;
         assert not MEM_L1I or MEM_INSTR_ON_BUS
             report "Cache de instruções exige MEM_INSTR_ON_BUS"

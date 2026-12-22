@@ -40,7 +40,7 @@ entity counter64 is
     port (
         -- Sinal de clock do sistema.
         i_clk   : in    std_logic;
-        -- Reset ativo em '1' (zera as duas metades e o vai-um).
+        -- Reset assíncrono, ativo em '1' (zera as duas metades e o vai-um).
         i_rst   : in    std_logic;
         -- Soma 1 ao contador neste ciclo quando '1'.
         i_inc   : in    std_logic;

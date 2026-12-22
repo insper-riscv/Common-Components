@@ -42,7 +42,7 @@ $$XLEN = \begin{cases} 64 & RV64 \\ 32 & \text{caso contrário} \end{cases} \qqu
 
 O núcleo não tem MMU nem paginação: o endereço de um acesso é a soma de um registrador com um imediato, calculada em `XLEN` bits. O barramento físico pode ser menor que `XLEN`, e por isso `ADDR_BITS` vai até `XLEN`, sem mínimo fixo: o mapa de memória precisa caber em $2^{ADDR\_BITS}$ bytes, e um endereço físico de 40 bits só existe na base de 64 bits. Um acesso acima de `ADDR_BITS` não pertence a região nenhuma e nunca é cortado para um endereço que existe. No mapa escrito à mão, cada base e cada fim passam por `resize_exact`, do `utils_pkg`, que interrompe a elaboração quando o valor não cabe.
 
-`ISA_PROFILE` recebe o nome de um perfil RISC-V, `RVI20U32`, `MC100-32` ou `MC200-32` (todos RV32 com a base I). Com o nome declarado, `check_config` falha na elaboração quando falta um item do perfil, com o nome do item, e também quando o nome é desconhecido. Vazio, o padrão, não confere perfil.
+`ISA_PROFILE` recebe o nome de um perfil RISC-V, `RVI20U32`, `MC100-32` ou `MC200-32` (todos RV32 com a base I). O `RVI20U32` só obriga a base I, e M, C, Zifencei, Zicntr e Zihpm são opcionais nele; o `MC100-32` e o `MC200-32` obrigam as extensões da tabela de extensões. Com o nome declarado, `check_config` falha na elaboração quando falta um item que o perfil obriga, com o nome do item, e também quando o nome é desconhecido. Vazio, o padrão, não confere perfil.
 
 ### 2.2. Subtipos
 
@@ -116,7 +116,7 @@ Os endereços são `map_addr_st`, em bytes. O mapa é crescente e cabe no espaç
 
 ### 2.7. Manipulação de bits, instruções comprimidas e modo privilegiado
 
-São `boolean` e falsas por padrão. A tabela de extensões do `riscv-tools` marca como `planned` as sem hardware (`ISA_ZILSD`, `ISA_ZCLSD`, `ISA_SMEPMP`, `ISA_SDTRIG` e `ISA_SDEXT`), e o Tools não as liga em nenhuma plataforma ou variante.
+São `boolean` e falsas por padrão.
 
 | Constante | Significado | Exige |
 | :--- | :--- | :--- |
@@ -146,7 +146,7 @@ São `boolean` e falsas por padrão. A tabela de extensões do `riscv-tools` mar
 
 ### 2.8. Parâmetros de circuito e de tamanho
 
-A tabela marca todos como `planned`, e o `--set` do Tools não os aceita.
+Os valores vêm da tabela de extensões do `riscv-tools`.
 
 | Constante | Valores | Padrão | Significado | Um valor diferente do padrão exige |
 | :--- | :--- | :--- | :--- | :--- |
@@ -159,7 +159,7 @@ A tabela marca todos como `planned`, e o `--set` do Tools não os aceita.
 
 ### 2.9. Parâmetros de depuração e trace
 
-A tabela marca todos como `planned`, e o Tools não os aceita em nenhuma plataforma nem variante. A coluna de exigência vale para um valor diferente do padrão.
+A coluna de exigência vale para um valor diferente do padrão.
 
 | Constante | Valores | Padrão | Significado | Exige |
 | :--- | :--- | :--- | :--- | :--- |
@@ -185,7 +185,7 @@ A tabela marca todos como `planned`, e o Tools não os aceita em nenhuma platafo
 
 | Função | Retorno | Descrição |
 | :--- | :--- | :--- |
-| `isa_string` | `string` | Nome da ISA configurada na ordem canônica das extensões, como `rv32im_zicclsm` |
+| `isa_string` | `string` | Nome da ISA configurada na ordem de nomenclatura da especificação (letras, extensões `Z` por categoria e depois em ordem alfabética, e então `S`), como `rv32im_zicclsm`. A extensão C aparece como `_zca` |
 | `check_config` | `boolean` | Confere as dependências e as faixas abaixo, falha na elaboração com `severity failure` quando alguma não vale e devolve `true` |
 
 A entidade de topo da cadeia chama `check_config` uma vez, no `generate` (`if check_config generate`), e imprime `isa_string` num `report`. A chamada não fica em constante do pacote, porque o GHDL avisa que a função é chamada antes de o corpo ser elaborado.
@@ -223,12 +223,12 @@ Condições que `check_config` exige.
 | $ADDR\_BITS \le XLEN$ | `ADDR_BITS maior que XLEN` |
 | `MEM_L1I_WINDOW_BITS` e `MEM_L1D_WINDOW_BITS` de 26 a 29, ou iguais a `ADDR_BITS` quando ele é menor que 26 | nome da constante seguido da faixa aceita |
 | $BOOT\_MEMORY\_BITS < ADDR\_BITS$ | `BOOT_MEMORY_BITS deve ser menor que ADDR_BITS` |
-| $BOOT\_MEMORY\_BASE = 0$ | `A BOOT_MEMORY deve comecar no endereco 0` |
-| $BOOT\_MEMORY\_END \le INSTR\_BASE$ | `A memoria de instruções deve comecar depois da BOOT_MEMORY` |
-| $INSTR\_BASE < INSTR\_END$ | `A memoria de instruções deve ter tamanho positivo` |
-| $INSTR\_END \le DATA\_BASE$ | `A memoria de instruções deve terminar antes da memoria de dados` |
-| $DATA\_BASE < DATA\_END$ | `A memoria de dados deve ter tamanho positivo` |
-| $DATA\_END \le 2^{ADDR\_BITS}$ | `A memoria de dados deve caber no espaço de endereços fisico` |
+| $BOOT\_MEMORY\_BASE = 0$ | `A BOOT_MEMORY deve começar no endereço 0` |
+| $BOOT\_MEMORY\_END \le INSTR\_BASE$ | `A memória de instruções deve começar depois da BOOT_MEMORY` |
+| $INSTR\_BASE < INSTR\_END$ | `A memória de instruções deve ter tamanho positivo` |
+| $INSTR\_END \le DATA\_BASE$ | `A memória de instruções deve terminar antes da memória de dados` |
+| $DATA\_BASE < DATA\_END$ | `A memória de dados deve ter tamanho positivo` |
+| $DATA\_END \le 2^{ADDR\_BITS}$ | `A memória de dados deve caber no espaço de endereços físico` |
 | `MEM_L1I` implica `MEM_INSTR_ON_BUS` | `Cache de instruções exige MEM_INSTR_ON_BUS` |
 | `MEM_L1D` implica `MEM_DATA_ON_BUS` | `Cache de dados exige MEM_DATA_ON_BUS` |
 

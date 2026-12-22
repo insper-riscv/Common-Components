@@ -19,7 +19,7 @@ Counter of up to 64 bits stored in two halves, with a registered carry. The low 
 | Port | Direction | Type | Description |
 | :--- | :--- | :--- | :--- |
 | `i_clk` | in | `std_logic` | Clock, rising-edge sensitive |
-| `i_rst` | in | `std_logic` | Reset, active at `'1'`, which clears both halves and the carry |
+| `i_rst` | in | `std_logic` | Asynchronous reset, active at `'1'`, which clears both halves and the carry |
 | `i_inc` | in | `std_logic` | Adds 1 to the counter in this cycle when `'1'` |
 
 ### 3.2. Write

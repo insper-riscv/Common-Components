@@ -55,27 +55,9 @@ A metodologia de projeto para reuso de blocos de hardware segue o livro *Reuse M
 }
 ```
 
-## 2. Norma C e Programas de Teste
+## 2. Código C
 
-Todo código em C do projeto, onde quer que esteja (programas de teste, runtime e código de inicialização das plataformas), é escrito sob a norma **ISO/IEC 9899:2024 (C23)** e compilado com a flag `-std=c23`. O C é a linguagem dos programas que exercitam o processador, e é por meio deles que os módulos de hardware são verificados na simulação e na placa.
-
-| Regra | Especificação |
-| :--- | :--- |
-| Norma da linguagem | C23 (`-std=c23`) em todos os arquivos `.c` e `.h` |
-| Extensões do compilador | Não utilizar extensões GNU quando houver equivalente na norma |
-| Biblioteca padrão | picolibc, conforme a imagem de toolchain do Infra |
-
-A norma de referência é a [ISO/IEC 9899:2024, Programming languages: C](https://www.iso.org/standard/82075.html). Em trabalhos acadêmicos, cite-a com a entrada BibTeX abaixo:
-
-```bibtex
-@misc{iso9899,
-  title        = {Programming languages --- C},
-  author       = {{ISO/IEC}},
-  year         = {2024},
-  note         = {ISO/IEC 9899:2024},
-  howpublished = {\url{https://www.iso.org/standard/82075.html}}
-}
-```
+O código em C do projeto segue o guia [c.md](https://github.com/insper-riscv/.github/blob/main/contributing/pt-br/c.md) da organização, sem regras adicionais neste repositório.
 
 ## 3. Nomenclatura e Prefixos Obrigatórios em VHDL
 
@@ -158,7 +140,7 @@ As regras de Python e Markdown são as dos guias da organização, mantidos em [
 | Python (runner e testes em `tests/python/` e scripts em `formal/`) | [python.md](https://github.com/insper-riscv/.github/blob/main/contributing/pt-br/python.md) |
 | Markdown (`README`, `CONTRIBUTING`, `AUTHORS` e `docs/`) | [markdown.md](https://github.com/insper-riscv/.github/blob/main/contributing/pt-br/markdown.md) |
 | VHDL | [vhdl.md](https://github.com/insper-riscv/.github/blob/main/contributing/pt-br/vhdl.md), junto com as seções 1, 3, 4 e 5 deste documento |
-| C | [c.md](https://github.com/insper-riscv/.github/blob/main/contributing/pt-br/c.md), junto com a seção 2 deste documento |
+| C | [c.md](https://github.com/insper-riscv/.github/blob/main/contributing/pt-br/c.md) |
 
 `README`, `CONTRIBUTING` e `AUTHORS` mantêm versões espelhadas em português (`*.md`) e em inglês (`*.en.md`), e a documentação em `docs/` mantém as pastas espelhadas `docs/pt-br/` e `docs/en/`.
 
@@ -194,6 +176,19 @@ Ao adicionar, renomear ou remover qualquer arquivo versionado, atualize imediata
 - os manifestos de fontes dos repositórios que importam o bloco
 
 O CI roda essas verificações em cada pull request e em cada push na `main`. Num pull request de alguém de fora do projeto, ele só começa depois que um membro que pode fazer o merge aprova a execução na página do pull request.
+
+## 8. Versões e Compatibilidade
+
+Os repositórios Core, Memory, Peripherals e Insper-RISC-V consomem este repositório como submódulo, então o número da versão diz o que um ponteiro novo pode quebrar. Enquanto a versão for `0.x`, o segundo número muda quando a interface quebra e o terceiro quando não quebra.
+
+| Mudança | Número que sobe |
+| :--- | :--- |
+| Renomear, remover ou mudar o tipo, o padrão ou a ordem de uma porta, de um generic, de uma entidade, de um pacote ou de uma constante pública | Segundo número (`0.x.0`) |
+| Mudar o comportamento observável de um bloco, inclusive a faixa aceita de um generic | Segundo número (`0.x.0`) |
+| Acrescentar uma entidade, uma porta com padrão, um generic com padrão ou uma função | Terceiro número (`0.x.y`) |
+| Corrigir um defeito sem mudar a interface, e mudar só comentário, texto de mensagem, documentação ou teste | Terceiro número (`0.x.y`) |
+
+Uma mudança que quebra a interface é anunciada no `CHANGELOG.md`, com o que usar no lugar, antes de entrar na `main`. Cada versão publicada ganha a tag `vX.Y.Z` no commit que a introduziu, o `CITATION.cff` recebe a `version` e a `date-released` dela, e o `CHANGELOG.md` move as mudanças de "Não publicado" para a seção da versão.
 
 ---
 
